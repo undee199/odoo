@@ -32,7 +32,12 @@ class GamificationBadgeUser(models.Model):
         """
         body_html = self.env.ref('gamification.email_template_badge_received')._render_field('body_html', self.ids)[self.id]
         for badge_user in self:
-            badge_user.message_notify(
+            badge_user.with_context(
+                email_notification_force_header=True,
+                email_notification_force_footer=True,
+                email_notification_subtitles=['Your Badge', badge_user.badge_id.name or ''],
+                email_notification_subtitles_highlight_index=1,
+            ).message_notify(
                 model=badge_user._name,
                 res_id=badge_user.id,
                 body=body_html,
