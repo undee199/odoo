@@ -28,12 +28,13 @@ export const GRAY_PARAMS = {
 export const OPTION_POSITIONS = {
     COLORS: 10,
     SETTINGS: 20,
-    PARAGRAPH: 30,
-    HEADINGS: 40,
-    BUTTON: 50,
-    LINK: 60,
-    INPUT: 70,
-    ADVANCED: 80,
+    ROUNDNESS: 30,
+    PARAGRAPH: 40,
+    HEADINGS: 50,
+    BUTTON: 60,
+    LINK: 70,
+    INPUT: 80,
+    ADVANCED: 90,
 };
 
 export class ThemeTabPlugin extends Plugin {
@@ -60,6 +61,12 @@ export class ThemeTabPlugin extends Plugin {
                 OPTION_POSITIONS.SETTINGS,
                 this.getThemeOptionBlock("website-settings", _t("Website"), {
                     template: "website.ThemeWebsiteSettingsOption",
+                })
+            ),
+            withSequence(
+                OPTION_POSITIONS.ROUNDNESS,
+                this.getThemeOptionBlock("theme-roundness", _t("Roundness"), {
+                    template: "website.ThemeRoundnessOption",
                 })
             ),
             withSequence(

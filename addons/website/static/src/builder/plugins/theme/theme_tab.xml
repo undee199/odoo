@@ -49,6 +49,52 @@
     </BuilderContext>
 </t>
 
+<t t-name="website.ThemeRoundnessOption">
+    <BuilderContext preview="false">
+        <BuilderRow label.translate="Rounded Corners" action="'customizeWebsiteVariable'">
+            <BuilderSelect actionParam="'roundness'">
+                <BuilderSelectItem actionValue="'rounded-0'">Sharp</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'rounded-1'">Slightly rounded</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'rounded-2'">Default</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'rounded-3'">Very rounded</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'rounded-4'">Fully rounded</BuilderSelectItem>
+            </BuilderSelect>
+            <t t-set-slot="collapse">
+                <BuilderRow label.translate="Small" level="1">
+                    <BuilderNumberInput actionParam="'border-radius-sm'" unit="'px'" saveUnit="'rem'"/>
+                    <BuilderButton
+                        label.translate="Reset"
+                        title.translate="Reset to Preset Value"
+                        action="'customizeWebsiteVariable'"
+                        actionParam="'border-radius-sm'"
+                        actionValue="'null'"
+                    />
+                </BuilderRow>
+                <BuilderRow label.translate="Medium" level="1">
+                    <BuilderNumberInput actionParam="'border-radius'" unit="'px'" saveUnit="'rem'"/>
+                    <BuilderButton
+                        label.translate="Reset"
+                        title.translate="Reset to Preset Value"
+                        action="'customizeWebsiteVariable'"
+                        actionParam="'border-radius'"
+                        actionValue="'null'"
+                    />
+                </BuilderRow>
+                <BuilderRow label.translate="Large" level="1">
+                    <BuilderNumberInput actionParam="'border-radius-lg'" unit="'px'" saveUnit="'rem'"/>
+                    <BuilderButton
+                        label.translate="Reset"
+                        title.translate="Reset to Preset Value"
+                        action="'customizeWebsiteVariable'"
+                        actionParam="'border-radius-lg'"
+                        actionValue="'null'"
+                    />
+                </BuilderRow>
+            </t>
+        </BuilderRow>
+    </BuilderContext>
+</t>
+
 <t t-name="website.ThemeParagraphOption">
     <BuilderContext preview="false">
         <BuilderRow label.translate="Font Size">
@@ -117,12 +163,33 @@
         </BuilderRow>
         <BuilderRow label.translate="Border Radius" action="'customizeWebsiteVariable'">
             <BuilderNumberInput actionParam="'input-border-radius'" unit="'px'" saveUnit="'rem'"/>
+            <BuilderButton
+                label.translate="Reset"
+                title.translate="Reset to Theme Default"
+                action="'customizeWebsiteVariable'"
+                actionParam="'input-border-radius'"
+                actionValue="'null'"
+            />
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Small" level="1">
                     <BuilderNumberInput actionParam="'input-border-radius-sm'" unit="'px'" saveUnit="'rem'"/>
+                    <BuilderButton
+                        label.translate="Reset"
+                        title.translate="Reset to Theme Default"
+                        action="'customizeWebsiteVariable'"
+                        actionParam="'input-border-radius-sm'"
+                        actionValue="'null'"
+                    />
                 </BuilderRow>
                 <BuilderRow label.translate="Large" level="1">
                     <BuilderNumberInput actionParam="'input-border-radius-lg'" unit="'px'" saveUnit="'rem'"/>
+                    <BuilderButton
+                        label.translate="Reset"
+                        title.translate="Reset to Theme Default"
+                        action="'customizeWebsiteVariable'"
+                        actionParam="'input-border-radius-lg'"
+                        actionValue="'null'"
+                    />
                 </BuilderRow>
             </t>
         </BuilderRow>
