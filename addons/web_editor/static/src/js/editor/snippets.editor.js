@@ -4430,7 +4430,10 @@ var SnippetsMenu = Widget.extend({
         const $els = this.getEditableArea().find('.oe_structure.oe_empty').addBack('.oe_structure.oe_empty');
         for (const el of $els) {
             if (!el.children.length) {
-                $(el).odooBounce('o_we_snippet_area_animation');
+                this.options.wysiwyg.odooEditor.observerUnactive();
+                $(el).odooBounce('o_we_snippet_area_animation').then(() => {
+                    this.options.wysiwyg.odooEditor.observerActive();
+                });
             }
         }
     },

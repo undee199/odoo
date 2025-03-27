@@ -95,11 +95,20 @@ $.fn.extend({
      * @param {string} [extraClass]
      */
     odooBounce: function (extraClass) {
-        for (const el of this) {
-            el.classList.add('o_catch_attention', extraClass);
-            setTimeout(() => el.classList.remove('o_catch_attention', extraClass), 400);
-        }
-        return this;
+        return new Promise((resolve) => {
+            const promises = [];
+            for (const el of this) {
+                el.classList.add("o_catch_attention", extraClass);
+                const prom = new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        el.classList.remove("o_catch_attention", extraClass);
+                        resolve();
+                    }, 400);
+                });
+                promises.push(prom);
+            }
+            Promise.all(promises).then(() => resolve());
+        });
     },
     /**
      * Allows to bind events to a handler just as the standard `$.on` function
