@@ -44,6 +44,106 @@
                                 type="object"
                                 class="btn-link"/>
                         </div>
+<<<<<<< 198b4a7c154f05ef27e1a68beb3bf247494e6385
+||||||| e4e7efffade8542756e9504820ef4e3e419381b4
+
+                        <!-- The participant is waiting to be registered on the SMP -->
+                        <div invisible="account_peppol_proxy_state not in ('smp_registration', 'receiver')">
+                            <div class="row">
+                                <label string="Incoming Invoices Journal"
+                                       for="account_peppol_purchase_journal_id"
+                                       class="col-lg-3 o_light_label"/>
+                                <field name="account_peppol_purchase_journal_id"
+                                       required="account_peppol_proxy_state in ('smp_registration', 'receiver')"/>
+                            </div>
+                            <div invisible="account_peppol_proxy_state != 'smp_registration'">
+                                <p class="mt-4">
+                                    Your registration should be activated within a day.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Optional: field related to registering as a receiver -->
+                        <div invisible="account_peppol_proxy_state != 'sender'" groups="base.group_no_one">
+                            <p colspan="2" class="mt-4 mb-2">
+                                I want to migrate my existing Peppol connection to Odoo (optional):
+                            </p>
+                            <field name="account_peppol_migration_key"/>
+                        </div>
+
+                        <div class="mt-4"
+                             invisible="account_peppol_proxy_state != 'receiver'"
+                             groups="base.group_no_one">
+                            <div invisible="not account_peppol_migration_key">
+                                Your migration key is:
+                                <field name="account_peppol_migration_key"
+                                       nolabel="1"
+                                       readonly="account_peppol_proxy_state == 'receiver' and account_peppol_migration_key"/>
+                            </div>
+                        </div>
+
+
+                        <!-- All action buttons -->
+                        <div invisible="account_peppol_proxy_state != 'receiver' or account_peppol_edi_mode == 'demo'">
+                            <button string="Configure Peppol Services"
+                                    name="button_account_peppol_configure_services"
+                                    type="object"
+                                    class="btn-link mt-3 mb-3"
+                                    icon="oi-arrow-right"/>
+                        </div>
+
+=======
+
+                        <!-- The participant is waiting to be registered on the SMP -->
+                        <div invisible="account_peppol_proxy_state not in ('smp_registration', 'receiver')">
+                            <div class="row">
+                                <label string="Incoming Invoices Journal"
+                                       for="account_peppol_purchase_journal_id"
+                                       class="col-lg-3 o_light_label"/>
+                                <field name="account_peppol_purchase_journal_id"
+                                       required="account_peppol_proxy_state in ('smp_registration', 'receiver')"/>
+                            </div>
+                            <div invisible="account_peppol_proxy_state != 'smp_registration'">
+                                <p class="mt-4">
+                                    Your registration should be activated within a day.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Optional: field related to registering as a receiver -->
+                        <div invisible="account_peppol_proxy_state != 'sender'" groups="base.group_no_one">
+                            <p colspan="2" class="mt-4 mb-2">
+                                I want to migrate my existing Peppol connection to Odoo (optional):
+                            </p>
+                            <field name="account_peppol_migration_key"/>
+                        </div>
+
+                        <div class="mt-4"
+                             invisible="account_peppol_proxy_state != 'receiver'"
+                             groups="base.group_no_one">
+                            <div invisible="not account_peppol_migration_key">
+                                Your migration key is:
+                                <field name="account_peppol_migration_key"
+                                       nolabel="1"
+                                       readonly="account_peppol_proxy_state == 'receiver' and account_peppol_migration_key"/>
+                            </div>
+                        </div>
+
+
+                        <!-- All action buttons -->
+                        <div invisible="account_peppol_proxy_state != 'receiver' or account_peppol_edi_mode == 'demo'">
+                            <!-- Note: Deprecated; the button is permanently invisible. -->
+                            <!-- Disabling services can lead to complicance issues and is not necessary -->
+                            <!-- since all existing services should just work. -->
+                            <button string="Configure Peppol Services"
+                                    name="button_account_peppol_configure_services"
+                                    type="object"
+                                    class="btn-link mt-3 mb-3"
+                                    icon="oi-arrow-right"
+                                    invisible="1"/>
+                        </div>
+
+>>>>>>> 2734de7ea660831ff765ed37593eb5424ddd9301
                         <div class="d-flex gap-1 action_buttons" colspan="3">
                             <!-- Not yet registered on Peppol -->
                             <div invisible="account_peppol_proxy_state not in ('not_registered', 'in_verification')">
