@@ -308,9 +308,51 @@
             position: sticky;
             top: 0;
             z-index: $zindex-sticky;
+            background-color: $body-bg;
+            box-shadow: 0 0.3rem 0.25rem -0.25rem rgba(0, 0, 0, 0.075);
 
+<<<<<<< 74109a1b1a5d31fa55b08257f6a9365b0c1758f0
             &:not(.modal .o_form_statusbar) {
                 background-color: $body-bg;
+||||||| 8a9fa67bce1fd197767b98d747df94ac9520bcbc
+            &:not(.modal .o_form_statusbar) {
+                background-color: $body-bg;
+                box-shadow: 0 0.3rem 0.25rem -0.25rem rgba(0, 0, 0, 0.075);
+            }
+        }
+
+        > .o_statusbar_status {
+            display: flex;
+            align-items: center;
+            align-content: space-around;
+
+            > .o_arrow_button {
+                font-weight: $font-weight-bold;
+
+                // Last element at the right should respect overall padding
+                &:first-of-type {
+                    padding-right: $o-horizontal-padding;
+                }
+=======
+            .modal & {
+                background-color: $o-view-background-color;
+                box-shadow: none;
+            }
+        }
+
+        > .o_statusbar_status {
+            display: flex;
+            align-items: center;
+            align-content: space-around;
+
+            > .o_arrow_button {
+                font-weight: $font-weight-bold;
+
+                // Last element at the right should respect overall padding
+                &:first-of-type {
+                    padding-right: $o-horizontal-padding;
+                }
+>>>>>>> e0b9e7d36af7c9ba3426a44c2ffc802351e13c1d
             }
         }
 
