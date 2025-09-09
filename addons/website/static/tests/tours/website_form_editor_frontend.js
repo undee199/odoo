@@ -180,7 +180,7 @@ registry.category("web_tour.tours").add("website_form_editor_tour_submit", {
 
 registry.category("web_tour.tours").add("website_form_editor_tour_results", {
     steps: () => [
-    {
+        {
         content: "Check mail.mail records have been created",
         trigger: "body",
         run: function () {
