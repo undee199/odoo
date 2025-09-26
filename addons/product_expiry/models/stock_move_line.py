@@ -60,3 +60,8 @@ class StockMoveLine(models.Model):
         if self.expiration_date:
             vals['expiration_date'] = self.expiration_date
         return vals
+
+    @api.onchange('expiration_date')
+    def _onchange_expiration_date(self):
+        """ Set removal date based on expiration date and product's removal time. """
+        self._compute_removal_date()
