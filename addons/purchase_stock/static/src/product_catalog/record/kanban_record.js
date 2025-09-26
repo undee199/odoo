@@ -16,12 +16,11 @@ export class ProductCatalogPurchaseSuggestKanbanRecord extends ProductCatalogKan
         }
         return classes;
     }
-
     get orderLineComponent() {
         return ProductCatalogPurchaseSuggestOrderLine;
     }
 
-    /** Add suggested_qty or pricelist_min_qty (the greater one) if positive, otherwise add 1. */
+    /** @override to add suggested_qty or pricelist_min_qty (the greater one) if positive, otherwise add 1. */
     addProduct() {
         const { min_qty = 1, suggested_qty = 0 } = this.productCatalogData;
         super.addProduct(Math.max(min_qty, suggested_qty, 1));
