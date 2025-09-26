@@ -1,8 +1,8 @@
 import { ProductCatalogKanbanController } from "@product/product_catalog/kanban_controller";
 import { onWillStart, useState, useSubEnv } from "@odoo/owl";
 import { useDebounced } from "@web/core/utils/timing";
+import { getSuggestToggleState, editSuggestContext, toggleFilters } from "./utils";
 import { useBus } from "@web/core/utils/hooks";
-import { getSuggestToggleState, editSuggestContext } from "./utils";
 
 /* Controller reacts to most UI events on product catalog view (eg. next page, filters, suggestion changes),
  * pass suggestion inputs to backend through context, and reorders kanban records based on backend computations.
@@ -20,6 +20,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             currencyId: this.props.context.product_catalog_currency_id,
             digits: this.props.context.product_catalog_digits,
             poState: this.props.context.po_state,
+            recomputeTotalPriceFlag: true,
             vendorName: this.props.context.vendor_name,
             warehouse_id: this.props.context.warehouse_id,
             suggestToggle: getSuggestToggleState(this.props.context.po_state),
@@ -27,9 +28,15 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
 
         onWillStart(async () => {
             this._baseContext = { ...this.model.config.context }; // For resetting when suggest is off
-            if (this.state.suggestToggle.isOn) {
-                this._kanbanReload();
+            this._kanbanReload(); // Double rpc on first visit to give context to search model
+        });
+
+        // Recompute Kanban on filter changes (incl. sidebar category filters)
+        useBus(this.env.searchModel, "update", () => {
+            if (this.state.suggestToggle.isOn && this.state.recomputeTotalPriceFlag) {
+                this._computeTotalEstimatedPrice(); // To do only recompute if necessary
             }
+            this.state.recomputeTotalPriceFlag = true;
         });
 
         // Recompute Kanban on filter changes (incl. sidebar category filters)
@@ -51,24 +58,25 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
 
     // Reloads catalog with suggestions
     async _kanbanReload() {
-        this.model.config.context = this._editSuggestContext();
-        await this.model.root.load({}); // Reload the Kanban with ctx
-
         if (this.state.suggestToggle.isOn) {
-            this._computeTotalEstimatedPrice();
-            await this._reorderKanbanGrid();
+            await this._computeTotalEstimatedPrice();
+            this.state.recomputeTotalPriceFlag = false;
         }
+        this.env.searchModel.globalContext = this._editSuggestContext(this._baseContext);
+        this.env.searchModel.searchPanelInfo.shouldReload = true; // Changing suggestion might change categories available
+        await this.env.searchModel._notify(); // Reload through searchModel with ctx (without double reload)
+        this.env.searchModel.searchPanelInfo.shouldReload = false;
     }
 
+    /** Add all suggested products to purchase order */
     async onAddAll() {
-        const ctx = this._filter_add_all_ctx(this._editSuggestContext()); // IMPROVE: Quickfix
         await this.model.orm.call(
             "purchase.order",
             "action_purchase_order_suggest",
-            [ctx["order_id"]],
-            { context: ctx }
+            [this._baseContext["order_id"]],
+            { context: this._editSuggestContext() }
         );
-        this._filterInTheOrder(); // Apply filter to show what was added
+        this._toggleSuggestFilters(true);
     }
 
     toggleSuggest() {
@@ -107,6 +115,17 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             (sum, p) => sum + Number(p.suggest_estimated_price || 0),
             0
         );
+    }
+
+    /**
+     * Helper to toggle filters on Suggestion feature activation / deactivation
+     * @param {boolean} toggleOn true to activate filters, false to deactivate
+     * @return {none} Triggers a reload if filters didn't change
+     */
+    _toggleSuggestFilters(toggleOn) {
+        const sm = this.env.searchModel;
+        toggleFilters(sm, ["suggested", "products_in_purchase_order"], toggleOn);
+        this._kanbanReload();
     }
 
     /**
