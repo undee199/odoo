@@ -13,6 +13,11 @@ export class MediaTranslationPlugin extends Plugin {
                 selector: "img[data-oe-translatable-link]",
                 isTranslationOption: true,
             },
+            {
+                template: "website.VideoTranslationOption",
+                selector: ".media_iframe_video:has(iframe[data-oe-translatable-link])",
+                isTranslationOption: true,
+            },
         ],
         builder_actions: {
             TranslateMediaSrcAction,
@@ -34,11 +39,12 @@ registry.category("translation-plugins").add(MediaTranslationPlugin.id, MediaTra
 
 export class TranslateMediaSrcAction extends BuilderAction {
     static id = "translateMediaSrc";
-    static dependencies = ["imagePostProcess", "media"];
+    static dependencies = ["history", "imagePostProcess", "media", "translation"];
 
     setup() {
         this.savingMap = {
             images: this.saveImage.bind(this),
+            videos: this.saveVideo.bind(this),
         };
     }
 
@@ -77,5 +83,34 @@ export class TranslateMediaSrcAction extends BuilderAction {
             newDataset,
         });
         updateImageAttributes();
+    }
+
+    saveVideo(editingElement, newVideoEl) {
+        const originalLink =
+            this.dependencies.translation.getTranslationInfo(editingElement)["data-oe-expression"]
+                .translation;
+        const newSrc = newVideoEl.querySelector("iframe").getAttribute("src");
+        editingElement.setAttribute("data-oe-expression", newSrc);
+        const iframeEl = editingElement.querySelector("iframe");
+        iframeEl.setAttribute("src", newSrc);
+        editingElement.classList.add("oe_translated");
+        this.dependencies.history.applyCustomMutation({
+            apply: () => {
+                this.dependencies.translation.updateTranslationMap(
+                    iframeEl,
+                    newSrc,
+                    "data-oe-translatable-link"
+                );
+                // No need to also update `data-oe-expression` in the map,
+                // as it's the same link.
+            },
+            revert: () => {
+                this.dependencies.translation.updateTranslationMap(
+                    iframeEl,
+                    originalLink,
+                    "data-oe-translatable-link"
+                );
+            },
+        });
     }
 }
