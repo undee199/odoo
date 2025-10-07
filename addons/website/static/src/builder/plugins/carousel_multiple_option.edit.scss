@@ -1,0 +1,32 @@
+// Edit mode
+// =========
+.s_carousel_multiple_wrapper {
+    .s_carousel_multiple {
+        .carousel-inner:has(.carousel-item-next) .carousel-item,
+        .carousel-inner:has(.carousel-item-prev) .carousel-item {
+            // This is necessary to update the position of editing element overlay when sliding
+            transform: none;
+            transition-duration: .2s;
+        }
+    }
+
+    // .s_carousel_multiple {
+    //     &::before, &::after {
+    //         position: absolute;
+    //         top: 0;
+    //         width: 100%;
+    //         height: 100%;
+    //         background-image: repeating-linear-gradient(45deg, var(--body-bg), var(--body-bg) 10px, $o-we-handles-accent-color 10px, $o-we-handles-accent-color 20px);
+    //         opacity: .15;
+    //         z-index: 1;
+    //     }
+
+    //     &::before {
+    //         right: 100%;
+    //     }
+
+    //     &::after {
+    //         left: 100%;
+    //     }
+    // }
+}

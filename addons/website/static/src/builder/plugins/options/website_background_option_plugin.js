@@ -16,7 +16,7 @@ import { WEBSITE_BACKGROUND_OPTIONS } from "@website/builder/option_sequence";
 class WebsiteBackgroundOptionPlugin extends Plugin {
     static id = "websiteOption";
     sectionSelector = "section";
-    carouselApplyTo = ":scope > .carousel:not(.s_carousel_cards)";
+    carouselApplyTo = ":scope > .carousel:not(.s_carousel_cards):not(.s_carousel_multiple)";
     resources = {
         builder_options: [
             withSequence(SNIPPET_SPECIFIC_BEFORE, {
