@@ -2,25 +2,30 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 
+const translatableImgSelector = "img.o_editable_attribute";
+const translatableVideoSelector = ".media_iframe_video:has(iframe.o_editable_attribute)";
+const translatableFileSelector = ".o_file_box:has(a.o_editable_attribute)";
+
 export class MediaTranslationPlugin extends Plugin {
     static id = "mediaTranslation";
-    static dependencies = ["translation"];
+    static dependencies = ["history", "imagePostProcess", "media", "media_website", "translation"];
+    static shared = ["translateMedia"];
 
     resources = {
         builder_options: [
             {
                 template: "website.ImgTranslationOption",
-                selector: "img[data-oe-translatable-link]",
+                selector: translatableImgSelector,
                 isTranslationOption: true,
             },
             {
                 template: "website.VideoTranslationOption",
-                selector: ".media_iframe_video:has(iframe[data-oe-translatable-link])",
+                selector: translatableVideoSelector,
                 isTranslationOption: true,
             },
             {
                 template: "website.DocumentTranslationOption",
-                selector: ".o_file_box:has(a[data-oe-translatable-link])",
+                selector: translatableFileSelector,
                 isTranslationOption: true,
             },
         ],
@@ -38,13 +43,6 @@ export class MediaTranslationPlugin extends Plugin {
             }
         },
     };
-}
-
-registry.category("translation-plugins").add(MediaTranslationPlugin.id, MediaTranslationPlugin);
-
-export class TranslateMediaSrcAction extends BuilderAction {
-    static id = "translateMediaSrc";
-    static dependencies = ["history", "imagePostProcess", "media", "translation"];
 
     setup() {
         this.savingMap = {
@@ -52,18 +50,73 @@ export class TranslateMediaSrcAction extends BuilderAction {
             videos: this.saveVideo.bind(this),
             documents: this.saveDocument.bind(this),
         };
+        const translatableMediaSelector = [
+            translatableImgSelector,
+            translatableVideoSelector,
+            translatableFileSelector,
+        ].join(", ");
+
+        this.addDomListener(this.editable, "dblclick", async (ev) => {
+            const targetEl = ev.target.closest(translatableMediaSelector);
+            if (!targetEl) {
+                return;
+            }
+            if (this.isReplaceableMedia(targetEl)) {
+                const mediaType = this.getMediaType(targetEl);
+                this.dependencies.media_website.onDblClickEditableMedia(targetEl, async () => {
+                    await this.translateMedia(targetEl, mediaType);
+                });
+            }
+        });
+        this.addDomListener(this.editable, "click", (ev) => {
+            const targetEl = ev.target.closest(translatableMediaSelector);
+            if (!targetEl) {
+                return;
+            }
+            if (this.isReplaceableMedia(targetEl)) {
+                this.dependencies.media_website.openImageTooltip(targetEl);
+            }
+        });
     }
 
-    async apply({ editingElement, params: { mainParam: mediaType } }) {
+    getMediaType(el) {
+        if (el.matches(translatableImgSelector)) {
+            return "images";
+        }
+        if (el.matches(translatableVideoSelector)) {
+            return "videos";
+        }
+        if (el.matches(translatableFileSelector)) {
+            return "documents";
+        }
+    }
+    /**
+     * @param {HTMLElement} mediaEl
+     * @returns {Boolean}
+     */
+    isReplaceableMedia(mediaEl) {
+        if (this.getMediaType(mediaEl) === "videos") {
+            mediaEl = mediaEl.querySelector("iframe.o_editable_attribute");
+        } else if (this.getMediaType(mediaEl) === "documents") {
+            mediaEl = mediaEl.querySelector("a.o_editable_attribute");
+        }
+        // An element marked `.o_translatable_attribute` means that it went
+        // through `findOEditable` and `buildTranslationInfoMap` in the
+        // TranslationPlugin. We can rely on that information.
+        return mediaEl.classList.contains("o_translatable_attribute");
+    }
+
+    async translateMedia(element, mediaType) {
         await new Promise((resolve) => {
             const onClose = this.dependencies.media.openMediaDialog({
                 onlyImages: mediaType === "images",
                 noImages: mediaType !== "images",
                 visibleTabs: [mediaType.toUpperCase()],
 
-                node: editingElement,
+                node: element,
                 save: async (newMediaEl) => {
-                    await this.savingMap[mediaType](editingElement, newMediaEl);
+                    await this.savingMap[mediaType](element, newMediaEl);
+                    this.dependencies.history.addStep(); // Needed for the dblclick
                 },
             });
             onClose.then(resolve);
@@ -145,5 +198,16 @@ export class TranslateMediaSrcAction extends BuilderAction {
                 );
             },
         });
+    }
+}
+
+registry.category("translation-plugins").add(MediaTranslationPlugin.id, MediaTranslationPlugin);
+
+export class TranslateMediaSrcAction extends BuilderAction {
+    static id = "translateMediaSrc";
+    static dependencies = ["mediaTranslation"];
+
+    async apply({ editingElement, params: { mainParam: mediaType } }) {
+        await this.dependencies.mediaTranslation.translateMedia(editingElement, mediaType);
     }
 }
