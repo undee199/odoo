@@ -4,6 +4,10 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { useErrorHandlers, useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
+import { PrintPopup } from "@point_of_sale/app/components/popups/print_popup/print_popup";
+import { SendReceiptPopup } from "@point_of_sale/app/components/popups/send_receipt_popup/send_receipt_popup";
 
 export class FeedbackScreen extends Component {
     static template = "point_of_sale.FeedbackScreen";
@@ -12,18 +16,23 @@ export class FeedbackScreen extends Component {
     static props = {
         orderUuid: String,
         waitFor: { type: Object, optional: true },
-        paymentMethodId: { type: Number, optional: true, default: null },
     };
 
     setup() {
         super.setup();
         this.pos = usePos();
+        useRouterParamsChecker();
+        useErrorHandlers();
         this.notification = useService("notification");
+        this.ui = useService("ui");
+        this.dialog = useService("dialog");
         this.containerRef = useRef("feedback-screen");
         this.amountRef = useRef("amount");
         this.state = useState({
             loading: true,
         });
+        this.doFullPrint = useTrackedAsync(() => this.pos.printReceipt());
+        this.doBasicPrint = useTrackedAsync(() => this.pos.printReceipt({ basic: true }));
 
         onMounted(() => {
             this.scaleText();
@@ -38,9 +47,11 @@ export class FeedbackScreen extends Component {
                         }
                     } finally {
                         this.state.loading = false;
-                        this.timeout = setTimeout(() => {
-                            this.pos.orderDone(this.currentOrder);
-                        }, 5000);
+                        if (this.isAutoSkip) {
+                            this.timeout = setTimeout(() => {
+                                this.pos.orderDone(this.currentOrder);
+                            }, 3000);
+                        }
                     }
                 };
 
@@ -52,6 +63,12 @@ export class FeedbackScreen extends Component {
         onWillUnmount(() => {
             clearTimeout(this.timeout);
         });
+    }
+
+    get isAutoSkip() {
+        return (
+            this.pos.config.iface_print_auto && this.currentOrder.payment_ids[0]?.payment_method_id
+        );
     }
 
     scaleText() {
@@ -66,18 +83,35 @@ export class FeedbackScreen extends Component {
         return this.pos.models["pos.order"].getBy("uuid", this.props.orderUuid);
     }
 
-    onClick() {
-        if (this.state.loading) {
-            this.notification.add(
-                _t("A request is still being processed in the background. Please wait."),
-                {
-                    type: "warning",
-                }
-            );
-            return;
+    onClick(buttonClicked = false) {
+        if (!this.isAutoSkip || buttonClicked) {
+            if (this.state.loading) {
+                this.notification.add(
+                    _t("A request is still being processed in the background. Please wait."),
+                    {
+                        type: "warning",
+                    }
+                );
+                return;
+            }
+            this.goNext();
         }
-        clearTimeout(this.timeout);
+    }
+
+    goNext() {
         this.pos.orderDone(this.currentOrder);
+    }
+
+    async clickPrint() {
+        this.dialog.add(PrintPopup, {
+            order: this.currentOrder,
+        });
+    }
+
+    async clickSend() {
+        this.dialog.add(SendReceiptPopup, {
+            order: this.currentOrder,
+        });
     }
 }
 
