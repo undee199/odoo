@@ -1,7 +1,13 @@
 import { _t } from "@web/core/l10n/translation";
 import { Plugin } from "../plugin";
 import { closestBlock } from "../utils/blocks";
+<<<<<<< fbf5d4ca20038084c0edead1cf6206fab4294a85
 import { closestElement, firstLeaf } from "../utils/dom_traversal";
+||||||| cb3e92df11a2ee23520909e455b59e20dd8f3620
+import { closestElement } from "../utils/dom_traversal";
+=======
+import { closestElement, selectElements } from "../utils/dom_traversal";
+>>>>>>> f2dadd9f85e17ccfe1db135a8adfcfdb554d0f4b
 import {
     isEmptyBlock,
     isListItemElement,
@@ -30,7 +36,7 @@ export class SeparatorPlugin extends Plugin {
             categoryId: "structure",
             commandId: "insertSeparator",
         }),
-        force_not_editable_selector: "hr",
+        content_not_editable_providers: (rootEl) => [...selectElements(rootEl, "hr")],
         contenteditable_to_remove_selector: "hr[contenteditable]",
         shorthands: [
             {
