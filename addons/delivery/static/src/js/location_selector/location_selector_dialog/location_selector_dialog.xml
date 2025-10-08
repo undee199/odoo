@@ -3,7 +3,7 @@
     <t t-name="delivery.locationSelector.dialog">
         <Dialog
             title="title"
-            bodyClass="'d-flex flex-column border-top p-0 px-md-3'"
+            bodyClass="'d-flex flex-column p-0 px-md-3'"
             contentClass="'o_location_selector h-100 overflow-hidden'"
         >
             <!-- Mobile view -->
@@ -14,14 +14,14 @@
                 <!-- "List view / Map view" navigation -->
                 <div class="nav nav-tabs">
                     <button
-                        class="o_location_selector_mobile_tab btn flex-grow-1 border-0 border-bottom rounded-0 py-3 bg-transparent"
-                        t-att-class="{'active': this.state.viewMode === 'list'}"
+                        class="o_location_selector_mobile_tab btn flex-grow-1 border-0 rounded-0 py-3 bg-transparent"
+                        t-att-class="{'border-bottom active': this.state.viewMode === 'list'}"
                         t-on-click="() => this.state.viewMode = 'list'"
                         t-out="listViewButtonLabel"
                     />
                     <button
-                        class="o_location_selector_mobile_tab btn flex-grow-1 border-0 border-bottom rounded-0 py-3 bg-transparent"
-                        t-att-class="{'active' : this.state.viewMode === 'map'}"
+                        class="o_location_selector_mobile_tab btn flex-grow-1 border-0 rounded-0 py-3 bg-transparent"
+                        t-att-class="{'border-bottom active' : this.state.viewMode === 'map'}"
                         t-on-click="() => this.state.viewMode = 'map'"
                         t-out="mapViewButtonLabel"
                     />
