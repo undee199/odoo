@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web.BooleanStringField">
+        <t t-set="text" t-value="this.props.record.data[this.props.name] ? this.props.trueString : this.props.falseString" />
+        <t t-esc="text" />
+    </t>
+</templates>
