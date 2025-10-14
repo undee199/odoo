@@ -3,6 +3,7 @@
 from functools import wraps
 import requests
 import logging
+from cryptography.x509 import Certificate
 
 from . import server_logger
 from . import connection_manager
@@ -41,3 +42,7 @@ def set_default_options(func):
 
 requests.get = set_default_options(_get)
 requests.post = set_default_options(_post)
+
+# Ensure cryptography compatibility with python < 3.13
+if tools.system.IS_RPI and float(tools.system.get_version()[1:8]) < tools.system.MIN_VERSION_PY_3_13:
+    Certificate.not_valid_after_utc = Certificate.not_valid_after
