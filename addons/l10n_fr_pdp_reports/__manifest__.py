@@ -13,13 +13,16 @@
         "account_peppol",
         "account_reports",
         "l10n_fr",
+        "l10n_fr_pdp",
     ],
     "data": [
         "security/ir.model.access.csv",
         "data/pdp_cron.xml",
+        "data/flux10_transaction_report_template.xml",
+        "views/res_company_views.xml",
+        "views/account_move_views.xml",
     ],
     "installable": True,
-    "auto_install": False,
     "application": False,
     "license": "LGPL-3",
 }
