@@ -281,3 +281,6 @@ class PosOrder(models.Model):
         res['l10n_es_is_simplified'] = False
 
         return res
+
+    def get_invoice_name(self):
+        return self.account_move.name
