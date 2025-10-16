@@ -31,7 +31,6 @@ class AccountMove(models.Model):
         string="Nilvera Document UUID",
         copy=False,
         readonly=True,
-        default=lambda self: str(uuid.uuid4()),
         help="Universally unique identifier of the Invoice",
     )
 
@@ -81,13 +80,15 @@ class AccountMove(models.Model):
     def button_draft(self):
         # EXTENDS account
         for move in self:
-            if (
-                not move.company_id.l10n_tr_nilvera_use_test_env
-                and move.l10n_tr_nilvera_uuid
-                and move.l10n_tr_nilvera_send_status != 'not_sent'
-            ):
+            if move.l10n_tr_nilvera_uuid and move.l10n_tr_nilvera_send_status not in ('not_sent', 'error'):
                 raise UserError(_("You cannot reset to draft an entry that has been sent to Nilvera."))
         super().button_draft()
+
+    def _post(self, soft=True):
+        for move in self:
+            if move.country_code == 'TR' and not move.l10n_tr_nilvera_uuid:
+                move.l10n_tr_nilvera_uuid = str(uuid.uuid4())
+        return super()._post(soft=soft)
 
     def _l10n_tr_nilvera_submit_einvoice(self, xml_file, customer_alias):
         self._l10n_tr_nilvera_submit_document(
