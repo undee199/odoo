@@ -524,3 +524,23 @@ describe("toggle ratio", () => {
         expect(`:iframe .test-options-target img`).not.toHaveAttribute("src", croppedSrc);
     });
 });
+
+test("Should reset crop when removing shape with 1/1 ratio", async () => {
+    const { getEditor } = await setupWebsiteBuilder(`
+        <div class="test-options-target">
+            ${testImg}
+        </div>
+    `);
+    const editor = getEditor();
+    await contains(":iframe .test-options-target img").click();
+
+    await contains("[data-label='Shape'] .dropdown").click();
+    await contains("[data-action-value='html_builder/geometric/geo_shuriken']").click();
+    // ensure the shape action has been applied
+    await editor.shared.operation.next(() => {});
+    // Remove the shape.
+    await contains("[data-action-id='setImageShape']").click();
+    // ensure the shape action has been applied
+    await editor.shared.operation.next(() => {});
+    expect(`:iframe .test-options-target img[data-aspect-ratio]`).not.toHaveCount();
+});
