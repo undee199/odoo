@@ -369,7 +369,7 @@
         <field name="name">Hr Applicants kanban</field>
         <field name="model">hr.applicant</field>
         <field name="arch" type="xml">
-            <kanban  highlight_color="color" default_group_by="stage_id" class="o_kanban_applicant o_search_matching_applicant" quick_create_view="hr_recruitment.quick_create_applicant_form" sample="1" 
+            <kanban  highlight_color="color" default_group_by="stage_id" class="o_kanban_applicant o_search_matching_applicant o_hr_recruitment_kanban" quick_create_view="hr_recruitment.quick_create_applicant_form" sample="1" 
                 js_class="rotting_kanban">
                 <header>
                     <button
