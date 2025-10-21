@@ -88,4 +88,13 @@ export class PaymentInterface {
      * progress payments.
      */
     close() {}
+
+    /**
+     * Return true if the amount that was authorized can be modified,
+     * false otherwise
+     * @param {string} uuid - The id of the paymentline
+     */
+    canBeAdjusted(uuid) {
+        return false;
+    }
 }
