@@ -410,3 +410,52 @@ class TestSaleStockMargin(TestStockValuationCommon):
         delivery.move_ids.quantity = 10
         delivery.button_validate()
         self.assertEqual(sale_order.order_line.filtered(lambda sol: sol.product_id == product2).purchase_price, 10)
+
+    def test_purchase_price_recompute_after_cancel_pricelist_change(self):
+        """Test that purchase_price is recomputed when pricelist changes after order cancellation.
+        When a sales order is confirmed, cancelled, and set back to quotation, the purchase_price
+        should be recomputed and converted to the new currency when the pricelist is changed.
+        """
+        currency_usd = self.env.ref('base.USD')
+        currency_eur = self.env.ref('base.EUR')
+        date = fields.Date.today()
+        self.env['res.currency.rate'].create([
+            {'currency_id': currency_usd.id, 'rate': 1.0, 'name': date, 'company_id': False},
+            {'currency_id': currency_eur.id, 'rate': 0.92, 'name': date, 'company_id': False},
+        ])
+        pricelist_usd = self.env['product.pricelist'].create({
+            'name': 'USD Pricelist',
+            'currency_id': currency_usd.id,
+        })
+        pricelist_eur = self.env['product.pricelist'].create({
+            'name': 'EUR Pricelist',
+            'currency_id': currency_eur.id,
+        })
+        product = self._create_product()
+        product.standard_price = 100.0
+        product.list_price = 200.0
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.env.ref('base.partner_admin').id,
+            'pricelist_id': pricelist_usd.id,
+        })
+        order_line = self._create_sale_order_line(sale_order, product, 1, 200)
+        self.assertAlmostEqual(order_line.purchase_price, 100.0, places=2,
+                               msg="Initial purchase price should be 100 USD")
+        sale_order.action_confirm()
+        self.assertTrue(order_line.move_ids, "Stock moves should be created after confirmation")
+        sale_order.action_cancel()
+        self.assertTrue(
+            all(move.state == 'cancel' for move in order_line.move_ids),
+            "All moves should be cancelled"
+        )
+        sale_order.action_draft()
+        self.assertEqual(sale_order.state, 'draft', "Order should be in draft state")
+        sale_order.pricelist_id = pricelist_eur
+        self.assertNotAlmostEqual(
+            order_line.purchase_price, 100.0, places=2,
+            msg="Purchase price should change when pricelist currency changes"
+        )
+        self.assertAlmostEqual(
+            order_line.purchase_price, 92.0, places=0,
+            msg="Purchase price should be converted to EUR (approximately 92)"
+        )
