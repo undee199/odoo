@@ -8,7 +8,7 @@
                     Invoice: <t t-out="order.invoice_name"/>
                 </t>
                 <t t-else="">
-                    Simplified Invoice: <t t-out="order.name"/>
+                    Simplified Invoice: <t t-out="order.config_id.name"/> <t t-out="order.sequence_number"/>
                 </t>
                 <br/><br/>
                 <div class="pos-receipt-order-data mb-2"><strong>QR tributario:</strong></div>
