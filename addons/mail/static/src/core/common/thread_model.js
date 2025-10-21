@@ -74,9 +74,6 @@ export class Thread extends Record {
         sort: (a1, a2) => (a1.id < a2.id ? 1 : -1),
     });
     can_react = true;
-    chat_window = fields.One("ChatWindow", {
-        inverse: "thread",
-    });
     close_chat_window = fields.Attr(undefined, {
         /** @this {import("models").Thread} */
         onUpdate() {
@@ -311,7 +308,7 @@ export class Thread extends Record {
     }
 
     computeIsDisplayed() {
-        return this.store.ChatWindow.get({ thread: this })?.isOpen;
+        return this.store.ChatWindow.get({ channel: this.channel })?.isOpen;
     }
 
     get avatarUrl() {
@@ -673,7 +670,7 @@ export class Thread extends Record {
         }
         await this.store.chatHub.initPromise;
         const cw = this.store.ChatWindow.insert(
-            assignDefined({ thread: this }, { fromMessagingMenu, bypassCompact })
+            assignDefined({ channel: this.channel }, { fromMessagingMenu, bypassCompact })
         );
         cw.open({ focus, swapOpened });
         return cw;
@@ -681,7 +678,7 @@ export class Thread extends Record {
 
     async closeChatWindow(options = {}) {
         await this.store.chatHub.initPromise;
-        const chatWindow = this.store.ChatWindow.get({ thread: this });
+        const chatWindow = this.store.ChatWindow.get({ channel: this.channel });
         await chatWindow?.close({ notifyState: false, ...options });
     }
 

@@ -72,7 +72,9 @@ export class LivechatService {
         const temporaryThread = thread;
         const deleteTemporary = async () => {
             await this.store.chatHub.initPromise;
-            await this.store.ChatWindow.get({ thread: temporaryThread })?.close({ force: true });
+            await this.store.ChatWindow.get({ channel: temporaryThread.channel })?.close({
+                force: true,
+            });
             temporaryThread?.delete();
         };
         const savedThread = await this._createThread({ originThread: thread, persist: true });

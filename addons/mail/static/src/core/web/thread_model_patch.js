@@ -77,7 +77,7 @@ const threadPatch = {
     },
     async unpin() {
         await this.store.chatHub.initPromise;
-        const chatWindow = this.store.ChatWindow.get({ thread: this });
+        const chatWindow = this.store.ChatWindow.get({ channel: this.channel });
         await chatWindow?.close();
         await super.unpin(...arguments);
     },

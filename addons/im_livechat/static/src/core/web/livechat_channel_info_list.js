@@ -78,7 +78,7 @@ export class LivechatChannelInfoList extends Component {
 
     openVisitorProfile() {
         if (this.ui.isSmall) {
-            this.store.ChatWindow.get({ thread: this.props.thread })?.fold();
+            this.store.ChatWindow.get({ channel: this.props.thread.channel })?.fold();
         } else {
             this.props.thread.openChatWindow({ focus: true });
         }

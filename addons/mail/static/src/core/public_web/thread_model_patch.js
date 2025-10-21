@@ -31,9 +31,9 @@ patch(Thread.prototype, {
         ) {
             if (this.model === "discuss.channel" && this.inChathubOnNewMessage) {
                 await this.store.chatHub.initPromise;
-                let chatWindow = this.store.ChatWindow.get({ thread: this });
+                let chatWindow = this.store.ChatWindow.get({ channel: this.channel });
                 if (!chatWindow) {
-                    chatWindow = this.store.ChatWindow.insert({ thread: this });
+                    chatWindow = this.store.ChatWindow.insert({ channel: this.channel });
                     if (
                         this.autoOpenChatWindowOnNewMessage &&
                         this.store.chatHub.opened.length < this.store.chatHub.maxOpened
