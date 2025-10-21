@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="point_of_sale.ChoseComboPopup">
+        <Dialog footer="false" size="'md'">
+            <t t-set-slot="header">
+                <span class="section-title fs-3">Chose a combo to apply</span>
+                <button type="button" class="btn-close" aria-label="Close" tabindex="-1" t-on-click="props.close"/>
+            </t>
+            <h4 t-if="this.props.potentialCombos.applicable.length > 0">Can be applied</h4>
+            <div class="d-flex flex-column gap-2 overflow-y-auto" style="max-height: 200px;">
+                <div class="d-flex justify-content-between border rounded-3 p-3" t-foreach="this.props.potentialCombos.applicable" t-as="combo" t-key="combo_index">
+                    <div>
+                        <span class="fs-3" t-esc="combo.productTmpl.display_name"/>
+                        <ul class="mb-0">
+                        <t t-set="applicableComboLines" t-value="this.getLines(combo.itemsQty)"/>
+                            <li t-foreach="applicableComboLines" t-as="line" t-key="line_index">
+                                - <span t-esc="line.quantity"/> x <span t-esc="line.name"/>
+                            </li>
+                        </ul>
+                    </div>
+                    <button class="button btn btn-primary btn-lg align-self-start" t-on-click="() => this.confirm(combo)">Select</button>
+                </div>
+            </div>
+            <h4 class="my-2" t-if="this.props.potentialCombos.upsell.length > 0">With potential upsell</h4>
+            <div class="d-flex flex-column gap-2 overflow-y-auto" style="max-height: 200px;">
+                <div class="d-flex justify-content-between border rounded-3 p-3" t-foreach="this.props.potentialCombos.upsell" t-as="upsell_combo" t-key="upsell_combo_index">
+                    <div>
+                        <span class="fs-3" t-esc="upsell_combo.productTmpl.display_name"/>
+                        <ul class="mb-0">
+                        <t t-set="upsellComboLines" t-value="this.getLines(upsell_combo.itemsQty)"/>
+                            <li t-foreach="upsellComboLines" t-as="line" t-key="line_index" t-att-class="{'text-info': line.upsell}">
+                                - <span t-esc="line.quantity"/> x <span t-esc="line.name"/>
+                            </li>
+                        </ul>
+                    </div>
+                    <button class="button btn btn-primary btn-lg align-self-start" t-on-click="() => this.confirm(upsell_combo)">Select</button>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>
