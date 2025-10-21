@@ -10,6 +10,33 @@ patch(PaymentStripe.prototype, {
         }
     },
 
+    async send_payment_adjust(uuid) {
+        var order = this.pos.get_order();
+        var line = order.get_paymentline_by_uuid(uuid);
+        // Copy-paste of capturePayment to pass in a custom amount and context
+        try {
+            const data = await this.pos.data.silentCall(
+                "pos.payment.method",
+                "stripe_capture_payment",
+                [line.transaction_id],
+                {
+                    amount: line.amount,
+                    context: {
+                        stripe_currency_rounding: line.currency_id.rounding,
+                    },
+                }
+            );
+            if (data.error) {
+                throw data.error;
+            }
+            return data;
+        } catch (error) {
+            const message = error.code === 200 ? error.data.message : error.message;
+            this._showError(message, "Capture Payment");
+            return false;
+        }
+    },
+
     canBeAdjusted(uuid) {
         var order = this.pos.get_order();
         var line = order.get_paymentline_by_uuid(uuid);
