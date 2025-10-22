@@ -1,22 +1,22 @@
 import { Plugin } from "@html_editor/plugin";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { AttributeTranslateDialog } from "../translation_components/attributeTranslateDialog";
-import { SelectTranslateDialog } from "../translation_components/selectTranslateDialog";
+import { registry } from "@web/core/registry";
+import { AttributeTranslateDialog } from "../../translation_components/attributeTranslateDialog";
+import { SelectTranslateDialog } from "../../translation_components/selectTranslateDialog";
 import {
     localStorageNoDialogKey,
     TranslatorInfoDialog,
-} from "../translation_components/translatorInfoDialog";
+} from "../../translation_components/translatorInfoDialog";
 import { withSequence } from "@html_editor/utils/resource";
 
-export const translationAttributeSelector =
-    '[placeholder*="data-oe-translation-source-sha="], ' +
-    '[title*="data-oe-translation-source-sha="], ' +
-    '[value*="data-oe-translation-source-sha="], ' +
-    '[alt*="data-oe-translation-source-sha="]';
+const TRANSLATED_ATTRS = ["placeholder", "title", "alt", "value"];
+const TRANSLATION_ATTRIBUTES_SELECTOR = TRANSLATED_ATTRS.map(
+    (att) => `[${att}*="data-oe-translation-source-sha="]`
+).join(", ");
 
 export function getTranslationAttributeEls(rootEl) {
-    const translationSavableEls = rootEl.querySelectorAll(translationAttributeSelector);
+    const translationSavableEls = rootEl.querySelectorAll(TRANSLATION_ATTRIBUTES_SELECTOR);
     const textAreaEls = Array.from(rootEl.querySelectorAll("textarea")).find((el) =>
         el.textContent.includes("data-oe-translation-source-sha")
     );
@@ -48,7 +48,7 @@ function findOEditable(containerEl) {
 
 export class TranslationPlugin extends Plugin {
     static id = "translation";
-    static dependencies = ["history"];
+    static dependencies = ["builderOptions", "history"];
 
     resources = {
         clean_for_save_handlers: this.cleanForSave.bind(this),
@@ -76,6 +76,7 @@ export class TranslationPlugin extends Plugin {
         start_edition_handlers: withSequence(5, () => {
             this.prepareTranslation();
         }),
+        element_with_option_predicates: ({ option }) => !!option.isTranslationOption,
         system_classes: ["o_editable_attribute"],
     };
 
@@ -359,3 +360,5 @@ export class TranslationPlugin extends Plugin {
         }
     }
 }
+
+registry.category("translation-plugins").add(TranslationPlugin.id, TranslationPlugin);

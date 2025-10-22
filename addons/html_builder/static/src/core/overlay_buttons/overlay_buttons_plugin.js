@@ -2,13 +2,12 @@ import { Plugin } from "@html_editor/plugin";
 import { reactive } from "@odoo/owl";
 import { throttleForAnimation } from "@web/core/utils/timing";
 import { getScrollingElement, getScrollingTarget } from "@web/core/utils/scrolling";
-import { checkElement } from "../builder_options_plugin";
 import { OverlayButtons } from "./overlay_buttons";
 import { withSequence } from "@html_editor/utils/resource";
 
 export class OverlayButtonsPlugin extends Plugin {
     static id = "overlayButtons";
-    static dependencies = ["selection", "overlay", "history", "operation"];
+    static dependencies = ["builderOverlay", "selection", "overlay", "history", "operation"];
     static shared = [
         "hideOverlayButtons",
         "showOverlayButtons",
@@ -106,7 +105,7 @@ export class OverlayButtonsPlugin extends Plugin {
         }
         const buttons = [];
         for (const { getButtons, editableOnly } of this.getResource("get_overlay_buttons")) {
-            if (checkElement(this.target, { editableOnly })) {
+            if (this.dependencies.builderOverlay.checkElement(this.target, { editableOnly })) {
                 buttons.push(...getButtons(this.target));
             }
         }
