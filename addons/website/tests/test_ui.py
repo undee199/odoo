@@ -700,3 +700,6 @@ class TestUi(HttpCaseWithWebsiteUser):
 
     def test_create_missing_page(self):
         self.start_tour("/", "create_missing_page", login="admin")
+
+    def test_header_color_related_issue(self):
+        self.start_tour("/", "header_color_related_issue", login="admin")

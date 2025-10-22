@@ -705,3 +705,24 @@ export function clickToolbarButton(elementName, selector, button, expand = false
     }
     return steps;
 }
+
+// Common function to change color (both text and background color)
+export function changeColor(containerTitle, optionLabel, colorSelector, colorTabSelector) {
+    return [
+        {
+            content: `Open the color picker to change the ${optionLabel.toLowerCase()} of ${containerTitle}`,
+            trigger: `div[data-container-title='${containerTitle}'] [data-label='${optionLabel}'] .o_we_color_preview`,
+            run: "click",
+        },
+        {
+            content: "Click on the colors tab (theme, custom, gradient or solid)",
+            trigger: `.o-hb-colorpicker ${colorTabSelector}`,
+            run: "click",
+        },
+        {
+            content: "Select the color",
+            trigger: `.popover button[${colorSelector}]`,
+            run: "click",
+        },
+    ];
+}
