@@ -401,8 +401,18 @@ export class SelfOrder extends Reactive {
         }
     }
 
+<<<<<<< aac96d2eab894fcfa9dc72a8d827754eb54b04da
     initProducts() {
         this.productCategories = this.models["pos.category"].getAll();
+||||||| fe2d129a82496f48f1080e69a7c4b248045a994a
+    initData() {
+        this.productCategories = this.models["pos.category"].getAll();
+=======
+    initData() {
+        this.productCategories = this.config.iface_available_categ_ids.length
+            ? this.config.iface_available_categ_ids
+            : this.models["pos.category"].getAll();
+>>>>>>> 47911fd03d3e896098856f3fdd05b2bf9f2656ff
         this.productByCategIds = this.models["product.template"].getAllBy("pos_categ_ids");
 
         const excludedProductTemplateIds = new Set(

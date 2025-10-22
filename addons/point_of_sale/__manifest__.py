@@ -107,6 +107,38 @@
             'web/static/src/core/dialog/dialog.scss',
         ],
         'web.assets_unit_tests': [
+<<<<<<< aac96d2eab894fcfa9dc72a8d827754eb54b04da
+||||||| fe2d129a82496f48f1080e69a7c4b248045a994a
+            # for the related_models.test.js
+            'point_of_sale/static/src/app/models/utils/recursive_serialization.js',
+            'point_of_sale/static/src/app/models/related_models.js',
+            # for the data_service.test.js
+            'point_of_sale/static/src/app/models/utils/indexed_db.js',
+            'point_of_sale/static/src/app/models/data_service_options.js',
+            'point_of_sale/static/src/utils.js',
+            'point_of_sale/static/src/proxy_trap.js',
+            'point_of_sale/static/src/lazy_getter.js',
+            'point_of_sale/static/src/app/services/data_service.js',
+
+            'point_of_sale/static/src/app/utils/html-to-image.js',
+            'point_of_sale/static/src/app/services/render_service.js',
+=======
+            # for the related_models.test.js
+            'point_of_sale/static/src/app/models/utils/recursive_serialization.js',
+            'point_of_sale/static/src/app/models/related_models.js',
+            # for the data_service.test.js
+            'point_of_sale/static/src/app/models/utils/indexed_db.js',
+            'point_of_sale/static/src/app/models/data_service_options.js',
+            'point_of_sale/static/src/utils.js',
+            'point_of_sale/static/src/proxy_trap.js',
+            'point_of_sale/static/src/lazy_getter.js',
+            'point_of_sale/static/src/app/services/data_service.js',
+
+            'point_of_sale/static/src/app/utils/html-to-image.js',
+            'point_of_sale/static/src/app/services/render_service.js',
+            'point_of_sale/static/src/app/components/category_selector/utils.js',
+
+>>>>>>> 47911fd03d3e896098856f3fdd05b2bf9f2656ff
             'point_of_sale/static/tests/unit/**/*',
         ],
 

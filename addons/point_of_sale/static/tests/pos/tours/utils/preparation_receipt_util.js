@@ -49,8 +49,15 @@ export function checkPreparationTicketData(
     opts = {
         visibleInDom: [],
         invisibleInDom: [],
+<<<<<<< aac96d2eab894fcfa9dc72a8d827754eb54b04da
         lineOrder: [],
         fireCourse: false,
+||||||| fe2d129a82496f48f1080e69a7c4b248045a994a
+        lineOrder: [],
+        type: "new", // can be "new", "cancelled" or "noteUpdate"
+=======
+        type: "new", // can be "new", "cancelled" or "noteUpdate"
+>>>>>>> 47911fd03d3e896098856f3fdd05b2bf9f2656ff
     }
 ) {
     const check = async () => {
@@ -76,6 +83,12 @@ export function checkPreparationTicketData(
         const lines = tickets[0].querySelectorAll(".orderline");
         const lineNames = [];
 
+        if (data.length !== lines.length) {
+            throw new Error(
+                `Ticket data mismatch: expected ${data.length} lines, but printed ${lines.length}.`
+            );
+        }
+
         let idx = 0;
         for (const line of lines) {
             const name = line.firstChild.children[1].innerHTML;
@@ -84,15 +97,15 @@ export function checkPreparationTicketData(
             const attrs = domAttrs.map((c) => c.innerHTML).filter(Boolean);
             const values = data[idx];
 
-            if (values.qty != qty) {
-                throw new Error(
-                    `Ticket data mismatch for ${name}: expected ${values.qty}, got ${qty}`
-                );
-            }
-
             if (values.name != name) {
                 throw new Error(
                     `Ticket data mismatch for ${name}: expected ${values.name}, got ${name}, maybe lines ordering ?`
+                );
+            }
+
+            if (values.qty != qty) {
+                throw new Error(
+                    `Ticket data mismatch for ${name}: expected ${values.qty}, got ${qty}`
                 );
             }
 
