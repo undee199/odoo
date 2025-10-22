@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from collections import defaultdict
 from dateutil.relativedelta import relativedelta
 import json
 from odoo import models, fields, api, _, Command
@@ -134,8 +135,14 @@ class AccountAccruedOrdersWizard(models.TransientModel):
 
         self.ensure_one()
         move_lines = []
-        is_purchase = self.env.context.get('active_model') == 'purchase.order'
-        orders = self.env[self.env.context['active_model']].with_company(self.company_id).browse(self.env.context['active_ids'])
+        active_model = self.env.context.get('active_model')
+        if active_model in ['purchase.order.line', 'sale.order.line']:
+            lines = self.env[active_model].with_company(self.company_id).browse(self.env.context['active_ids'])
+            orders = lines.order_id
+        else:
+            orders = self.env[active_model].with_company(self.company_id).browse(self.env.context['active_ids'])
+            lines = orders.order_line.filtered(lambda x: x.product_id)
+        is_purchase = orders._name == 'purchase.order'
 
         if orders.filtered(lambda o: o.company_id != self.company_id):
             raise UserError(_('Entries can only be created for a single company at a time.'))
@@ -144,8 +151,9 @@ class AccountAccruedOrdersWizard(models.TransientModel):
         orders_with_entries = []
         fnames = []
         total_balance = 0.0
-        for order in orders:
-            product_lines = order.order_line.filtered(lambda x: x.product_id)
+        amounts_by_perpetual_account = defaultdict(float)
+
+        for order, product_lines in lines.grouped('order_id').items():
             if len(orders) == 1 and product_lines and self.amount and order.order_line:
                 total_balance = self.amount
                 order_line = product_lines[0]
@@ -200,6 +208,16 @@ class AccountAccruedOrdersWizard(models.TransientModel):
                             unit_price=formatLang(self.env, order_line.price_unit, currency_obj=order.currency_id),
                         )
                     else:
+                        is_perpetual_line = False
+                        expense_account = self.env['account.account']
+                        stock_variation_account = self.env['account.account']
+                        product = order_line.product_id
+                        if product.categ_id.property_valuation == 'real_time':
+                            product_accounts = product._get_product_accounts()
+                            expense_account = product_accounts.get('expense')
+                            stock_variation_account = product_accounts.get('stock_variation')
+                            is_perpetual_line = product.type == 'consu' and expense_account and stock_variation_account
+
                         account = self._get_computed_account(order, order_line.product_id, is_purchase)
                         amount_currency = order_line.untaxed_amount_to_invoice
                         amount = order.currency_id._convert(amount_currency, self.company_id.currency_id, self.company_id)
@@ -212,6 +230,10 @@ class AccountAccruedOrdersWizard(models.TransientModel):
                             quantity_delivered=order_line.qty_delivered,
                             unit_price=formatLang(self.env, order_line.price_unit, currency_obj=order.currency_id),
                         )
+                        if is_perpetual_line:
+                            label += " (*)"
+                            amounts_by_perpetual_account[expense_account] += amount
+                            amounts_by_perpetual_account[stock_variation_account] -= amount
                     distribution = order_line.analytic_distribution if order_line.analytic_distribution else {}
                     values = _get_aml_vals(order, amount, amount_currency, account.id, label=label, analytic_distribution=distribution)
                     move_lines.append(Command.create(values))
@@ -230,6 +252,11 @@ class AccountAccruedOrdersWizard(models.TransientModel):
                 for account_id, distribution in line.analytic_distribution.items():
                     analytic_distribution.update({account_id : analytic_distribution.get(account_id, 0) + distribution*ratio})
             values = _get_aml_vals(orders, -total_balance, 0.0, self.account_id.id, label=_('Accrued total'), analytic_distribution=analytic_distribution)
+            move_lines.append(Command.create(values))
+
+        for account, amount in amounts_by_perpetual_account.items():
+            label = _('(*) Goods Delivered Not Invoiced (perpetual valuation)')
+            values = _get_aml_vals(orders, amount, 0.0, account.id, label=label)
             move_lines.append(Command.create(values))
 
         move_type = _('Expense') if is_purchase else _('Revenue')
