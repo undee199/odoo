@@ -29,6 +29,7 @@ import {
     filterChangeByCategories,
 } from "@point_of_sale/app/models/utils/order_change";
 import { EpsonPrinter } from "@point_of_sale/app/utils/printer/epson_printer";
+const { DateTime } = luxon;
 
 export class SelfOrder extends Reactive {
     constructor(...args) {
@@ -407,6 +408,17 @@ export class SelfOrder extends Reactive {
         this.productCategories = this.models["pos.category"].getAll();
         this.productByCategIds = this.models["product.template"].getAllBy("pos_categ_ids");
 
+        const snoozes = this.models["pos.snooze"].getAll() || [];
+        const snoozedProducts = new Set(
+            snoozes
+                .filter(
+                    (snooze) =>
+                        snooze.start_time <= DateTime.now().toUTC() &&
+                        (snooze.end_time ? snooze.end_time >= DateTime.now().toUTC() : true) &&
+                        snooze.pos_config_id?.id == this.config.id
+                )
+                .map((snooze) => snooze.product_template_id.id)
+        );
         const excludedProductTemplateIds = new Set(
             this.config._pos_special_products_ids
                 .map((id) => this.models["product.product"].get(id)?.product_tmpl_id?.id)
@@ -416,6 +428,9 @@ export class SelfOrder extends Reactive {
         for (const category_id in this.productByCategIds) {
             this.productByCategIds[category_id] = this.productByCategIds[category_id].filter(
                 (p) => !excludedProductTemplateIds.has(p.id)
+            );
+            this.productByCategIds[category_id] = this.productByCategIds[category_id].filter(
+                (p) => !snoozedProducts.has(p.id)
             );
         }
         const productWoCat = this.models["product.template"].filter(
