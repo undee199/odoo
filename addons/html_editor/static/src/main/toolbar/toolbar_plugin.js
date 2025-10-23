@@ -422,6 +422,10 @@ export class ToolbarPlugin extends Plugin {
      */
     updateButtonsStates(selection, targetedNodes) {
         const availableButtons = this.getAvailableButtonsSet(selection);
+        const disabledPredicates = this.getResource("toolbar_buttons_disabled_predicates");
+        const isDisabled = (...args) =>
+            disabledPredicates.length > 0 &&
+            disabledPredicates.some((predicate) => predicate(...args));
         const buttonGroups = this.buttonGroups
             .map((group) => ({
                 id: group.id,
@@ -430,7 +434,9 @@ export class ToolbarPlugin extends Plugin {
                     .map((button) => ({
                         id: button.id,
                         description: button.description(selection, targetedNodes),
-                        isDisabled: !!button.isDisabled?.(selection, targetedNodes),
+                        isDisabled:
+                            !!button.isDisabled?.(selection, targetedNodes) ||
+                            isDisabled(button, selection, targetedNodes),
                         ...(button.Component
                             ? pick(button, "Component", "props")
                             : {

@@ -7,7 +7,7 @@ import {
     MAIN_PLUGINS,
     NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS,
 } from "@html_editor/plugin_sets";
-import { DYNAMIC_PLACEHOLDER_PLUGINS } from "@html_editor/backend/plugin_sets";
+import { DYNAMIC_FIELD_PLUGINS } from "@html_editor/others/dynamic_field/dynamic_field_plugin";
 import {
     MAIN_EMBEDDINGS,
     READONLY_MAIN_EMBEDDINGS,
@@ -112,6 +112,9 @@ export class HtmlField extends Component {
             if (this.props.dynamicPlaceholder && this.editor) {
                 this.editor.shared.dynamicPlaceholder?.updateDphDefaultModel(value);
             }
+            if (this.editor && this.editor.isReady) {
+                this.editor.dispatchTo("dynamic_model_change_handlers", value);
+            }
         });
     }
 
@@ -169,17 +172,17 @@ export class HtmlField extends Component {
         // Update the actual editable if still in the DOM.
         if (this.editor.editable && oldSrcToNewSrcMap) {
             this.editor.editable
-                .querySelectorAll('.o_b64_image_to_save, .o_modified_image_to_save')
-              .forEach((unsavedImage) => {
-                const oldSrc = unsavedImage.getAttribute('src');
-                if (oldSrcToNewSrcMap.has(oldSrc)) {
-                  unsavedImage.setAttribute(
-                    'src',
-                    oldSrcToNewSrcMap.get(oldSrc)
-                  );
-                }
-                unsavedImage.classList.remove("o_b64_image_to_save", "o_modified_image_to_save");
-              });
+                .querySelectorAll(".o_b64_image_to_save, .o_modified_image_to_save")
+                .forEach((unsavedImage) => {
+                    const oldSrc = unsavedImage.getAttribute("src");
+                    if (oldSrcToNewSrcMap.has(oldSrc)) {
+                        unsavedImage.setAttribute("src", oldSrcToNewSrcMap.get(oldSrc));
+                    }
+                    unsavedImage.classList.remove(
+                        "o_b64_image_to_save",
+                        "o_modified_image_to_save"
+                    );
+                });
         }
         return content;
     }
@@ -243,7 +246,7 @@ export class HtmlField extends Component {
                 ...(this.props.migrateHTML ? [EditorVersionPlugin] : []),
                 ...MAIN_PLUGINS,
                 ...(this.props.isCollaborative ? COLLABORATION_PLUGINS : []),
-                ...(this.props.dynamicPlaceholder ? DYNAMIC_PLACEHOLDER_PLUGINS : []),
+                ...(this.props.dynamicPlaceholder ? DYNAMIC_FIELD_PLUGINS : []),
                 ...(this.props.embeddedComponents
                     ? EMBEDDED_COMPONENT_PLUGINS
                     : NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS),
@@ -264,6 +267,8 @@ export class HtmlField extends Component {
             dropImageAsAttachment: true, // @todo @phoenix always true ?
             dynamicPlaceholder: this.props.dynamicPlaceholder,
             dynamicPlaceholderResModel:
+                this.props.record.data[this.props.dynamicPlaceholderModelReferenceField || "model"],
+            dynamicResModel:
                 this.props.record.data[this.props.dynamicPlaceholderModelReferenceField || "model"],
             direction: localization.direction || "ltr",
             getRecordInfo: () => {
