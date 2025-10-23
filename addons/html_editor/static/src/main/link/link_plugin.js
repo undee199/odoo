@@ -749,9 +749,19 @@ export class LinkPlugin extends Plugin {
                 }
             }
         }
+<<<<<<< 70b39c5ed98d75c1b87af91db67278de9ed2c027
         if (!selectionData.currentSelectionIsInEditable) {
             const anchorNode = document.getSelection()?.anchorNode;
             if (anchorNode && isElement(anchorNode) && anchorNode.closest(".o-we-linkpopover")) {
+||||||| 050b63696f1502279a3f8dd841ec7fe0f66a53fc
+        if (!selectionData.documentSelectionIsInEditable) {
+            const popoverEl = document.querySelector(".o-we-linkpopover");
+            if (popoverEl?.contains(selectionData.documentSelection?.anchorNode)) {
+=======
+        if (!selectionData.documentSelectionIsInEditable) {
+            const popoverEl = document.querySelector(".o-we-linkpopover");
+            if (popoverEl && (!selectionData.documentSelection || popoverEl.contains(selectionData.documentSelection.anchorNode))) {
+>>>>>>> 70352a0f6bb96c86d7a15f9390f5449d3dafaebf
                 return;
             }
             this.linkInDocument = null;
