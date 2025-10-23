@@ -238,6 +238,7 @@ export class BuilderOptionsPlugin extends Plugin {
                 containerTitle: elementToContainerTitle.get(element)
                     ? elementToContainerTitle.get(element)[0]
                     : {},
+                hideOverlay: options.every((option) => option.hideOverlay),
                 hasOverlayOptions: this.hasOverlayOptions(element),
                 isRemovable: isRemovable(element),
                 removeDisabledReason: this.getRemoveDisabledReason(element),
