@@ -102,3 +102,19 @@
         }
     }
 }
+
+.o-stylable-button {
+    border-bottom: $o-we-border-width solid var(--border-color);
+    border-left-width: 0;
+    border-right-width: 0;
+    border-radius: 0;
+
+    &.focus {
+        background-color: var(--o-hb-select-bg-hover) !important;
+        color: var(--o-hb-select-color-hover);
+    }
+
+    &::before {
+        color: var(--o-hb-select-item-active-color, $o-we-sidebar-content-field-toggle-active-bg) !important;
+    }
+}
