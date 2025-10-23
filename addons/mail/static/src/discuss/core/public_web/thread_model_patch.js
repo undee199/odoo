@@ -24,6 +24,12 @@ const threadPatch = {
         });
         this.discussAppCategory = fields.One("DiscussAppCategory", {
             compute() {
+                if (this.channel?.self_member_id?.is_favorite) {
+                    return this.store.discuss.favoriteCategory;
+                }
+                if (this.channel?.parent_channel_id) {
+                    return;
+                }
                 return this._computeDiscussAppCategory();
             },
         });
@@ -55,9 +61,6 @@ const threadPatch = {
         return !this.parent_channel_id && super.canLeave;
     },
     _computeDiscussAppCategory() {
-        if (this.parent_channel_id) {
-            return;
-        }
         if (["group", "chat"].includes(this.channel?.channel_type)) {
             return this.store.discuss.chatCategory;
         }
