@@ -7,7 +7,7 @@ from odoo.exceptions import ValidationError
 class FleetVehicle(models.Model):
     _inherit = 'fleet.vehicle'
 
-    mobility_card = fields.Char(compute='_compute_mobility_card', store=True)
+    mobility_card = fields.Char(compute='_compute_mobility_card', help="The number of your fuel/electricity card comes from the Employee profile, section Payroll.", store=True)
     driver_employee_id = fields.Many2one(
         'hr.employee', 'Driver (Employee)',
         compute='_compute_driver_employee_id', store=True,
@@ -15,6 +15,12 @@ class FleetVehicle(models.Model):
         tracking=True,
         index='btree_not_null',
     )
+    driver_company_country_code = fields.Char(
+        compute='_compute_driver_company_country_code',
+        string="Driver Company Country Code",
+        store=False,
+    )
+
     driver_employee_name = fields.Char(related="driver_employee_id.name")
     future_driver_employee_id = fields.Many2one(
         'hr.employee', 'Future Driver (Employee)',
@@ -36,6 +42,11 @@ class FleetVehicle(models.Model):
         for vehicle in self:
             employees = employees_by_partner_id_and_company_id.get((vehicle.driver_id, vehicle.company_id))
             vehicle.driver_employee_id = employees[0] if employees else False
+
+    @api.depends('driver_id')
+    def _compute_driver_company_country_code(self):
+        for vehicle in self:
+            vehicle.driver_company_country_code = vehicle.driver_id.company_id.country_id.code if vehicle.driver_id else False
 
     @api.depends('future_driver_id')
     def _compute_future_driver_employee_id(self):
