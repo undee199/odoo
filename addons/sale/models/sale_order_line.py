@@ -287,6 +287,18 @@ class SaleOrderLine(models.Model):
         compute='_compute_amount_to_invoice',
         compute_sudo=True,  # ensure same access as `untaxed_amount_to_invoice`
     )
+    amount_to_invoice_at_date = fields.Monetary(string='Amount', compute='_compute_amount_to_invoice_at_date')
+
+    # Same than `qty_delivered` and `qty_invoiced` but non-stored and depending of the context.
+    qty_delivered_at_date = fields.Float(
+        string="Delivered",
+        compute='_compute_qty_delivered_at_date',
+        digits='Product Unit')
+    qty_invoiced_at_date = fields.Float(
+        string="Invoiced",
+        compute='_compute_qty_invoiced_at_date',
+        digits='Product Unit')
+
     # Technical field holding custom data for the taxes computation engine.
     extra_tax_data = fields.Json()
 
@@ -881,6 +893,18 @@ class SaleOrderLine(models.Model):
             if not so_line.qty_delivered or so_line in delivered_qties:
                 so_line.qty_delivered = delivered_qties[so_line]
 
+    @api.depends('qty_delivered')
+    @api.depends_context('accrual_entry_date')
+    def _compute_qty_delivered_at_date(self):
+        if not self._date_in_the_past():
+            # Avoid useless compute if we don't look in the past.
+            for line in self:
+                line.qty_delivered_at_date = line.qty_delivered
+            return
+        delivered_qties = self._prepare_qty_delivered()
+        for line in self:
+            line.qty_delivered_at_date = delivered_qties[line]
+
     def _prepare_qty_delivered(self):
         # compute for analytic lines
         delivered_qties = defaultdict(float)
@@ -949,6 +973,18 @@ class SaleOrderLine(models.Model):
         for line in self:
             if not line.qty_invoiced or line in invoiced_quantities:
                 line.qty_invoiced = invoiced_quantities[line]
+
+    @api.depends('qty_invoiced')
+    @api.depends_context('accrual_entry_date')
+    def _compute_qty_invoiced_at_date(self):
+        if not self._date_in_the_past():
+            # Avoid useless compute if we don't look in the past.
+            for line in self:
+                line.qty_invoiced_at_date = line.qty_invoiced
+            return
+        invoiced_quantities = self._prepare_qty_invoiced()
+        for line in self:
+            line.qty_invoiced_at_date = invoiced_quantities[line]
 
     def _prepare_qty_invoiced(self):
         invoiced_qties = defaultdict(float)
@@ -1155,6 +1191,12 @@ class SaleOrderLine(models.Model):
                 line.amount_to_invoice = unit_price_total * qty_to_invoice
             else:
                 line.amount_to_invoice = 0.0
+
+    @api.depends('price_unit', 'qty_invoiced_at_date', 'qty_delivered_at_date')
+    @api.depends_context('accrual_entry_date')
+    def _compute_amount_to_invoice_at_date(self):
+        for line in self:
+            line.amount_to_invoice_at_date = (line.qty_delivered_at_date - line.qty_invoiced_at_date) * line.price_unit
 
     @api.depends('order_id.partner_id', 'product_id')
     def _compute_analytic_distribution(self):
@@ -1663,6 +1705,13 @@ class SaleOrderLine(models.Model):
                 round=False,
             )
         return amount
+
+    @api.model
+    def _date_in_the_past(self):
+        if not 'accrual_entry_date' in self.env.context:
+            return False
+        accrual_date = fields.Date.from_string(self.env.context['accrual_entry_date'])
+        return accrual_date < fields.Date.today()
 
     def has_valued_move_ids(self):
         return self.move_ids

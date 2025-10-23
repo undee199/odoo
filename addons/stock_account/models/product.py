@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, _
@@ -118,6 +117,17 @@ class ProductTemplate(models.Model):
             )
         })
         return accounts
+
+    def _use_perpetual_valuation(self):
+        self.ensure_one()
+        use_perpetual_valuation = super()._use_perpetual_valuation()
+        if self.valuation == 'real_time':
+            product_accounts = self._get_product_accounts()
+            expense_account = product_accounts.get('expense')
+            stock_variation_account = product_accounts.get('stock_variation')
+            if self.type == 'consu' and expense_account and stock_variation_account:
+                use_perpetual_valuation = True
+        return use_perpetual_valuation
 
 
 class ProductProduct(models.Model):
