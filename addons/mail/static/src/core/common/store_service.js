@@ -1,6 +1,11 @@
 import { Store as BaseStore, fields, makeStore } from "@mail/core/common/record";
 import { threadCompareRegistry } from "@mail/core/common/thread_compare";
-import { cleanTerm, generateEmojisOnHtml, prettifyMessageText } from "@mail/utils/common/format";
+import {
+    cleanTerm,
+    generateEmojisOnHtml,
+    generateThreadMentionElement,
+    prettifyMessageText,
+} from "@mail/utils/common/format";
 
 import { reactive } from "@odoo/owl";
 
@@ -426,7 +431,9 @@ export class Store extends BaseStore {
                 // Prevent duplicate inbox push notifications since they're already handled by
                 // `mail.message/inbox` bus notifications, and the `modelsHandleByPush` heuristic
                 // in `out_of_focus_service.js` isn't reliable enough to detect these cases.
-                const isInbox = this.store.self.notification_preference === "inbox" && model !== "discuss.channel";
+                const isInbox =
+                    this.store.self.notification_preference === "inbox" &&
+                    model !== "discuss.channel";
                 if ((isTabFocused && thread?.isDisplayed) || isInbox) {
                     navigator.serviceWorker.controller?.postMessage({
                         type: "notification-display-response",
@@ -484,6 +491,21 @@ export class Store extends BaseStore {
         return Object.values(this["mail.message"].records).reduce(
             (lastMessageId, message) => Math.max(lastMessageId, message.id),
             0
+        );
+    }
+
+    async isValidChannelMentionElement(el) {
+        if (el.dataset.oeModel !== "discuss.channel") {
+            return false;
+        }
+        const channel = await this["discuss.channel"].getOrFetch(Number(el.dataset.oeId));
+        if (!channel) {
+            return false;
+        }
+        const validChannelMention = generateThreadMentionElement(channel);
+        return (
+            validChannelMention.getAttribute("href") === el.getAttribute("href") &&
+            [...validChannelMention.classList].every((cls) => el.classList.contains(cls))
         );
     }
 
