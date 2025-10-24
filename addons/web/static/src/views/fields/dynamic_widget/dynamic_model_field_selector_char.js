@@ -17,6 +17,7 @@ export class DynamicModelFieldSelectorChar extends CharField {
         resModel: { type: String, optional: true },
         onlySearchable: { type: Boolean, optional: true },
         followRelations: { type: Boolean, optional: true },
+        required: { type: Boolean, optional: true },
     };
 
     /**
@@ -83,10 +84,11 @@ export const dynamicModelFieldSelectorChar = {
             type: "string",
         },
     ],
-    extractProps({ options }, dynamicInfo) {
+    extractProps({ required, options }, dynamicInfo) {
         return {
             followRelations: options.follow_relations ?? true,
             onlySearchable: exprToBoolean(options.only_searchable),
+            required: exprToBoolean(required),
             resModel: options.model,
         };
     },
