@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="FeedbackScreen" t-inherit="point_of_sale.FeedbackScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('desktop-format')]//button[hasclass('edit-order-payment')]" position="attributes">
+            <attribute name="t-if">((!this.pos.config.module_pos_hr || this.pos.employeeIsAdmin) and this.currentOrder.nb_print === 0)</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('mobile-format')]//button[hasclass('edit-order-payment')]" position="attributes">
+            <attribute name="t-if">((!this.pos.config.module_pos_hr || this.pos.employeeIsAdmin) and this.currentOrder.nb_print === 0)</attribute>
+        </xpath>
+    </t>
+</templates>

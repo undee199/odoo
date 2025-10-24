@@ -2,7 +2,7 @@ import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
-import * as ReceiptScreen from "@point_of_sale/../tests/pos/tours/utils/receipt_screen_util";
+import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
 import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
 import { registry } from "@web/core/registry";
 
@@ -27,12 +27,12 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
-
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-                ReceiptScreen.receiptToPayAmountIs("15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    rounding_amount: "-0.02",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -53,12 +53,13 @@ registry
                 PaymentScreen.clickPaymentMethod("Cash"),
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
-
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.02"),
-                ReceiptScreen.receiptToPayAmountIs("-15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    rounding_amount: "0.02",
+                    to_pay_amount: "-15.70",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -90,11 +91,13 @@ registry
                     PaymentScreen.clickInvoiceButton(),
                     PaymentScreen.clickValidate(),
 
-                    ReceiptScreen.receiptAmountTotalIs("15.72"),
-                    ReceiptScreen.receiptRoundingAmountIs("0.01"),
-                    ReceiptScreen.receiptToPayAmountIs("15.73"),
-                    ReceiptScreen.receiptChangeAmountIsNotThere(),
-                    ReceiptScreen.clickNextOrder(),
+                    FeedbackScreen.checkTicketData({
+                        total_amount: "15.72",
+                        rounding_amount: "0.01",
+                        to_pay_amount: "15.73",
+                        is_change: false,
+                    }),
+                    FeedbackScreen.clickNextOrder(),
 
                     // Refund.
                     Chrome.clickOrders(),
@@ -119,11 +122,13 @@ registry
                     PaymentScreen.remainingIs("0.0"),
                     PaymentScreen.clickValidate(),
 
-                    ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                    ReceiptScreen.receiptRoundingAmountIs("-0.01"),
-                    ReceiptScreen.receiptToPayAmountIs("-15.73"),
-                    ReceiptScreen.receiptChangeAmountIsNotThere(),
-                    ReceiptScreen.clickNextOrder(),
+                    FeedbackScreen.checkTicketData({
+                        total_amount: "-15.72",
+                        rounding_amount: "-0.01",
+                        to_pay_amount: "-15.73",
+                        is_change: false,
+                    }),
+                    FeedbackScreen.clickNextOrder(),
                 ].flat(),
         }
     );
@@ -154,11 +159,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIsNotThere(),
-                ReceiptScreen.receiptToPayAmountIsNotThere(),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    is_rounding: false,
+                    is_to_pay: false,
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -184,11 +191,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIsNotThere(),
-                ReceiptScreen.receiptToPayAmountIsNotThere(),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    is_rounding: false,
+                    is_to_pay: false,
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -220,11 +229,13 @@ registry
                     PaymentScreen.clickInvoiceButton(),
                     PaymentScreen.clickValidate(),
 
-                    ReceiptScreen.receiptAmountTotalIs("15.72"),
-                    ReceiptScreen.receiptRoundingAmountIs("-0.04"),
-                    ReceiptScreen.receiptToPayAmountIs("15.68"),
-                    ReceiptScreen.receiptChangeAmountIsNotThere(),
-                    ReceiptScreen.clickNextOrder(),
+                    FeedbackScreen.checkTicketData({
+                        total_amount: "15.72",
+                        rounding_amount: "-0.04",
+                        to_pay_amount: "15.68",
+                        is_change: false,
+                    }),
+                    FeedbackScreen.clickNextOrder(),
 
                     // Refund.
                     Chrome.clickOrders(),
@@ -249,11 +260,13 @@ registry
                     PaymentScreen.remainingIs("0.0"),
                     PaymentScreen.clickValidate(),
 
-                    ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                    ReceiptScreen.receiptRoundingAmountIs("0.04"),
-                    ReceiptScreen.receiptToPayAmountIs("-15.68"),
-                    ReceiptScreen.receiptChangeAmountIsNotThere(),
-                    ReceiptScreen.clickNextOrder(),
+                    FeedbackScreen.checkTicketData({
+                        total_amount: "-15.72",
+                        rounding_amount: "0.04",
+                        to_pay_amount: "-15.68",
+                        is_change: false,
+                    }),
+                    FeedbackScreen.clickNextOrder(),
                 ].flat(),
         }
     );
@@ -284,11 +297,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.02"),
-                ReceiptScreen.receiptToPayAmountIs("15.74"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    rounding_amount: "0.02",
+                    to_pay_amount: "15.74",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -313,11 +328,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-                ReceiptScreen.receiptToPayAmountIs("-15.74"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    rounding_amount: "-0.02",
+                    to_pay_amount: "-15.74",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -344,11 +361,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-                ReceiptScreen.receiptToPayAmountIs("15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    rounding_amount: "-0.02",
+                    to_pay_amount: "15.70",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -370,11 +389,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.02"),
-                ReceiptScreen.receiptToPayAmountIs("-15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    rounding_amount: "0.02",
+                    to_pay_amount: "-15.70",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -405,11 +426,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.01"),
-                ReceiptScreen.receiptToPayAmountIs("15.73"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    rounding_amount: "0.01",
+                    to_pay_amount: "15.73",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -435,11 +458,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.01"),
-                ReceiptScreen.receiptToPayAmountIs("-15.73"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    rounding_amount: "-0.01",
+                    to_pay_amount: "-15.73",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -466,10 +491,12 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.70"),
-                ReceiptScreen.receiptToPayAmountIsNotThere(),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.70",
+                    is_to_pay: false,
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -491,10 +518,12 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.70"),
-                ReceiptScreen.receiptToPayAmountIsNotThere(),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.70",
+                    is_to_pay: false,
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -525,11 +554,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.70"),
-                ReceiptScreen.receiptRoundingAmountIs("0.02"),
-                ReceiptScreen.receiptToPayAmountIs("15.72"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.70",
+                    to_pay_amount: "15.72",
+                    rounding_amount: "0.02",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -555,11 +586,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.70"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-                ReceiptScreen.receiptToPayAmountIs("-15.72"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.70",
+                    rounding_amount: "-0.02",
+                    to_pay_amount: "-15.72",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -586,11 +619,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-                ReceiptScreen.receiptToPayAmountIs("15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    to_pay_amount: "15.70",
+                    rounding_amount: "-0.02",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -612,11 +647,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.02"),
-                ReceiptScreen.receiptToPayAmountIs("-15.70"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    to_pay_amount: "-15.70",
+                    rounding_amount: "0.02",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -647,11 +684,13 @@ registry
                 PaymentScreen.clickInvoiceButton(),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("0.01"),
-                ReceiptScreen.receiptToPayAmountIs("15.73"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "15.72",
+                    to_pay_amount: "15.73",
+                    rounding_amount: "0.01",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
 
                 // Refund.
                 Chrome.clickOrders(),
@@ -677,11 +716,13 @@ registry
                 PaymentScreen.remainingIs("0.0"),
                 PaymentScreen.clickValidate(),
 
-                ReceiptScreen.receiptAmountTotalIs("-15.72"),
-                ReceiptScreen.receiptRoundingAmountIs("-0.01"),
-                ReceiptScreen.receiptToPayAmountIs("-15.73"),
-                ReceiptScreen.receiptChangeAmountIsNotThere(),
-                ReceiptScreen.clickNextOrder(),
+                FeedbackScreen.checkTicketData({
+                    total_amount: "-15.72",
+                    to_pay_amount: "-15.73",
+                    rounding_amount: "-0.01",
+                    is_change: false,
+                }),
+                FeedbackScreen.clickNextOrder(),
             ].flat(),
     });
 
@@ -706,11 +747,13 @@ registry.category("web_tour.tours").add("test_cash_rounding_with_change", {
             PaymentScreen.clickInvoiceButton(),
             PaymentScreen.clickValidate(),
 
-            ReceiptScreen.receiptAmountTotalIs("15.72"),
-            ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-            ReceiptScreen.receiptToPayAmountIs("15.70"),
-            ReceiptScreen.receiptChangeAmountIs("4.30"),
-            ReceiptScreen.clickNextOrder(),
+            FeedbackScreen.checkTicketData({
+                total_amount: "15.72",
+                to_pay_amount: "15.70",
+                rounding_amount: "-0.02",
+                change_amount: "4.30",
+            }),
+            FeedbackScreen.clickNextOrder(),
         ].flat(),
 });
 
@@ -753,10 +796,12 @@ registry.category("web_tour.tours").add("test_cash_rounding_only_cash_method_wit
             PaymentScreen.clickInvoiceButton(),
             PaymentScreen.clickValidate(),
 
-            ReceiptScreen.receiptAmountTotalIs("15.72"),
-            ReceiptScreen.receiptRoundingAmountIs("-0.02"),
-            ReceiptScreen.receiptToPayAmountIs("15.70"),
-            ReceiptScreen.receiptChangeAmountIs("4.30"),
-            ReceiptScreen.clickNextOrder(),
+            FeedbackScreen.checkTicketData({
+                total_amount: "15.72",
+                to_pay_amount: "15.70",
+                rounding_amount: "-0.02",
+                change_amount: "4.30",
+            }),
+            FeedbackScreen.clickNextOrder(),
         ].flat(),
 });

@@ -34,7 +34,7 @@
                         </span>
                     </div>
                     <div t-if="!props.basic_receipt and !line.combo_parent_id" t-out="line.getPriceString()" class="product-price price" t-attf-class="{{ props.mode == 'receipt' ? 'font-monospace' : 'fw-bolder' }}"/>
-                    <div t-if="props.showTaxGroup" t-esc="this.taxGroup" class="text-end" style="width: 2rem"/>
+                    <div t-if="props.showTaxGroup" t-esc="this.taxGroup" class="text-end tax-group" style="width: 2rem"/>
                 </div>
                 <ul class="info-list d-flex flex-column mb-0 ms-2" t-att-style="props.mode == 'receipt' and 'font-size: 75%;'" t-attf-class="{{ props.mode === 'receipt' ? '' : (line.customer_note || line.note || line.discount || line.packLotLines?.length) ? 'gap-2 mt-1' : '' }}">
                     <li class="price-per-unit" t-if="!props.basic_receipt and this.props.line.getQuantity() != 1 and (props.mode == 'receipt' || (line.price_type !== 'original' and !line.combo_parent_id))">
