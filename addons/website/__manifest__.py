@@ -242,6 +242,7 @@
             'website/static/src/js/content/auto_hide_menu.js',
             'website/static/src/js/content/redirect.js',
             'website/static/src/js/content/adapt_content.js',
+            'website/static/src/js/content/generate_video_iframe.js',
         ],
         'web.assets_frontend_lazy': [
             # Remove assets_frontend_minimal
@@ -250,6 +251,7 @@
             ('remove', 'website/static/src/js/content/auto_hide_menu.js'),
             ('remove', 'website/static/src/js/content/redirect.js'),
             ('remove', 'website/static/src/js/content/adapt_content.js'),
+            ('remove', 'website/static/src/js/content/generate_video_iframe.js'),
         ],
         'website.assets_edit_frontend': [
             'website/static/src/**/*.edit.js',
@@ -313,6 +315,7 @@
             'website/static/tests/helpers.js',
             'website/static/tests/interactions/**/*',
             'website/static/tests/website_html_editor.test.js',
+            'website/static/src/js/content/generate_video_iframe.js',
         ],
         'web.assets_unit_tests_setup': [
             'web/static/src/legacy/js/core/class.js',
@@ -332,6 +335,7 @@
             ('remove', 'website/static/src/xml/web_editor.xml'),
             'website/static/src/snippets/s_table_of_content/000.scss',
             'google_recaptcha/static/src/js/recaptcha.js',
+            'website/static/src/js/content/generate_video_iframe.js',
         ],
         'web.tests_assets': [
             'website/static/tests/website_service_mock.js',
