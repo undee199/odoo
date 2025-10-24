@@ -314,6 +314,18 @@ export class BlockTab extends Component {
                     dynamicSvgEl.src = colorCustomizedURL.pathname + colorCustomizedURL.search;
                 });
 
+                const dragImagePreviewSrc = snippet.dragImagePreviewSrc;
+                // Use an image as a placeholder for a snippet that takes too long to load or
+                // doesn’t load at all when hovering over a drop zone.
+                if (dragImagePreviewSrc) {
+                    const dragPreviewEl = document.createElement("div");
+                    dragPreviewEl.classList.add("o_snippet_drag_preview");
+                    const imgPreviewEl = document.createElement("img");
+                    imgPreviewEl.src = dragImagePreviewSrc;
+                    imgPreviewEl.classList.add("img-fluid", "mx-auto");
+                    dragPreviewEl.appendChild(imgPreviewEl);
+                    snippetEl.appendChild(dragPreviewEl);
+                }
                 // The dragged element may change while dragging.
                 Object.assign(this.dragState, { draggedEl: snippetEl, snippetEl, snippet });
 
@@ -420,6 +432,8 @@ export class BlockTab extends Component {
                     // re-allow to mark dirty.
                     this.dragState.restoreCallbacks.forEach((restore) => restore());
                     this.dragState.restoreCallbacks = null;
+
+                    draggedEl.querySelector(".o_snippet_drag_preview")?.remove();
 
                     // Replay the drop.
                     currentDropzoneEl.after(draggedEl);
