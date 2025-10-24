@@ -3,7 +3,7 @@
         "IDVersion": "1.0",
         "IDFactura": {
             "IDEmisorFactura": "A39200019",
-            "NumSerieFactura": "PoS Shop Test 1",
+            "NumSerieFactura": "PoS Shop Test 2",
             "FechaExpedicionFactura": "01-01-2025"
         },
         "FechaOperacion": "30-12-2024",
@@ -60,6 +60,6 @@
         },
         "FechaHoraHusoGenRegistro": "2025-01-01T01:00:00+01:00",
         "TipoHuella": "01",
-        "Huella": "BA4E6C193897FD7F05EC58472F1B79F1EBCBBDE3FD7A9AA49CDE8C8F2F1675BB"
+        "Huella": "0D5915495E5ADD0F2C2046CC789A8DD9DFF872C5E2A3706AC3F9B2CA990F7892"
     }
 }

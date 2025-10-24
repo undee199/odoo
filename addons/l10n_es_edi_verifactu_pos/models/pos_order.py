@@ -288,5 +288,5 @@ class PosOrder(models.Model):
 
     def _update_sequence_number(self, session, values):
         """ Override: do not allow updating the sequence number for Spanish pos orders"""
-        if not session.config_id.l10n_es_edi_verifactu_required or not values['to_invoice']:
+        if not session.config_id.l10n_es_edi_verifactu_required or not values.get('to_invoice'):
             super()._update_sequence_number(session, values)
