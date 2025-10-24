@@ -26,9 +26,21 @@ const StorePatch = {
                 return getSortId(g1) - getSortId(g2);
             },
         });
+        this.globalCounter = fields.Attr(0, {
+            compute() {
+                return this.computeGlobalCounter();
+            },
+            onUpdate() {
+                this.onUpdateGlobalCounter();
+            },
+            eager: true,
+        });
         this.inbox = fields.One("Thread");
         this.starred = fields.One("Thread");
         this.history = fields.One("Thread");
+    },
+    computeGlobalCounter() {
+        return this.inbox?.counter ?? 0;
     },
     async initialize() {
         await Promise.all([
@@ -65,6 +77,7 @@ const StorePatch = {
         }
     },
     onUpdateActivityGroups() {},
+    onUpdateGlobalCounter() {},
     /**
      * @param {string} resModel
      * @param {number[]} resIds
