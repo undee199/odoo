@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import re
 import typing
+from lxml import etree
 
 from odoo.upgrade_code.tools_etree import get_indentation, update_etree
 

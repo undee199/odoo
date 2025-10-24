@@ -20,16 +20,14 @@
         </t>
     </template>
     <template id="website.contactus" name="Contact Us">
-        <t t-call="website.layout">
-            <t t-set="logged_partner" t-value="request.env['website.visitor']._get_visitor_from_request().partner_id"/>
-            <t t-set="contactus_form_values" t-value="{
+        <t t-call="website.layout" logged_partner="request.env['website.visitor']._get_visitor_from_request().partner_id" contactus_form_values="{
                 'email_to': res_company.email,
                 'name': request.params.get('name', ''),
                 'phone': request.params.get('phone', ''),
                 'email_from': request.params.get('email_from', ''),
                 'company': request.params.get('company', ''),
                 'subject': request.params.get('subject', ''),
-            }"/>
+            }">
             <span class="hidden" data-for="contactus_form" t-att-data-values="contactus_form_values"/>
             <div id="wrap" class="oe_structure oe_empty">
                 <section class="s_title parallax s_parallax_is_fixed bg-black-50 pt24 pb24" data-vcss="001" data-snippet="s_title" data-scroll-background-ratio="1">
@@ -91,7 +89,7 @@
                                                         <span class="s_website_form_label_content">Question</span>
                                                         <span class="s_website_form_mark"> *</span>
                                                     </label>
-                                                    <textarea id="contact6" class="form-control s_website_form_input" name="description" required="" rows="8"></textarea>
+                                                    <textarea id="contact6" class="form-control s_website_form_input" name="description" required="" rows="8"/>
                                                 </div>
                                                 <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
                                                     <div class="row s_col_no_resize s_col_no_bgcolor">
@@ -106,7 +104,7 @@
                                                 <div class="mb-0 py-2 col-12 s_website_form_submit s_website_form_no_submit_label text-end" data-name="Submit Button">
                                                     <div style="width: 200px;" class="s_website_form_label"/>
                                                     <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
-                                                    <span id="s_website_form_result"></span>
+                                                    <span id="s_website_form_result"/>
                                                 </div>
                                             </div>
                                         </form>

@@ -3,8 +3,7 @@
 
 <!-- Page -->
 <template id="layout" name="Partners Layout">
-    <t t-call="website.layout">
-        <t t-set="additional_title">Resellers</t>
+    <t t-call="website.layout" additional_title.translate="Resellers">
         <div id="wrap">
             <div class="oe_structure oe_empty" id="oe_structure_website_crm_partner_assign_layout_1"
                 data-editor-message.translate="DROP BUILDING BLOCKS HERE TO MAKE THEM AVAILABLE ACROSS ALL RESELLERS"/>
@@ -23,7 +22,7 @@
             <h1 class="me-auto mb-0 h4 h2-fs">
                 Find a reseller <t t-foreach="countries" t-as="country"><span t-if="country['active'] and country['country_id'][0] != 0 and country['country_id']">in <t t-out="country['country_id'][1]"/></span></t>
             </h1>
-            <t t-set='all_categories_label'>All Categories</t>
+            <t t-set="all_categories_label">All Categories</t>
             <div class="dropdown d-none d-lg-block">
                 <button type="button" class="dropdown-toggle btn btn-light" data-bs-toggle="dropdown" title="Filter by category" aria-label="Filter by category" aria-expanded="false">
                     <t t-foreach="grades" t-as="grade">
@@ -155,18 +154,17 @@
             <div t-elif="fallback_all_countries" class="mt-4 alert alert-primary alert-dismissible fade show" role="alert">
                 <i class="fa fa-info-circle me-2"/>
                 There are no matching partners found for the selected country. Displaying results across all countries instead.
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
             </div>
             <t t-set="last_grade" t-value="None"/>
             <t t-foreach="partners" t-as="partner">
                 <t t-if="last_grade != partner.grade_id.id">
                     <h2 class="mt-3 mb-2 col-12 h5-fs">
                         <span t-field="partner.grade_id"/> Resellers
-                        <t t-call="website.publish_management">
-                            <t t-set="object" t-value="partner.grade_id"/>
-                            <t t-set="publish_edit" t-value="True"/>
-                            <t t-set="action" t-value="'partnership.res_partner_grade_action'"/>
-                        </t>
+                        <t t-call="website.publish_management"
+                            object="partner.grade_id"
+                            publish_edit="True"
+                            action.f="partnership.res_partner_grade_action"/>
                     </h2>
                     <t t-set="last_grade" t-value="partner.grade_id.id"/>
                 </t>
@@ -184,7 +182,7 @@
                                     <b t-if="partner.implemented_partner_count">
                                         <t t-if="partner.implemented_partner_count > 1" t-set='reflabel'>references</t>
                                         <t t-else="" t-set='reflabel'>reference</t>
-                                        <t t-out="partner.implemented_partner_count"/> <t t-out='reflabel'/> » </b>
+                                        <t t-out="partner.implemented_partner_count"/> <t t-out="reflabel"/> » </b>
                                     <span t-field="partner.website_short_description"/>
                                 </small>
                                 <small t-if="not partner.website_short_description" class="css_editable_mode_hidden text-muted fst-italic" groups="website.group_website_restricted_editor">
@@ -196,9 +194,7 @@
                 </div>
             </t>
             <div class="navbar">
-                <t t-call="website.pager">
-                   <t t-set="classname" t-valuef="mx-auto"/>
-                </t>
+                <t t-call="website.pager" classname.f="mx-auto"/>
             </div>
         </div>
     </t>
@@ -212,7 +208,7 @@
                 <span t-out="current_industry and current_industry.name or all_industries_label"/>
             </a>
             <div class="dropdown-menu">
-                <t t-if='current_industry'>
+                <t t-if="current_industry">
                     <a t-attf-href="/partners#{ current_grade and '/grade/%s' % slug(current_grade) or '' }#{ current_country and '/country/%s' % slug(current_country) or '' }?#{ keep_query('search', 'country_all')}"
                     class="dropdown-item" t-out="all_industries_label"/>
                 </t>
@@ -298,21 +294,20 @@
 </template>
 
 <template id="partner" name="Partner Detail">
-    <t t-call="website_crm_partner_assign.layout">
+    <t t-call="website_crm_partner_assign.layout" true="True">
         <div t-if="not edit_page" class="mt-4 mb-3">
             <a t-attf-href="/partners#{current_grade and '/grade/%s' % slug(current_grade)}#{current_country and '/country/%s' % slug(current_country)}" aria-label="Back to resellers list"><i class="oi oi-chevron-left me-2"/>Back to resellers</a>
         </div>
-        <t t-call="website_partner.partner_detail">
-            <t t-set="right_column">
-                <div id="right_column"><t t-call="website_crm_partner_assign.references_block"/></div>
-            </t>
+        <t t-set="right_column">
+            <div id="right_column"><t t-call="website_crm_partner_assign.references_block"/></div>
         </t>
+        <t t-call="website_partner.partner_detail" right_column="right_column"/>
     </t>
 </template>
 
 <template id="contact_details" inherit_id="website_crm_partner_assign.partner" name="Contact Details">
-    <xpath expr="//t[@t-call='website_partner.partner_detail']" position="inside">
-        <t t-set="contact_details" t-value="True"/>
+    <xpath expr="//t[@t-call='website_partner.partner_detail']" position="attributes">
+        <attribute name="contact_details">True</attribute>
     </xpath>
 </template>
 
@@ -334,7 +329,7 @@
                 </div>
                 <div class="card-body col-md-10">
                     <span t-field="reference.self"/>
-                    <div t-field='reference.website_short_description'/>
+                    <div t-field="reference.website_short_description"/>
                 </div>
             </div>
         </div>
@@ -374,31 +369,26 @@
             <t t-set="portal_vendor_category_enable" t-value="True"/>
         </xpath>
         <div id="portal_vendor_category" position="inside">
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/website_crm_partner_assign/static/src/img/leads.svg'"/>
-                <t t-set="text">Follow and convert your leads</t>
-                <t t-set="title">Leads</t>
-                <t t-set="url" t-value="'/my/leads'"/>
-                <t t-set="placeholder_count" t-value="'lead_count'"/>
-            </t>
-            <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/website_crm_partner_assign/static/src/img/quotation.svg'"/>
-                <t t-set="text">Follow and convert your opportunities</t>
-                <t t-set="title">Opportunities</t>
-                <t t-set="url" t-value="'/my/opportunities'"/>
-                <t t-set="placeholder_count" t-value="'opp_count'"/>
-                <t t-set="config_card" t-value="request.env.user.partner_id.grade_id or request.env.user.commercial_partner_id.grade_id"/>
-            </t>
+            <t t-call="portal.portal_docs_entry"
+                icon.f="/website_crm_partner_assign/static/src/img/leads.svg"
+                text.translate="Follow and convert your leads"
+                title.translate="Leads"
+                url.f="/my/leads"
+                placeholder_count.f="lead_count"/>
+            <t t-call="portal.portal_docs_entry"
+                icon.f="/website_crm_partner_assign/static/src/img/quotation.svg"
+                text.translate="Follow and convert your opportunities"
+                title.translate="Opportunities"
+                url.f="/my/opportunities"
+                placeholder_count.f="opp_count"
+                config_card="request.env.user.partner_id.grade_id or request.env.user.commercial_partner_id.grade_id"/>
         </div>
     </template>
 
     <template id="portal_my_leads" name="My Leads">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
 
-            <t t-call="portal.portal_searchbar">
-                <t t-set="title">Leads</t>
-            </t>
+            <t t-call="portal.portal_searchbar" title.translate="Leads"/>
             <div t-if="not leads" class="alert alert-warning" role="alert">
                 There are no leads.
             </div>
@@ -428,11 +418,9 @@
     </template>
 
     <template id="portal_my_opportunities" name="My Opportunities">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
 
-            <t t-call="portal.portal_searchbar">
-                <t t-set="title">Opportunities</t>
+            <t t-call="portal.portal_searchbar" title.translate="Opportunities">
 
                 <div t-if="request.env.user.partner_id.grade_id or request.env.user.commercial_partner_id.grade_id">
                     <button class="btn btn-primary" name='new_opp' data-bs-toggle="modal" data-bs-target=".modal_new_opp" title="Add an opportunity" aria-label="Add an opportunity">
@@ -447,7 +435,7 @@
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <header class="modal-header">
                             <h4 class="modal-title">New Opportunity</h4>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                         </header>
                         <main class="modal-body" id="new-opp-dialog">
                             <div class="mb-3">
@@ -460,7 +448,7 @@
                             </div>
                             <div class="mb-3">
                                 <label class="col-form-label hdd4" for="description">Description</label>
-                                <textarea rows="3" name="description" class="form-control description"></textarea>
+                                <textarea rows="3" name="description" class="form-control description"/>
                             </div>
                         </main>
                         <footer class="modal-footer">
@@ -600,7 +588,7 @@
                     </tr>
                 </tbody>
             </table>
-            <div class='d-flex justify-content-center gap-2 mt-3'>
+            <div class="d-flex justify-content-center gap-2 mt-3">
                 <a role="button" title="I'm interested" href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target=".modal_partner_assign_interested">I'm interested</a>
                 <a role="button" title="I'm not interested" href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target=".modal_partner_assign_desinterested"> I'm not interested</a>
                 <div class="modal fade modal_partner_assign_interested" role="form">
@@ -610,7 +598,7 @@
                             <input type="hidden" name="lead_id" class="assign_lead_id" t-att-value="lead.id"/>
                             <header class="modal-header">
                                 <h4 class="modal-title">Lead Feedback</h4>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                             </header>
                             <main class="modal-body" id="sign-dialog">
                                 <div class="mb-3">
@@ -639,7 +627,7 @@
                             <input type="hidden" name="lead_id" class="assign_lead_id" t-att-value="lead.id"/>
                             <header class="modal-header">
                                 <h4 class="modal-title">Lead Feedback</h4>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                             </header>
                             <main class="modal-body" id="sign-dialog">
                                 <div class="mb-3">
@@ -670,9 +658,7 @@
             <div>
                 <h3>Communication history</h3>
                 <div>
-                    <t t-call="portal.message_thread">
-                        <t t-set="object" t-value="lead"/>
-                    </t>
+                    <t t-call="portal.message_thread" object="lead"/>
                 </div>
             </div>
         </t>
@@ -729,7 +715,7 @@
                         <strong class="col-12 col-sm-4">Next Activity</strong>
                         <div class="col" t-if="user_activity">
                             <span t-field="user_activity.activity_type_id"/>
-                            <span t-if="user_activity.date_deadline">&#160;on&#160;</span>
+                            <span t-if="user_activity.date_deadline"> on </span>
                             <span t-field="user_activity.date_deadline"/>
                             <em class="d-block" t-field="user_activity.summary"/>
                         </div>
@@ -762,7 +748,7 @@
                             <address t-if="opportunity.street or opportunity.street2 or opportunity.city or opportunity.zip or opportunity.state_id or opportunity.country_id"
                             class="col d-flex align-items-baseline mb-0 mt-2">
                                 <div class="d-flex flex-nowrap gap-3">
-                                    <div class="fa fa-map-marker fa-fw text-muted"></div>
+                                    <div class="fa fa-map-marker fa-fw text-muted"/>
                                     <div>
                                         <div t-if="opportunity.street"><span t-field="opportunity.street"/></div>
                                         <span t-else="" class="text-muted"> - </span>
@@ -789,7 +775,7 @@
                                 <input type="hidden" name="opportunity_id" class="opportunity_id" t-att-value="opportunity.id"/>
                                 <header class="modal-header">
                                     <h4 class="modal-title">Edit Opportunity</h4>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                                 </header>
                                 <main class="modal-body" id="sign-dialog">
                                     <div class="mb-3">
@@ -816,32 +802,32 @@
                                                 <div class="input-group">
                                                     <label class="radio-inline">
                                                         <input type="radio" name="PriorityRadioOptions" value="0" t-att-checked="opportunity.priority not in ['1','2','3']" aria-label="Rating: 0 on 3" title="Rating: 0 on 3"/>
-                                                        <i class="ms-1 fa fa-star-o"></i>
+                                                        <i class="ms-1 fa fa-star-o"/>
                                                     </label>
                                                     <label class="radio-inline ms-2">
                                                         <input type="radio" name="PriorityRadioOptions" value="1" t-att-checked="opportunity.priority == '1'" aria-label="Rating: 1 on 3" title="Rating: 1 on 3"/>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
                                                     </label>
                                                     <label class="radio-inline ms-2">
                                                         <input type="radio" name="PriorityRadioOptions" value="2" t-att-checked="opportunity.priority == '2'" aria-label="Rating: 2 on 3" title="Rating: 2 on 3"/>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
                                                     </label>
                                                     <label class="radio-inline ms-2">
                                                         <input type="radio" name="PriorityRadioOptions" value="3" t-att-checked="opportunity.priority == '3'" aria-label="Rating: 3 on 3" title="Rating: 3 on 3"/>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
-                                                        <i class="ms-1 fa text-warning fa-star"></i>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
+                                                        <i class="ms-1 fa text-warning fa-star"/>
                                                     </label>
                                                 </div>
                                             </div>
                                             <div class="col-md-7">
                                                 <label>Expected Closing:</label>
                                                 <div class="input-group date" id="exp_closing_div">
-                                                    <t t-set='date_formatted'><t t-options='{"widget": "date"}' t-out="opportunity.date_deadline"/></t>
+                                                    <t t-set="date_formatted"><t t-options='{"widget": "date"}' t-out="opportunity.date_deadline"/></t>
                                                     <input type="text" data-widget="datetime-picker" data-widget-type="date" name="date_deadline" t-att-value="date_formatted" class="datetimepicker-input form-control date_deadline" t-att-name="prefix"/>
                                                     <span class="input-group-text o_input_group_date_icon">
-                                                        <span class="fa fa-calendar" role="img" aria-label="Calendar"></span>
+                                                        <span class="fa fa-calendar" role="img" aria-label="Calendar"/>
                                                     </span>
                                                 </div>
                                             </div>
@@ -863,10 +849,10 @@
                                             <div class="col-md-7">
                                                 <label class="col-form-label" for="activity_date_deadline">Next Activity Date</label>
                                                 <div class="input-group date" id="next_activity_div" >
-                                                    <t t-set='date_formatted'><t t-options='{"widget": "date"}' t-out="user_activity.date_deadline"/></t>
+                                                    <t t-set="date_formatted"><t t-options='{"widget": "date"}' t-out="user_activity.date_deadline"/></t>
                                                     <input type="text" data-widget="datetime-picker" data-widget-type="date" name="activity_date_deadline" t-att-value="date_formatted" class="form-control activity_date_deadline datetimepicker-input" t-att-name="prefix"/>
                                                     <span class="input-group-text o_input_group_date_icon">
-                                                        <span class="fa fa-calendar" role="img" aria-label="Calendar" title="Calendar"></span>
+                                                        <span class="fa fa-calendar" role="img" aria-label="Calendar" title="Calendar"/>
                                                     </span>
                                                 </div>
                                             </div>
@@ -892,7 +878,7 @@
                                 <input type="hidden" name="opportunity_id" class="opportunity_id" t-att-value="opportunity.id"/>
                                 <header class="modal-header">
                                     <h4 class="modal-title">Edit Contact</h4>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                                 </header>
                                 <main class="modal-body" id="sign-dialog">
                                     <t t-if="opportunity.partner_name">
@@ -969,9 +955,7 @@
             <div>
                 <h3>Communication history</h3>
                 <div>
-                    <t t-call="portal.message_thread">
-                        <t t-set="object" t-value="opportunity"/>
-                    </t>
+                    <t t-call="portal.message_thread" object="opportunity"/>
                 </div>
             </div>
         </t>

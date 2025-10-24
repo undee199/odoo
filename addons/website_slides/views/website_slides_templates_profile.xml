@@ -14,13 +14,11 @@
             <t t-if="channel">
                 <div class="mb32">
                     <h5 class="border-bottom pb-1">Completed Courses</h5>
-                    <t t-if="courses_completed" t-call="website_slides.display_course">
-                        <t t-set="courses" t-value="courses_completed"></t>
-                    </t>
+                    <t t-if="courses_completed" t-call="website_slides.display_course" courses="courses_completed"/>
                     <div t-elif="request.env.user == user" class="text-muted d-inline-block">
                         Go through all its content to see a Course in this section. <br />
                         <a href="/slides/" class="btn-link">
-                            <i class="fa fa-arrow-right"></i> Start Learning
+                            <i class="fa fa-arrow-right"/> Start Learning
                         </a>
                     </div>
                     <div t-else="" class="text-muted d-inline-block">No completed courses yet!</div>
@@ -30,13 +28,11 @@
                 </div>
                 <div class="mb32">
                     <h5 class="border-bottom pb-1">Ongoing Courses</h5>
-                    <t t-if="courses_ongoing" t-call="website_slides.display_course">
-                        <t t-set="courses" t-value="courses_ongoing"></t>
-                    </t>
+                    <t t-if="courses_ongoing" t-call="website_slides.display_course" courses="courses_ongoing"/>
                      <p t-elif="request.env.user == user" class="text-muted">
                         All the courses you attend will appear here. <br />
                         <a href="/slides/" class="btn-link o_translate_inline">
-                            <i class="fa fa-arrow-right"></i> Start Learning
+                            <i class="fa fa-arrow-right"/> Start Learning
                         </a>
                     </p>
                     <p t-else="" class="text-muted">No ongoing courses yet!</p>

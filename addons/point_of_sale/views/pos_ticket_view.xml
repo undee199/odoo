@@ -3,8 +3,7 @@
 
     <!-- This is the "validation" screen. Recap the ticket info, warn the user to check/set his address and eventually set localization fields if needed. -->
     <template id="ticket_validation_screen">
-        <t t-call="portal.portal_layout">
-            <t t-set="no_breadcrumbs" t-value="True"/>
+        <t t-call="portal.portal_layout" no_breadcrumbs="True">
             <div class="row justify-content-md-center o_customer_address_fill">
                 <form method="post" target="_self" t-att-action="'/pos/ticket/validate'" onsubmit="$('button:submit').attr('disabled', 'disabled')" class="address_autoformat">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -48,7 +47,7 @@
                                 </div>
                             </div>
                             <t t-if="not partner_address">
-                                Your address is missing or incomplete. <br/>
+                                Your address is missing or incomplete. <br />
                                 Please make sure to <a t-att-href="address_url">fill all relevant information</a> before continuing.
                             </t>
                             <t t-else="">
@@ -59,7 +58,7 @@
                                             , <t t-out="partner.company_name"/>
                                         </t><br />
                                         <t id="partner_vat" t-if="partner.vat">
-                                            <t t-out="partner.vat" /><br />
+                                            <t t-out="partner.vat" /><br/>
                                         </t>
                                         <t t-out="partner_address"/> <a role="button" t-att-href="address_url" class="btn btn-sm btn-link"><i class="fa fa-pencil"/> Edit</a>
                                     </div>
@@ -134,8 +133,7 @@
     </template>
 
     <template id="ticket_request_with_code" name="Invoice Request">
-        <t t-call="portal.portal_layout">
-            <t t-set="no_breadcrumbs" t-value="True"/>
+        <t t-call="portal.portal_layout" no_breadcrumbs="True">
             <div class="row justify-content-md-center">
                 <form method="post" target="_self" t-att-action="'/pos/ticket'">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

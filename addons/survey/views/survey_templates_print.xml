@@ -3,8 +3,7 @@
 <data>
     <!-- Survey: printable page view (all pages) -->
     <template id="survey_page_print" name="Survey: print page">
-        <t t-call="survey.layout">
-            <t t-set="survey_form_readonly" t-value="true"/>
+        <t t-call="survey.layout" survey_form_readonly="true">
             <t t-if="answer.test_entry" t-call="survey.survey_button_form_view" />
             <div class="wrap">
                 <div class="o_survey_print o_container_small">
@@ -22,12 +21,12 @@
                         <div class="survey_graph mb-4"
                                 data-graph-type="doughnut"
                                 t-att-data-graph-data="graph_data">
-                            <canvas id="doughnut_chart" class="w-100 h-auto mx-auto"></canvas>
+                            <canvas id="doughnut_chart" class="w-100 h-auto mx-auto"/>
                         </div>
                         <div t-if="survey.page_ids" class="survey_graph d-none d-md-block"
                                 data-graph-type="by_section"
                                 t-att-data-graph-data="graph_data">
-                            <canvas id="by_section_chart" class="w-100 h-auto mx-auto"></canvas>
+                            <canvas id="by_section_chart" class="w-100 h-auto mx-auto"/>
                         </div>
                     </div>
                     <div class="mt-5">
@@ -49,7 +48,7 @@
                                         <h2 class="fs-4">
                                             <span t-field='question.title' class="text-break"/>
                                             <span t-if="question.constr_mandatory" class="text-danger">*</span>
-                                            <span t-if="scoring_display_correction" class="badge rounded-pill" t-att-data-score-question="question.id"></span>
+                                            <span t-if="scoring_display_correction" class="badge rounded-pill" t-att-data-score-question="question.id"/>
                                         </h2>
                                         <div class="text-muted oe_no_empty mt-1 text-break" t-if="not is_html_empty(question.description)" t-field='question.description'/>
                                         <t t-if="question.question_type in ['numerical_box', 'date', 'datetime', 'text_box', 'char_box']">
@@ -120,7 +119,7 @@
                                                 </t>
                                             </t>
                                         </t>
-                                        <div class="o_survey_question_error overflow-hidden border-0 py-0 px-3 alert alert-danger" role="alert"></div>
+                                        <div class="o_survey_question_error overflow-hidden border-0 py-0 px-3 alert alert-danger" role="alert"/>
                                     </div>
                                 </t>
                             </t>

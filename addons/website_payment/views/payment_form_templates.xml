@@ -12,9 +12,9 @@
 
     <!-- Display of /donation/pay -->
     <template id="website_payment.donation_pay" name="Donation payment">
-        <t t-call="portal.frontend_layout">
-            <t t-set="page_title">Donation</t>
-            <t t-set="additional_title"><t t-out="page_title"/></t>
+        <t t-set="page_title">Donation</t>
+        <t t-set="additional_title"><t t-out="page_title"/></t>
+        <t t-call="portal.frontend_layout" page_title="page_title" additional_title="additional_title">
             <div class="wrap">
                 <div class="oe_structure" id="oe_structure_website_payment_donation_1"/>
                 <div class="container mb-3">
@@ -69,7 +69,7 @@
                     <option value="">Country...</option>
                     <t t-foreach="countries" t-as="c">
                         <option t-att-value="c.id" t-att-selected="c.id == (country_id or -1)">
-                            <t t-out="c.name" />
+                            <t t-out="c.name"/>
                         </option>
                     </t>
                 </select>
@@ -88,13 +88,7 @@
                             <div class="form-check my-2">
                                 <t t-set="is_checked" t-value="float(amount) == float(donation_amount)"/>
                                 <t t-set="has_checked" t-value="has_checked or is_checked"/>
-                                <input name="o_donation_amount"
-                                       class="form-check-input"
-                                       type="radio"
-                                       t-attf-id="amount_#{donation_amount_index}"
-                                       t-att-value="donation_amount"
-                                       t-att-checked="is_checked or None"
-                                />
+                                <input name="o_donation_amount" class="form-check-input" type="radio" t-attf-id="amount_#{donation_amount_index}" t-att-value="donation_amount" t-att-checked="is_checked or None"/>
                                 <label class="form-check-label mt-0" t-attf-for="amount_#{donation_amount_index}">
                                     <t t-out="float(donation_amount)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                     <span t-if="donation_options.get('descriptions')" class="text-muted fst-italic ms-1">
@@ -104,12 +98,9 @@
                             </div>
                         </t>
                         <div t-attf-class="form-check my-2 #{not donation_layout and 'd-none' or ''}">
-                            <input class="form-check-input" type="radio" id="other_amount" name="amount"
-                                t-att-value="amount" t-att-checked="not has_checked or None"/>
+                            <input class="form-check-input" type="radio" id="other_amount" name="amount" t-att-value="amount" t-att-checked="not has_checked or None"/>
                             <label class="form-check-label mt-0 d-block" for="other_amount"/>
-                            <t t-call="website_payment.donation_input">
-                                <t t-set="amount" t-value="not has_checked and amount or ''"/>
-                            </t>
+                            <t t-call="website_payment.donation_input" amount="not has_checked and amount or ''"/>
                         </div>
                     </t>
                     <t t-else="">
@@ -131,15 +122,7 @@
     </template>
 
     <template id="website_payment.donation_input" name="Donation input">
-        <input name="o_donation_amount"
-               type="number"
-               class="form-control o_amount_input"
-               t-att-min="donation_options.get('minimumAmount')"
-               t-att-max="donation_options.get('customAmount') == 'slider' and donation_options.get('maximumAmount') or undefined"
-               t-att-value="amount"
-               placeholder="Amount to donate"
-               id="other_amount_value"
-        />
+        <input name="o_donation_amount" type="number" class="form-control o_amount_input" t-att-min="donation_options.get('minimumAmount')" t-att-max="donation_options.get('customAmount') == 'slider' and donation_options.get('maximumAmount') or undefined" t-att-value="amount" placeholder="Amount to donate" id="other_amount_value"/>
         <small class="text-danger d-none" id="warning_message_id">Please enter the amount to donate.</small>
         <small class="text-danger d-none" id="warning_min_message_id">
             <t t-if="donation_options.get('minimumAmount')">

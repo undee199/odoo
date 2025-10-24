@@ -47,7 +47,7 @@
                 </a>
             </p>
         </div>
-        <t t-if='website_sale_order'>
+        <t t-if="website_sale_order">
             <div t-if='website_sale_order._get_shop_warning(clear=False)' class="alert alert-warning js_cart_lines" role="alert">
                 <strong>Warning!</strong>
                 <div t-out="website_sale_order._get_shop_warning()" class="text-prewrap"/>
@@ -62,8 +62,7 @@
                     class="o_cart_product d-flex gap-3 pb-4"
                     t-attf-data-product-id="#{line.product_id and line.product_id.id}"
                 >
-                    <div
-                        class="o_cart_product_image"
+                    <div class="o_cart_product_image"
                     >
                         <!--
                             Unsellable lines can have unpublished products, but portal users have no
@@ -246,13 +245,12 @@
             class="cart_product_base_unit_price d-block text-muted text-end"
             groups="website_sale.group_show_uom_price"
         >
-            <t t-call="website_sale.base_unit_price">
-                <t t-set="product" t-value="line.product_id"/>
-                <t
-                    t-set="base_unit_price"
-                    t-value="product._get_base_unit_price(product_price/line.product_uom_qty)"
-                />
-            </t>
+            <t t-set="product" t-value="line.product_id"/>
+            <t
+                t-set="base_unit_price"
+                t-value="product._get_base_unit_price(product_price/line.product_uom_qty)"
+            />
+            <t t-call="website_sale.base_unit_price" product="product" base_unit_price="base_unit_price"/>
         </small>
     </template>
 
@@ -292,17 +290,18 @@
 
     <!-- /shop/cart route -->
     <template id="website_sale.cart" name="Shopping Cart">
-        <t t-call="website_sale.checkout_layout">
-            <t t-set="show_shorter_cart_summary" t-value="True"/>
-            <t t-set="show_footer" t-value="True"/>
-            <t t-set="oe_structure">
-                <!-- This is the drag-and-drop area for website building blocs at the end of each
-                     checkout page. This is append at the of the page in `checkout_layout`. The
-                     templates created in the database to store blocs are hooked using XPath on the
-                     `oe_struture` element ID. Therefore, we can't use dynamic IDs (like with
-                     t-att-id) and each template needs to define a div element. -->
-                <div class="oe_structure" id="oe_structure_website_sale_cart_2"/>
-            </t>
+        <t t-set="oe_structure">
+            <!--
+                 checkout page. This is append at the of the page in `checkout_layout`. The
+                 templates created in the database to store blocs are hooked using XPath on the
+                 `oe_struture` element ID. Therefore, we can't use dynamic IDs (like with
+                 t-att-id) and each template needs to define a div element. -->
+            <div class="oe_structure" id="oe_structure_website_sale_cart_2"/>
+        </t>
+        <t t-call="website_sale.checkout_layout"
+            show_shorter_cart_summary="True"
+            show_footer="True"
+            oe_structure="oe_structure">
             <div id="shop_cart" class="col">
                 <div class="d-flex align-items-center mb-3">
                     <h4 class="mb-0">Order summary</h4>
@@ -384,11 +383,9 @@
             t-as="order_line_group"
         >
             <div class="o_wsale_quick_reorder_group_content d-flex gap-3 w-100 position-relative">
-                <div
-                    class="o_dot_line d-none d-sm-block position-absolute top-0 bottom-0 mb-1 border-start"
+                <div class="o_dot_line d-none d-sm-block position-absolute top-0 bottom-0 mb-1 border-start"
                 />
-                <span
-                    class="o_dot d-none d-sm-block position-absolute translate-middle-x text-o-color-1"
+                <span class="o_dot d-none d-sm-block position-absolute translate-middle-x text-o-color-1"
                 />
                 <div class="w-100 ps-sm-4">
                     <h6 t-out="order_line_group['label']" class="mt-1 mb-3 text-muted"/>
@@ -398,8 +395,7 @@
                         t-att-class="'o_wsale_quick_reorder_line d-flex flex-column flex-sm-row justify-content-between gap-3 '
                                       + ('align-items-start' if order_line.product_type == 'combo' else '')"
                     >
-                        <div
-                            t-att-class="'d-flex gap-2 ' + ('align-items-start' if order_line.product_type == 'combo' else 'align-items-center')"
+                        <div t-att-class="'d-flex gap-2 ' + ('align-items-start' if order_line.product_type == 'combo' else 'align-items-center')"
                         >
                             <div class="o_cart_product_image">
                                 <div
@@ -411,8 +407,7 @@
                                     }"
                                 />
                             </div>
-                            <div
-                                class="d-flex flex-column align-items-start justify-content-center flex-grow-1 h-100"
+                            <div class="d-flex flex-column align-items-start justify-content-center flex-grow-1 h-100"
                             >
                                 <div>
                                     <h6

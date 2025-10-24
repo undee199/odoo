@@ -1,7 +1,7 @@
 <odoo>
     <template id="loyalty_buttons" inherit_id="portal.side_content">
         <div name="portal_contact" position="after">
-            <div class='o_loyalty_container'>
+            <div class="o_loyalty_container">
                 <div
                     t-foreach="cards_per_programs"
                     t-as="program"
@@ -47,11 +47,8 @@
     </template>
 
     <template id="loyalty_card_history_template" name="My Loyalty History">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="True"/>
-            <t t-call="portal.portal_searchbar">
-                <t t-set="title">Loyalty Transaction</t>
-            </t>
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
+            <t t-call="portal.portal_searchbar" title.translate="Loyalty Transaction"/>
             <t t-if="not history_lines">
                 <p class="alert alert-warning">
                     There are currently no transaction lines for this card.

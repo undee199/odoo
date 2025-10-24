@@ -15,16 +15,12 @@
                         <img t-att-src="'/logo.png?company=%s' % res_company.id" t-att-alt="'Logo of %s' % res_company.name" t-att-title="res_company.name"/>
                     </a>
                     <ul id="top_menu" class="nav navbar-nav ms-auto">
-                        <t t-call="portal.placeholder_user_sign_in">
-                            <t t-set="_item_class" t-value="'nav-item'"/>
-                            <t t-set="_link_class" t-value="'nav-link'"/>
-                        </t>
-                        <t t-call="portal.user_dropdown">
-                            <t t-set="_user_name" t-value="true"/>
-                            <t t-set="_item_class" t-value="'nav-item dropdown'"/>
-                            <t t-set="_link_class" t-value="'nav-link'"/>
-                            <t t-set="_dropdown_menu_class" t-value="'dropdown-menu-end'"/>
-                        </t>
+                        <t t-call="portal.placeholder_user_sign_in" _item_class.f="nav-item" _link_class.f="nav-link"/>
+                        <t t-call="portal.user_dropdown"
+                            _user_name="true"
+                            _item_class.f="nav-item dropdown"
+                            _link_class.f="nav-link"
+                            _dropdown_menu_class.f="dropdown-menu-end"/>
                     </ul>
                 </div>
             </nav>
@@ -130,12 +126,11 @@
             <t t-else="">This is a preview of the customer portal.</t>
             <a t-att-href="backend_url" class="alert-link"><i class="oi oi-arrow-right me-1"/>Back to edit mode</a>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
     </template>
 
     <template id="portal_layout" name="Portal Layout">
-        <t t-call="portal.frontend_layout">
-            <t t-set="is_portal" t-value="True"/>
+        <t t-call="portal.frontend_layout" is_portal="True">
 
             <div t-if="not no_breadcrumbs and not my_details and not breadcrumbs_searchbar" class="o_portal container mt-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap">
@@ -163,9 +158,7 @@
                                 <t t-call="portal.side_content"/>
                             </div>
                             <div class="offcanvas offcanvas-start d-lg-none" id="accountOffCanvas">
-                                <t t-call="portal.side_content">
-                                    <t t-set="isOffcanvas" t-value="true"/>
-                                </t>
+                                <t t-call="portal.side_content" isOffcanvas="true"/>
                             </div>
                         </div>
                     </t>
@@ -194,8 +187,7 @@
     </template>
 
     <template id="portal_my_home" name="My Portal">
-        <t t-call="portal.portal_layout">
-            <t t-set="my_details" t-value="True"/>
+        <t t-call="portal.portal_layout" my_details="True">
             <div class="o_portal_my_home">
                 <div class="oe_structure" id="oe_structure_portal_my_home_1"/>
                 <div class="o_portal_docs row g-2">
@@ -204,20 +196,18 @@
                     <div t-if="portal_service_category_enable" class="o_portal_category row g-2 mt-3" id="portal_service_category"/>
                     <div t-if="portal_vendor_category_enable" class="o_portal_category row g-2 mt-3" id="portal_vendor_category"/>
                     <div class="o_portal_category row g-2 mt-3" id="portal_common_category">
-                        <t t-call="portal.portal_docs_entry">
-                            <t t-set="icon" t-value="'/portal/static/src/img/portal-addresses.svg'"/>
-                            <t t-set="title">Addresses</t>
-                            <t t-set="text">Add, remove or modify your addresses</t>
-                            <t t-set="url" t-value="'/my/addresses'"/>
-                            <t t-set="config_card" t-value="True"/>
-                        </t>
-                        <t t-call="portal.portal_docs_entry">
-                            <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
-                            <t t-set="title">Connection &amp; Security</t>
-                            <t t-set="text">Configure your connection parameters</t>
-                            <t t-set="url" t-value="'/my/security'"/>
-                            <t t-set="config_card" t-value="True"/>
-                        </t>
+                        <t t-call="portal.portal_docs_entry"
+                            icon.f="/portal/static/src/img/portal-addresses.svg"
+                            title.translate="Addresses"
+                            text.translate="Add, remove or modify your addresses"
+                            url.f="/my/addresses"
+                            config_card="True"/>
+                        <t t-call="portal.portal_docs_entry"
+                            icon.f="/portal/static/src/img/portal-connection.svg"
+                            title.translate="Connection &amp; Security"
+                            text.translate="Configure your connection parameters"
+                            url.f="/my/security"
+                            config_card="True"/>
                     </div>
                     <div class="o_portal_doc_spinner spinner-border text-o-color-2 align-self-center mt-5"/>
                 </div>
@@ -500,7 +490,7 @@
                 <h4>
                 Developer API Keys
                     <a href="https://www.odoo.com/documentation/latest/developer/reference/external_api.html#api-key" target="_blank">
-                        <i title="Documentation" class="fa fa-fw o_button_icon fa-info-circle"></i>
+                        <i title="Documentation" class="fa fa-fw o_button_icon fa-info-circle"/>
                     </a>
                 </h4>
                 <div>
@@ -546,7 +536,7 @@
                         <div class="modal-content">
                             <div class="modal-header bg-danger">
                                 <h5 class="modal-title">Are you sure you want to do this?</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"/>
                             </div>
                             <form action="/my/deactivate_account" method="post" class="modal-body"
                                 id="portal_deactivate_account_form">
@@ -556,7 +546,7 @@
                                     <p class="text-muted">
                                         Disable your account, preventing any further login.<br/>
                                         <b>
-                                            <i class="fa fa-exclamation-triangle text-danger"></i>
+                                            <i class="fa fa-exclamation-triangle text-danger"/>
                                             This action cannot be undone.
                                         </b>
                                     </p>
@@ -602,10 +592,10 @@
     </template>
 
     <template id="record_pager" name="Portal Record Pager">
-        <t t-if='prev_record or next_record'>
+        <t t-if="prev_record or next_record">
             <div class="record_pager btn-group" role="group">
-                <a role="button" t-att-class="'btn btn-light %s' % ('disabled' if not prev_record else '')" t-att-href="prev_record or '#'" ><i class="oi oi-chevron-left" role="img" aria-label="Previous" title="Previous"></i></a>
-                <a role="button" t-att-class="'btn btn-light %s' % ('disabled' if not next_record else '')" t-att-href="next_record or '#'" ><i class="oi oi-chevron-right" role="img" aria-label="Next" title="Next"></i></a>
+                <a role="button" t-att-class="'btn btn-light %s' % ('disabled' if not prev_record else '')" t-att-href="prev_record or '#'" ><i class="oi oi-chevron-left" role="img" aria-label="Previous" title="Previous"/></a>
+                <a role="button" t-att-class="'btn btn-light %s' % ('disabled' if not next_record else '')" t-att-href="next_record or '#'" ><i class="oi oi-chevron-right" role="img" aria-label="Next" title="Next"/></a>
             </div>
         </t>
     </template>
@@ -700,7 +690,7 @@
     <template id="portal_sidebar" name="Sidebar">
         <t t-call="portal.portal_layout">
             <body data-bs-spy="scroll" data-target=".navspy" data-offset="50">
-                <div class="container o_portal_sidebar"></div>
+                <div class="container o_portal_sidebar"/>
                 <div class="oe_structure mb32" id="oe_structure_portal_sidebar_1"/>
             </body>
         </t>

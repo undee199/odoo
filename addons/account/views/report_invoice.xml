@@ -2,9 +2,8 @@
 <odoo>
     <data>
         <template id="report_invoice_document">
-            <t t-call="web.external_layout">
-                <t t-set="o" t-value="o.with_context(lang=lang)" />
-                <t t-set="forced_vat" t-value="o.fiscal_position_id.foreign_vat"/> <!-- So that it appears in the footer of the report instead of the company VAT if it's set -->
+            <t t-set="o" t-value="o.with_context(lang=lang)" />
+            <t t-call="web.external_layout" o="o" forced_vat="o.fiscal_position_id.foreign_vat"> <!-- So that it appears in the footer of the report instead of the company VAT if it's set -->
                 <div class="row">
                     <t t-if="o.partner_shipping_id and (o.partner_shipping_id != o.partner_id)">
                         <div class="col-6">
@@ -111,7 +110,7 @@
                             </t>
                             <span t-if="o.name and o.name != '/'" t-field="o.name">INV/2023/0001</span>
                         </t>
-                        <div class="oe_structure"></div>
+                        <div class="oe_structure"/>
                         <div
                             id="informations" class="row mb-4"
                             t-if="o.invoice_date or (o.invoice_date_due and o.move_type == 'out_invoice' and o.state == 'posted') or o.delivery_date or o.invoice_origin or o.partner_id.ref or o.ref or o.invoice_incoterm_id">
@@ -158,7 +157,7 @@
 
                         <t t-set="display_discount" t-value="any(l.discount for l in o.invoice_line_ids)"/>
                         <t t-set="display_taxes" t-value="any(l.tax_ids for l in o.invoice_line_ids)"/>
-                        <div class="oe_structure"></div>
+                        <div class="oe_structure"/>
                         <t t-set="has_long_desc" t-value="any(line.name and line.name.count('\n') > 30 for line in o.invoice_line_ids if line.name)"/>
                         <table class="o_has_total_table table o_main_table table-borderless mb-0" name="invoice_line_table">
                             <thead t-attf-style="#{has_long_desc and 'display: table-row-group;' or ''}">
@@ -353,10 +352,10 @@
                                         <table class="o_total_table table table-borderless avoid-page-break-inside">
 
                                             <!-- Tax totals summary (invoice currency) -->
-                                            <t t-if="o.tax_totals" t-call="account.document_tax_totals">
-                                                <t t-set="tax_totals" t-value="o.tax_totals"/>
-                                                <t t-set="currency" t-value="o.currency_id"/>
-                                            </t>
+                                            <t t-set="tax_totals" t-value="o.tax_totals"/>
+                                            <t t-if="o.tax_totals" t-call="account.document_tax_totals"
+                                                tax_totals="tax_totals"
+                                                currency="o.currency_id"/>
 
                                             <!--Payments-->
                                             <t t-if="print_with_payments">
@@ -453,7 +452,7 @@
                                     </p>
                                 </div>
                                 <t t-set="show_qr" t-value="o.display_qr_code and o.amount_residual"/>
-                                <div t-if="not show_qr" name="qr_code_placeholder" class="oe_structure"></div>
+                                <div t-if="not show_qr" name="qr_code_placeholder" class="oe_structure"/>
                                 <div id="qrcode" class="d-flex mb-3 avoid-page-break-inside" t-else="">
                                     <div class="qrcode me-3" id="qrcode_image">
                                         <t t-set="qr_code_url" t-value="o._generate_qr_code(silent_errors=True)"/>
@@ -575,7 +574,7 @@
         </template>
 
          <!-- Allow edits (e.g. studio) without changing the often inherited base template -->
-        <template id="document_tax_totals" inherit_id="account.document_tax_totals_template" primary="True"></template>
+        <template id="document_tax_totals" inherit_id="account.document_tax_totals_template" primary="True"/>
 
         <template id="document_tax_totals_company_currency_template">
             <t t-set="currency" t-value="o.company_currency_id"/>
@@ -653,9 +652,7 @@
         </template>
 
         <template id="report_invoice_with_payments">
-            <t t-call="account.report_invoice">
-                <t t-set="print_with_payments" t-value="True"/>
-            </t>
+            <t t-call="account.report_invoice" print_with_payments="True"/>
         </template>
 
         <!--We need to create the following empty report template for the action report
@@ -664,7 +661,7 @@
         <template id="report_original_vendor_bill">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
-                    <div class="article"  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')"></div>
+                    <div class="article"  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')"/>
                 </t>
             </t>
         </template>

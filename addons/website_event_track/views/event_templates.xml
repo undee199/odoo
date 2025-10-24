@@ -28,22 +28,28 @@
 </template>
 
 <template id="layout" inherit_id="website_event.layout">
-    <xpath expr='//t[@t-call="website.layout"]' position="inside">
-        <t t-set="pageName" t-value="'event'"/>
+    <xpath expr='//t[@t-call="website.layout"]' position="before">
         <t t-set="head">
             <t t-out="head"/>
             <t t-call="website_event_track.pwa_manifest"/>
         </t>
     </xpath>
+    <xpath expr='//t[@t-call="website.layout"]' position="attributes">
+        <attribute name="pageName.f">event</attribute>
+        <attribute name="head">head</attribute>
+    </xpath>
 </template>
 
 <template id="index" inherit_id="website_event.index">
-    <xpath expr='//t[@t-call="website.layout"]' position="inside">
-        <t t-set="pageName" t-value="'event'"/>
+    <xpath expr='//t[@t-call="website.layout"]' position="before">
         <t t-set="head">
             <t t-out="head"/>
             <t t-call="website_event_track.pwa_manifest"/>
         </t>
+    </xpath>
+    <xpath expr='//t[@t-call="website.layout"]' position="attributes">
+        <attribute name="pageName.f">event</attribute>
+        <attribute name="head">head</attribute>
     </xpath>
 </template>
 
@@ -62,8 +68,8 @@
                         <div class="h2 mb-3">You're offline!</div>
                         <div class="alert alert-info text-center">
                             <span class="fa-stack fa-4x">
-                                <i class="fa fa-wifi fa-stack-1x"></i>
-                                <i class="fa fa-ban fa-stack-2x text-muted"></i>
+                                <i class="fa fa-wifi fa-stack-1x"/>
+                                <i class="fa fa-ban fa-stack-2x text-muted"/>
                             </span>
                             <p>This page hasn't been saved for offline reading yet.<br/>Please check your network connection.</p>
                             <p>

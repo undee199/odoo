@@ -17,7 +17,7 @@ according to the enabled options.
 
         <div groups="website.group_website_designer" t-if="state_info and (state_info['published'] > 0 and state_info['unpublished'] > 0)">
             <div class="bg-200 py-2 mb-4 alert alert-dismissable">
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
                 <span class="me-1">Show:</span>
                 <div class="btn-group btn-group-sm">
                     <a t-attf-class="btn #{state == 'published' and 'btn-success' or 'btn-default bg-white border'}"
@@ -46,27 +46,21 @@ according to the enabled options.
                 <span t-if="search" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
                     <i class="fa fa-search me-2 text-muted"/>
                     <t t-out="search"/>
-                    <a t-att-href="blog_url(search=False, tag=tag)" class="btn border-0 py-1 post_link">&#215;</a>
+                    <a t-att-href="blog_url(search=False, tag=tag)" class="btn border-0 py-1 post_link">×</a>
                 </span>
                 <t t-if="tag">
                     <!-- Show active tags with a category set -->
                     <t t-foreach="tag_category" t-as="nav_tag_category">
-                        <t t-call="website_blog.tags_list">
-                            <t t-set='tags' t-value='nav_tag_category.tag_ids' />
-                            <t t-set='dismissibleBtn' t-value="True"/>
-                        </t>
+                        <t t-call="website_blog.tags_list" tags="nav_tag_category.tag_ids" dismissibleBtn="True"/>
                     </t>
 
                     <!-- Show active tags without a category set -->
-                    <t t-call="website_blog.tags_list">
-                        <t t-set='tags' t-value='other_tags'/>
-                        <t t-set='dismissibleBtn' t-value="True"/>
-                    </t>
+                    <t t-call="website_blog.tags_list" tags="other_tags" dismissibleBtn="True"/>
                 </t>
                 <span t-if="date_begin" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
                     <i class="fa fa-calendar-o me-2 text-muted"/>
-                    <t t-out="date_begin" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"></t>
-                    <a t-attf-href="#{blog_url(date_begin=False, date_end=False, tag=tag)}" class="btn border-0 py-1 post_link">&#215;</a>
+                    <t t-out="date_begin" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"/>
+                    <a t-attf-href="#{blog_url(date_begin=False, date_end=False, tag=tag)}" class="btn border-0 py-1 post_link">×</a>
                 </span>
                 <hr class="mt-2"/>
             </div>
@@ -106,7 +100,7 @@ according to the enabled options.
                                 <t t-call="website_blog.post_heading"/>
                             </div>
                             <div t-if="not opt_blog_cards_design" class="py-2">
-                                <t t-call="website_blog.post_info"></t>
+                                <t t-call="website_blog.post_info"/>
                             </div>
                             <div t-if="opt_posts_loop_show_cover">
                                 <t t-call="website_blog.post_cover_image"/>
@@ -115,7 +109,7 @@ according to the enabled options.
                                 <t t-call="website_blog.post_teaser"/>
                             </div>
                             <div t-if="opt_blog_cards_design" t-att-class="opt_blog_cards_design and 'card-body pt-0 pb-2'">
-                                <t t-call="website_blog.post_info"></t>
+                                <t t-call="website_blog.post_info"/>
                             </div>
                             <div t-else="" class="mt-3">
                                 <a t-attf-href="/blog/#{slug(blog_post.blog_id)}/#{slug(blog_post)}" class="btn btn-primary">
@@ -133,7 +127,7 @@ according to the enabled options.
                                 </div>
                             </div>
                             <div t-attf-class="o_wblog_normalize_font #{'card-footer px-2 pb-2' if opt_blog_cards_design else 'pe-2 pb-2'}">
-                                <t t-call="website_blog.post_info"></t>
+                                <t t-call="website_blog.post_info"/>
                             </div>
                         </t>
                         <!-- Add 'unpublished' badge -->
@@ -150,9 +144,7 @@ according to the enabled options.
 
 <!-- ======   Sub-Template: Posts list : Posts Heading  =================== -->
 <template id="post_heading">
-    <a t-attf-href="/blog/#{slug(blog_post.blog_id)}/#{slug(blog_post)}"
-       t-field="blog_post.name"
-       t-attf-class="d-block text-reset text-decoration-none o_blog_post_title my-0 #{'h3' if opt_blog_list_view else ('h5' if opt_blog_readable else 'h6')}">
+    <a t-attf-href="/blog/#{slug(blog_post.blog_id)}/#{slug(blog_post)}" t-field="blog_post.name" t-attf-class="d-block text-reset text-decoration-none o_blog_post_title my-0 #{'h3' if opt_blog_list_view else ('h5' if opt_blog_readable else 'h6')}">
        Untitled Post
    </a>
 
@@ -183,18 +175,11 @@ according to the enabled options.
     <t t-if="opt_blog_cards_design and not opt_blog_list_view" t-set="classes" t-value="'card-img-top mb-2'"/>
     <t t-if="not opt_blog_cards_design and opt_blog_list_view" t-set="classes" t-value="'o_wblog_post_cover_nocard'"/>
 
-    <a t-attf-href="/blog/#{slug(blog_post.blog_id)}/#{slug(blog_post)}"
-       t-attf-class="text-decoration-none d-block #{classes or 'mb-2'}"
-       t-att-style="not blog_post.website_published and 'opacity:0.6;'">
+    <a t-attf-href="/blog/#{slug(blog_post.blog_id)}/#{slug(blog_post)}" t-attf-class="text-decoration-none d-block #{classes or 'mb-2'}" t-att-style="not blog_post.website_published and 'opacity:0.6;'">
 
-        <t t-call="website.record_cover">
-            <t t-set="_record" t-value="blog_post"/>
-            <t t-set="additionnal_classes" t-value="'o_list_cover o_not_editable ' + (not opt_blog_cards_design and ' rounded overflow-hidden shadow mb-3' or '')"/>
+        <t t-call="website.record_cover" _record="blog_post" additionnal_classes="'o_list_cover o_not_editable ' + (not opt_blog_cards_design and ' rounded overflow-hidden shadow mb-3' or '')">
 
-            <t t-if="is_view_active('website_blog.opt_posts_loop_show_author')" t-call="website_blog.post_author">
-                <t t-set="additionnal_classes" t-value="'o_wblog_post_list_author o_list_cover d-flex text-white w-100 o_not_editable ' + ('p-3 h5 m-0' if opt_blog_list_view else 'px-2 pb-2 pt-3') "/>
-                <t t-set="hide_date" t-value="True"/>
-            </t>
+            <t t-if="is_view_active('website_blog.opt_posts_loop_show_author')" t-call="website_blog.post_author" additionnal_classes="'o_wblog_post_list_author o_list_cover d-flex text-white w-100 o_not_editable ' + ('p-3 h5 m-0' if opt_blog_list_view else 'px-2 pb-2 pt-3') " hide_date="True"/>
         </t>
     </a>
 </template>
@@ -209,10 +194,7 @@ according to the enabled options.
     <!-- Tags -->
     <div t-if="len(blog_post.tag_ids)" class="o_wblog_post_short_tag_section d-flex align-items-center flex-wrap pt-2">
         <t t-foreach="blog_post.tag_ids" t-as="one_tag">
-            <a t-attf-href="#{blog_url(tag=tags_list(active_tag_ids, one_tag.id))}"
-               t-attf-class="badge mb-2 me-1 text-truncate o_tag o_color_#{one_tag.color} post_link"
-               t-att-rel="len(active_tag_ids) and 'nofollow'"
-               t-out="one_tag.name"/>
+            <a t-attf-href="#{blog_url(tag=tags_list(active_tag_ids, one_tag.id))}" t-attf-class="badge mb-2 me-1 text-truncate o_tag o_color_#{one_tag.color} post_link" t-att-rel="len(active_tag_ids) and 'nofollow'" t-out="one_tag.name"/>
         </t>
     </div>
 </template>

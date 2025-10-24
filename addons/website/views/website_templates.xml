@@ -260,7 +260,7 @@
             </script>
         </t>
         <t t-if="website.plausible_shared_key and not editable">
-            <script id="plausible_script" name="plausible" defer="defer" t-att-data-domain="website.plausible_site" t-att-src="website._get_plausible_script_url()"></script>
+            <script id="plausible_script" name="plausible" defer="defer" t-att-data-domain="website.plausible_site" t-att-src="website._get_plausible_script_url()"/>
         </t>
     </xpath>
 
@@ -286,8 +286,8 @@
         <t t-set="header_text_color_style" t-value="(not header_text_color_is_class) and header_text_color or ''"/>
 
         <div groups="base.group_user" class="o_frontend_to_backend_nav position-fixed d-none">
-            <svg class="o_frontend_to_backend_icon position-absolute" width="24px" height="24px"
-                 viewBox="-7 -7 24 24" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin">
+            <svg xmlns="http://www.w3.org/2000/svg" class="o_frontend_to_backend_icon position-absolute" width="24px" height="24px"
+                 viewBox="-7 -7 24 24" preserveAspectRatio="xMinYMin">
                 <path fill="#FFF" d="M8 8V1a1 1 0 1 1 2 0v8a1 1 0 0 1-1 1H1a1 1 0 1 1 0-2h7z"/>
             </svg>
             <div class="o_frontend_to_backend_buttons d-flex">
@@ -522,8 +522,7 @@
 <!-- "Default" template -->
 <template id="template_header_default" inherit_id="website.layout" name="Template Header Default" active="True">
     <xpath expr="//header//nav" position="replace">
-        <t t-call="website.navbar">
-            <t t-set="_navbar_classes" t-valuef="d-none d-lg-block shadow-sm"/>
+        <t t-call="website.navbar" _navbar_classes.f="d-none d-lg-block shadow-sm">
 
             <div id="o_main_nav" t-attf-class="o_main_nav #{header_content_width}">
                 <!-- Brand -->
@@ -2724,14 +2723,14 @@
         <div class="oe_structure">
             <section class="container">
                 <h1><t t-out="res_company.name"/>
-                    <small groups='base.group_no_one'>Odoo Version <t t-out="version.get('server_version')"/></small>
+                    <small groups="base.group_no_one">Odoo Version <t t-out="version.get('server_version')"/></small>
                 </h1>
                 <p>
                     Information about the <t t-out="res_company.name"/> instance of Odoo, the <a class="o_translate_inline" target="_blank" href="https://www.odoo.com">Open Source ERP</a>.
                 </p>
 
                 <div class="alert alert-warning alert-dismissable mt16" groups="website.group_website_restricted_editor" role="status">
-                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
                    <p>
                      Note: To hide this page, uncheck it from the Customize tab in edit mode.
                    </p>
@@ -2752,7 +2751,7 @@
                 </dl>
 
                 <div t-if="l10n">
-                    <h2 class='mt32'>Installed Localizations / Account Charts</h2>
+                    <h2 class="mt32">Installed Localizations / Account Charts</h2>
                     <dl class="dl-horizontal" t-foreach="l10n" t-as="app">
                         <dt>
                             <a t-att-href="app.website or 'https://www.odoo.com/app/accounting/' + app.name">
@@ -2826,7 +2825,7 @@
 <template id="protected_403" name="Page Protected">
     <t t-call="website.login_layout">
         <div class="container">
-            <div class='row'>
+            <div class="row">
                 <form class="offset-md-3 col-md-6" method="POST">
                     <div class="alert alert-info mt32" t-if="not request.params.get('visibility_password')">
                         <div class="h5 text-center">
@@ -2846,7 +2845,7 @@
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <input type="password" id="password" class="form-control" required="required" name="visibility_password" />
                           <button class="btn border border-start-0 o_show_password" type="button">
-                            <i class="fa fa-eye"></i>
+                            <i class="fa fa-eye"/>
                           </button>
                         </div>
                     </div>
@@ -2871,7 +2870,7 @@
         <script type="text/javascript" src="/web/static/lib/bootstrap/js/dist/modal.js"/>
     </xpath>
     <xpath expr="//style" position="after">
-        <t t-if='view'>
+        <t t-if="view">
             <script>
                 $(document).ready(function() {
                     var button = $('.reset_templates_button');
@@ -2893,7 +2892,7 @@
                                         "Content-Type": "application/json",
                                     },
                                     'body': JSON.stringify({'params': {'view_id': id, 'mode': mode}})
-                                }).then(() => window.location = redirect);
+                                }).then(() =&gt; window.location = redirect);
                             } else {
                                 input.val('').focus();
                             }
@@ -2912,7 +2911,7 @@
                     <div class="modal-content">
                         <header class="modal-header">
                             <h4 class="modal-title">Reset templates</h4>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                         </header>
                         <main class="modal-body">
                             <div class="row mb0">
@@ -3308,7 +3307,7 @@ Sitemap: <t t-out="url_root"/>sitemap.xml
                 <div t-attf-class="s_text_block #{_div_class}" data-name="Text">
                     <a href="tel:+1 555-555-5556" class="nav-link o_nav-link_secondary">
                         <small>
-                            <i class="fa fa-1x fa-fw fa-phone me-1"/>&#847; <!-- Empty character needed to be able to delete the icon. -->
+                            <i class="fa fa-1x fa-fw fa-phone me-1"/>͏ <!-- Empty character needed to be able to delete the icon. -->
                             <span class="o_force_ltr">+1 555-555-5556</span>
                         </small>
                     </a>

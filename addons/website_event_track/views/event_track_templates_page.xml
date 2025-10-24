@@ -2,13 +2,15 @@
 <odoo>
 
 <template id="event_track_main" name="Event Exhibitor">
-    <t t-call="website_event.layout">
-        <t t-set="navbar_back_url" t-value="'/event/%s/track' % (slug(event))"/>
-        <t t-set="navbar_back_title">Back to All Talks</t>
-        <t t-set="navbar_back_text">All Talks</t>
+    <t t-set="has_ongoing_or_upcoming" t-value="any(track.is_track_live or track.track_start_remaining for track in tracks_other)"/>
+    <t t-set="filtered_tracks_other" t-value="tracks_other.filtered(lambda track: not (has_ongoing_or_upcoming and track.is_track_done))"/>
+    <t t-call="website_event.layout"
+        navbar_back_url="'/event/%s/track' % (slug(event))"
+        navbar_back_title.translate="Back to All Talks"
+        navbar_back_text.translate="All Talks"
+        has_ongoing_or_upcoming="has_ongoing_or_upcoming"
+        filtered_tracks_other="filtered_tracks_other">
         <!-- Set aside block only if there are filtered tracks -->
-        <t t-set="has_ongoing_or_upcoming" t-value="any(track.is_track_live or track.track_start_remaining for track in tracks_other)"/>
-        <t t-set="filtered_tracks_other" t-value="tracks_other.filtered(lambda track: not (has_ongoing_or_upcoming and track.is_track_done))"/>
 
         <div class="o_wevent_online o_wesession_index">
             <!-- Options -->
@@ -19,9 +21,7 @@
             <!-- Content -->
             <div t-att-class="'o_wevent_online_page_container py-3 %s' % ('container' if not option_widescreen else 'container-fluid')">
                 <div t-att-class="'row mb-5 mx-0 %s' % ('justify-content-center' if not filtered_tracks_other else '')">
-                        <t t-call="website_event_track.event_track_aside">
-                            <t t-set="tracks_other" t-value="filtered_tracks_other"/>
-                        </t>
+                        <t t-call="website_event_track.event_track_aside" tracks_other="filtered_tracks_other"/>
                     <!-- Main content -->
                     <t t-call="website_event_track.event_track_content"/>
                 </div>
@@ -77,9 +77,7 @@
             </div>
         </div>
         <div t-elif="track.track_start_remaining">
-            <t t-call="website_event.display_timer_alert_widget">
-                <t t-set="time_to_live" t-value="track.track_start_remaining"/>
-            </t>
+            <t t-call="website_event.display_timer_alert_widget" time_to_live="track.track_start_remaining"/>
         </div>
         <!-- TRACK DESCRIPTION -->
         <div class="o_wesession_track_main_description overflow-auto">
@@ -173,20 +171,18 @@
             <div class="mx-2" t-if="track.date and track.website_cta">
                 <t t-set="cta_coundown" t-value="bool(track.website_cta_start_remaining)"/>
                 <div t-if="cta_coundown" class="text-center w-100 btn btn-primary d-none">
-                    <t t-call="website_event.display_timer_widget">
-                        <t t-set="pre_remaining_time" t-value="int(track.track_start_remaining)"/>
+                    <t t-call="website_event.display_timer_widget"
+                        pre_remaining_time="int(track.track_start_remaining)"
+                        pre_countdown_display="bool(False)"
+                        main_remaining_time="int(track.website_cta_start_remaining)"
+                        main_countdown_display="bool(False)"
+                        display_class.f=".o_event_cta_action">
                         <!--<t t-set="pre_countdown_text" t-value="'Talk starts in'"/>-->
-                        <t t-set="pre_countdown_display" t-value="bool(False)"/>
-                        <t t-set="main_remaining_time" t-value="int(track.website_cta_start_remaining)"/>
                         <!--<t t-set="main_countdown_text" t-value="'Magic happens in'"/>-->
-                        <t t-set="main_countdown_display" t-value="bool(False)"/>
-                        <t t-set="display_class" t-value="'.o_event_cta_action'"/>
                     </t>
                 </div>
                 <div t-att-class="'o_event_cta_action %s' % ('d-none' if cta_coundown else '')">
-                    <a t-att-href="track.website_cta_url"
-                        target="_blank"
-                        class="btn btn-primary w-100 my-3">
+                    <a t-att-href="track.website_cta_url" target="_blank" class="btn btn-primary w-100 my-3">
                         <span t-out="track.website_cta_title"/>
                     </a>
                 </div>
@@ -203,15 +199,11 @@
                     <i class="oi oi-chevron-down d-md-none"/>
                 </a>
             </div>
-            <div id="collapse_track_aside"
-                class="tab-content collapse d-md-block o_wesession_track_aside_tabs">
+            <div id="collapse_track_aside" class="tab-content collapse d-md-block o_wesession_track_aside_tabs">
                 <div class="tab-pane fade show active" id="track_list" role="tabpanel">
                     <ul class="list-group list-group-flush">
                         <li t-foreach="tracks_other" t-as="track_other" class="list-group-item list-group-item-action">
-                            <a t-if="not (is_html_empty(track_other.description) and is_html_empty(track_other.partner_biography)) and (is_event_user or track_other.is_published)"
-                                t-att-data-publish="track_other.website_published and 'on' or 'off'"
-                                class="d-flex flex-column flex-wrap flex-md-nowrap text-decoration-none text-reset"
-                                t-att-href="track_other.website_url">
+                            <a t-if="not (is_html_empty(track_other.description) and is_html_empty(track_other.partner_biography)) and (is_event_user or track_other.is_published)" t-att-data-publish="track_other.website_published and 'on' or 'off'" class="d-flex flex-column flex-wrap flex-md-nowrap text-decoration-none text-reset" t-att-href="track_other.website_url">
                                 <t t-call="website_event_track.event_track_aside_other_track"/>
                             </a>
                             <div t-else="" class="text-muted px-2 pt-2 pb-1">
@@ -232,16 +224,11 @@
     <div class="d-flex flex-column flex-lg-row flex-wrap justify-content-between align-items-start mt-1">
         <small class="opacity-75" t-out="track_other.partner_name"/>
         <div class="d-inline-block o_wesession_track_aside_info text-truncate">
-            <small t-if="not track_other.website_published and user_event_manager"
-                class="badge text-bg-danger">Unpublished</small>
-            <small t-if="track_other.is_track_live and not track_other.is_track_done"
-                class="badge text-bg-danger">Live</small>
-            <small t-elif="track_other.is_track_done"
-                class="badge text-bg-info">Done</small>
-            <small t-elif="track_other.is_track_today and track_other.track_start_remaining"
-                class="badge text-bg-info">
-                <span t-out="track_other.track_start_remaining"
-                    t-options="{'widget': 'duration', 'digital': False, 'add_direction': True,
+            <small t-if="not track_other.website_published and user_event_manager" class="badge text-bg-danger">Unpublished</small>
+            <small t-if="track_other.is_track_live and not track_other.is_track_done" class="badge text-bg-danger">Live</small>
+            <small t-elif="track_other.is_track_done" class="badge text-bg-info">Done</small>
+            <small t-elif="track_other.is_track_today and track_other.track_start_remaining" class="badge text-bg-info">
+                <span t-out="track_other.track_start_remaining" t-options="{'widget': 'duration', 'digital': False, 'add_direction': True,
                                 'unit': 'second', 'round': 'minute', 'format': 'narrow'}"/>
             </small>
             <div t-elif="track_other.date" class="badge text-bg-info">

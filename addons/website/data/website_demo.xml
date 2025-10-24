@@ -7,10 +7,10 @@
             <field name="key">website.bs_debug_page_view</field>
             <field name="arch" type="xml">
                 <t name="Debug" t-name="website.bs_debug_page_view">
-                    <t t-call="website.layout">
-                        <t t-set="odoo_theme_colors" t-value="[['o-color-1', 'Color 1'], ['o-color-2', 'Color 2'], ['o-color-3', 'Color 3'], ['o-color-4', 'Color 4'], ['o-color-5', 'Color 5']]"/>
-                        <t t-set="bs_theme_colors" t-value="[['primary', 'Primary'], ['secondary', 'Secondary'], ['success', 'Success'], ['info', 'Info'], ['warning', 'Warning'], ['danger', 'Danger'], ['light', 'Light'], ['dark', 'Dark']]"/>
-                        <t t-set="bs_gray_colors" t-value="[['white', 'White'], ['100', '100'], ['200', '200'], ['300', '300'], ['400', '400'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900'], ['black', 'Black']]"/>
+                    <t t-call="website.layout"
+                        odoo_theme_colors="[['o-color-1', 'Color 1'], ['o-color-2', 'Color 2'], ['o-color-3', 'Color 3'], ['o-color-4', 'Color 4'], ['o-color-5', 'Color 5']]"
+                        bs_theme_colors="[['primary', 'Primary'], ['secondary', 'Secondary'], ['success', 'Success'], ['info', 'Info'], ['warning', 'Warning'], ['danger', 'Danger'], ['light', 'Light'], ['dark', 'Dark']]"
+                        bs_gray_colors="[['white', 'White'], ['100', '100'], ['200', '200'], ['300', '300'], ['400', '400'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900'], ['black', 'Black']]">
                         <div id="wrap" class="oe_structure">
                             <section class="py-2">
                                 <div class="container">
@@ -107,7 +107,7 @@
                                             <nav class="navbar navbar-expand-lg navbar-light bg-light">
                                                 <a class="navbar-brand" href="#">Navbar</a>
                                                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                                                <span class="navbar-toggler-icon"></span>
+                                                <span class="navbar-toggler-icon"/>
                                                 </button>
 
                                                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -337,7 +337,7 @@
                                                         <div class="modal-content">
                                                             <div class="modal-header">
                                                                 <h5 class="modal-title">Modal title</h5>
-                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
                                                             </div>
                                                             <div class="modal-body">
                                                                 <p>This is a paragraph. Ambitioni dedisse scripsisse iudicaretur. Nihilne te nocturnum praesidium Palati, nihil urbis vigiliae. Unam incolunt Belgae, aliam Aquitani, tertiam. Integer legentibus erat a ante historiarum dapibus. Phasellus laoreet lorem vel dolor tempus vehicula.</p>
@@ -482,7 +482,7 @@
                                                         <th colspan="2" class="align-middle">Theme Colors</th>
                                                         <td t-foreach="[1, 2, 3, 4, 5]" t-as="i">
                                                             <div class="d-flex">
-                                                                <span t-attf-class="border p-3 me-1 bg-o-color-#{i}"></span>
+                                                                <span t-attf-class="border p-3 me-1 bg-o-color-#{i}"/>
                                                                 <div class="flex-grow-1 align-self-center">
                                                                     <h5 class="m-0">o-color-<t t-out="i"/></h5>
                                                                 </div>
@@ -493,9 +493,9 @@
                                                         <th colspan="2" class="align-middle">BTS Base Colors</th>
                                                         <td t-foreach="['primary', 'secondary', 'light', 'dark']" t-as="i">
                                                             <div class="d-flex">
-                                                                <span t-attf-class="border p-3 me-1 bg-#{i}"></span>
+                                                                <span t-attf-class="border p-3 me-1 bg-#{i}"/>
                                                                 <div class="flex-grow-1 align-self-center">
-                                                                    <h5 class="m-0" t-out="i"></h5>
+                                                                    <h5 class="m-0" t-out="i"/>
                                                                 </div>
                                                             </div>
                                                         </td>
@@ -593,7 +593,7 @@
                 <t name="Debug" t-name="website.snippets_debug_page_view">
                     <t t-call="website.layout">
                         <style>
-                            #snippets_menu, #o_scroll > .o_panel > .o_panel_header {
+                            #snippets_menu, #o_scroll &gt; .o_panel &gt; .o_panel_header {
                                 display: none !important;
                             }
                             [data-oe-type="snippet"]:not([data-module-id])::before {

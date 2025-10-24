@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_payment_receipt_document">
-        <t t-call="web.external_layout">
-            <t t-set="o" t-value="o.with_context(lang=lang)"/>
-            <t t-set="values" t-value="o._get_payment_receipt_report_values()"/>
+        <t t-set="o" t-value="o.with_context(lang=lang)"/>
+        <t t-set="values" t-value="o._get_payment_receipt_report_values()"/>
+        <t t-call="web.external_layout" o="o" values="values">
             <div class="page">
                 <h3><strong><span t-field="o.payment_receipt_title">Payment Receipt</span>: <span t-field="o.name">INV0001</span></strong></h3>
 
@@ -13,7 +13,7 @@
                             Payment Date: <span t-field="o.date">2023-01-01</span>
                         </div>
                     </div>
-                    <div class="oe_structure"></div>
+                    <div class="oe_structure"/>
                     <div class="row">
                         <div class="col-6" t-if="o.partner_type">
                             <t t-if="o.partner_type == 'customer'">
@@ -29,7 +29,7 @@
                             Payment Method: <span t-field="o.payment_method_id.name">Credit card</span>
                         </div>
                     </div>
-                    <div class="oe_structure"></div>
+                    <div class="oe_structure"/>
                     <div class="row">
                         <div class="col-6" t-if="o.amount">
                             Payment Amount: <span t-field="o.amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}">50 USD</span>
@@ -40,7 +40,7 @@
                     </div>
                 </div>
 
-                <div class="oe_structure"></div>
+                <div class="oe_structure"/>
                 <table name="invoices"
                        t-if="values['display_invoices']"
                        class="table table-borderless">
@@ -97,7 +97,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="oe_structure"></div>
+            <div class="oe_structure"/>
         </t>
     </template>
 

@@ -67,7 +67,7 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="w-100 d-block d-sm-none"></div>
+                            <div class="w-100 d-block d-sm-none"/>
                             <form method="post" class="o_wprofile_forum_activity_search_question ms-auto">
                                 <div class="input-group" role="search">
                                     <input type="text" class="form-control oe_search_box border-0 bg-light"
@@ -115,7 +115,7 @@
                                     <div class="text-muted">
                                         <t t-if="activity_search_question">No results.</t>
                                         <t t-else="">This user hasn't posted any questions yet.</t>
-                                        <br/>
+                                        <br />
                                         <a href="/forum/" class="btn btn-link px-0">
                                             <i class="oi oi-arrow-right d-inline-block"/> Go to Forums
                                         </a>
@@ -126,9 +126,7 @@
                                 <div class="mb-4">
                                     <h5 class="border-bottom pb-1">Favourite Questions</h5>
                                     <div class="mb-1" t-foreach="favourite" t-as="question">
-                                        <t t-call="website_forum.display_post">
-                                            <t t-set="hide_fav_icon" t-value="True"/>
-                                        </t>
+                                        <t t-call="website_forum.display_post" hide_fav_icon="True"/>
                                     </div>
                                 </div>
                             </t>
@@ -177,13 +175,13 @@
                     <div class="mb-4">
                         <h5 class="border-bottom pb-1 flex align-items-center justify-content-between" style="height:43px;">
                             Votes
-                            <t t-if="my_profile" t-call="website.website_search_box_input">
-                                <t t-set="_form_classes" t-valuef="d-flex flex-row align-items-center flex-wrap float-end"/>
-                                <t t-set="search_type" t-valuef="forums"/>
-                                <t t-set="action" t-value="'/forum/%s%s' % (forum_id or 'all', '/tag/%s/questions' % slug(tag) if tag else '')"/>
-                                <t t-set="display_description" t-value="true"/>
-                                <t t-set="display_detail" t-valuef="false"/>
-                                <t t-set="placeholder" t-valuef="Search Posts..."/>
+                            <t t-if="my_profile" t-call="website.website_search_box_input"
+                                _form_classes.f="d-flex flex-row align-items-center flex-wrap float-end"
+                                search_type.f="forums"
+                                action="'/forum/%s%s' % (forum_id or 'all', '/tag/%s/questions' % slug(tag) if tag else '')"
+                                display_description="true"
+                                display_detail.f="false"
+                                placeholder.f="Search Posts...">
                                 <input type="hidden" name="my" value="upvoted"/>
                                 <input t-if="filters" type="hidden" name="filters" t-att-value="filters"/>
                                 <input t-if="sorting" type="hidden" name="sorting" t-att-value="sorting"/>
@@ -245,9 +243,9 @@
         </div>
         <div class="mb16" t-if="not vote_post">
             <div t-if="my_profile" class="text-muted">
-                Help moderating the forums by upvoting and downvoting posts. <br />
+                Help moderating the forums by upvoting and downvoting posts. <br/>
                 <a href="/forum/" class="btn-link">
-                    <i class="fa fa-arrow-right"></i> Go To Forums
+                    <i class="fa fa-arrow-right"/> Go To Forums
                 </a>
             </div>
             <p t-else="" class="text-muted">You haven't given any votes yet.</p>
