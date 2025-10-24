@@ -1019,7 +1019,6 @@ class L10nEsEdiVerifactuDocument(models.Model):
             'Correcta': 'accepted',
             'Anulada': 'cancelled',
         }
-
         for response_line in res['RespuestaLinea']:
             record_id = response_line['IDFactura']
             invoice_issuer = record_id['IDEmisorFactura'].strip()
