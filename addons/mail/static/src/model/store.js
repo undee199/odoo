@@ -161,6 +161,16 @@ export class Store extends Record {
                             }
                         }
                     }
+                    for (const lsFieldName of record.Model._.fieldsLocalStorage) {
+                        const { localStorageKeyToRecordFields } = record.store._;
+                        const localStorageKey =
+                            record._.fieldsLocalStorage.get(lsFieldName).localStorageKey;
+                        const lsKeyMap = localStorageKeyToRecordFields.get(localStorageKey);
+                        lsKeyMap.delete(record);
+                        if (lsKeyMap.size === 0) {
+                            localStorageKeyToRecordFields.delete(localStorageKey);
+                        }
+                    }
                     deletingRecordsByLocalId.set(record.localId, record);
                     this.recordByLocalId.delete(record.localId);
                     this._.ADD_QUEUE("hard_delete", toRaw(record));
