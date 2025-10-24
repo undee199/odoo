@@ -4,7 +4,7 @@ import logging
 import re
 import typing
 
-from .tools_etree import get_indentation, update_etree, etree
+from odoo.upgrade_code.tools_etree import get_indentation, update_etree
 
 if typing.TYPE_CHECKING:
     from odoo.cli.upgrade_code import FileManager
