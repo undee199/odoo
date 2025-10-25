@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.4a1+e\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-08-22 06:21+0000\n"
-"PO-Revision-Date: 2025-08-22 10:31+0400\n"
+"POT-Creation-Date: 2025-10-10 06:15+0000\n"
+"PO-Revision-Date: 2025-10-10 06:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: tr\n"
@@ -115,6 +115,12 @@ msgstr ""
 "                                        e-belgeleri doğrudan Odoo içinde gönderip alabilirsiniz."
 
 #. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid "The request already exists in the system.Please check if the document was submitted before."
+msgstr "Gönderilen istek sistemde zaten mevcut. Lütfen belgenin daha önce gönderilip gönderilmediğini kontrol edin."
+
+#. module: l10n_tr_nilvera
 #: model:ir.model,name:l10n_tr_nilvera.model_res_partner
 msgid "Contact"
 msgstr "Kontak"
@@ -160,6 +166,13 @@ msgid "Display Name"
 msgstr "Ekran Adı"
 
 #. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid "Document Not Found The requested record could not be located in Nilvera.Please check the document number and try again. "
+msgstr "Talep ettiğiniz kayıt Nilvera sisteminde bulunamadı.Lütfen belge numarasını kontrol edip tekrar deneyin."
+
+
+#. module: l10n_tr_nilvera
 #: model:ir.model.fields.selection,name:l10n_tr_nilvera.selection__res_partner__l10n_tr_nilvera_customer_status__earchive
 msgid "E-Archive"
 msgstr "E-Arşiv"
@@ -199,6 +212,12 @@ msgstr "Gelen Faturalar Defteri: Gelen belgeler otomatik olarak yevmiye kayıtla
 #: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
 msgid "Invalid JSON response: %s"
 msgstr "Geçersiz JSON yanıtı: %s"
+
+#. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid "The data sent is not valid.Please review the required fields and try again."
+msgstr "Gönderilen veriler hatalı.Lütfen zorunlu alanları kontrol ederek tekrar deneyin."
 
 #. module: l10n_tr_nilvera
 #: model:ir.model,name:l10n_tr_nilvera.model_account_journal

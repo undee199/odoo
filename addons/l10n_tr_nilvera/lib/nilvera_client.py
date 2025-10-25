@@ -70,7 +70,14 @@ class NilveraClient:
         )
 
     def handle_response(self, response):
-        if response.status_code in {401, 403}:
+        if response.status_code == 400:
+            raise UserError(_("Invalid Request: The data sent is not valid.Please review the required fields and try again."))
+        elif response.status_code == 404:
+            raise UserError(_("Document Not Found The requested record could not be located in Nilvera. Please check the document number and try again. "))
+        elif response.status_code == 409:
+            raise UserError(_("Conflict  The request already exists in the system. Please check if the document was submitted before. "))
+
+        elif response.status_code in {401, 403}:
             raise UserError(_("Oops, seems like you're unauthorised to do this. Try another API key with more rights or contact Nilvera."))
         elif 403 < response.status_code < 600:
             raise UserError(_("Odoo could not perform this action at the moment, try again later.\n%s - %s", response.reason, response.status_code))

@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.5a1+e\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-08-22 06:21+0000\n"
-"PO-Revision-Date: 2025-08-22 06:21+0000\n"
+"POT-Creation-Date: 2025-10-10 06:14+0000\n"
+"PO-Revision-Date: 2025-10-10 06:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -101,6 +101,14 @@ msgid ""
 msgstr ""
 
 #. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid ""
+"Conflict  The request already exists in the system. Please check if the "
+"document was submitted before. "
+msgstr ""
+
+#. module: l10n_tr_nilvera
 #: model:ir.model,name:l10n_tr_nilvera.model_res_partner
 msgid "Contact"
 msgstr ""
@@ -146,6 +154,14 @@ msgid "Display Name"
 msgstr ""
 
 #. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid ""
+"Document Not Found The requested record could not be located in Nilvera. "
+"Please check the document number and try again. "
+msgstr ""
+
+#. module: l10n_tr_nilvera
 #: model:ir.model.fields.selection,name:l10n_tr_nilvera.selection__res_partner__l10n_tr_nilvera_customer_status__earchive
 msgid "E-Archive"
 msgstr ""
@@ -186,6 +202,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
 msgid "Invalid JSON response: %s"
+msgstr ""
+
+#. module: l10n_tr_nilvera
+#. odoo-python
+#: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
+msgid ""
+"Invalid Request: The data sent is not valid.Please review the required "
+"fields and try again."
 msgstr ""
 
 #. module: l10n_tr_nilvera
@@ -345,7 +369,9 @@ msgstr ""
 #. module: l10n_tr_nilvera
 #. odoo-python
 #: code:addons/l10n_tr_nilvera/lib/nilvera_client.py:0
-msgid "Odoo could not perform this action at the moment, try again later.\n%s - %s"
+msgid ""
+"Odoo could not perform this action at the moment, try again later.\n"
+"%s - %s"
 msgstr ""
 
 #. module: l10n_tr_nilvera
@@ -439,7 +465,7 @@ msgstr ""
 
 #. module: l10n_tr_nilvera
 #: model:ir.model.fields.selection,name:l10n_tr_nilvera.selection__res_partner__invoice_edi_format__ubl_tr
-msgid "Turkyie (UBL TR 1.2)"
+msgid "Türkiye (UBL TR 1.2)"
 msgstr ""
 
 #. module: l10n_tr_nilvera

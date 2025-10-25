@@ -123,20 +123,22 @@ class AccountMove(models.Model):
                 files={'file': (xml_file.name, xml_file, 'application/xml')},
                 handle_response=False,
             )
-
             if response.status_code == 200:
                 self.is_move_sent = True
                 self.l10n_tr_nilvera_send_status = 'sent'
-            elif response.status_code in {401, 403}:
-                raise UserError(_("Oops, seems like you're unauthorised to do this. Try another API key with more rights or contact Nilvera."))
-            elif 400 <= response.status_code < 500:
-                error_message, error_codes = self._l10n_tr_nilvera_einvoice_get_error_messages_from_response(response)
-
-                # If the sequence/series is not found on Nilvera, add it then retry.
-                if 3009 in error_codes and post_series:
+            elif response.status_code == 400:
+                raise UserError(_("Invalid Request: The data sent is not valid.Please review the required fields and try again."))
+            elif response.status_code == 404:
+                if post_series:
                     self._l10n_tr_nilvera_post_series(endpoint, client)
                     return self._l10n_tr_nilvera_submit_document(xml_file, endpoint, post_series=False)
-                raise UserError(error_message)
+                raise UserError(_("Document Not Found The requested record could not be located in Nilvera. Please check the document number and try again. "))
+            elif response.status_code == 409:
+                raise UserError(_("Conflict  The request already exists in the system. Please check if the document was submitted before. "))
+
+            elif response.status_code in {401, 403}:
+                raise UserError(_("Oops, seems like you're unauthorised to do this. Try another API key with more rights or contact Nilvera."))
+
             elif response.status_code == 500:
                 raise UserError(_("Server error from Nilvera, please try again later."))
 
