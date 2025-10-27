@@ -132,7 +132,13 @@
     <cbc:TaxExclusiveAmount currencyID="TRY">132.00</cbc:TaxExclusiveAmount>
     <cbc:TaxInclusiveAmount currencyID="TRY">153.12</cbc:TaxInclusiveAmount>
     <cbc:AllowanceTotalAmount currencyID="TRY">18.00</cbc:AllowanceTotalAmount>
+<<<<<<< 41a6f05c5bbf825f5e7af4f9bd8f2abd00b2834e:addons/l10n_tr_nilvera_einvoice/tests/expected_xmls/invoice_einvoice.xml
     <cbc:PayableAmount currencyID="TRY">153.12</cbc:PayableAmount>
+||||||| d5be57c7a8bbfa2a5fbe289d2836333a1f5496e8:addons/l10n_tr_nilvera_einvoice_extended/tests/expected_xmls/invoice_basic_export_registered_einvoice.xml
+    <cbc:PayableAmount currencyID="TRY">158.40</cbc:PayableAmount>
+=======
+    <cbc:PayableAmount currencyID="TRY">132.00</cbc:PayableAmount>
+>>>>>>> b889927dcc3853c4cef31a519db2a03dde7887b1:addons/l10n_tr_nilvera_einvoice_extended/tests/expected_xmls/invoice_basic_export_registered_einvoice.xml
   </cac:LegalMonetaryTotal>
   <cac:InvoiceLine>
     <cbc:ID>1</cbc:ID>
