@@ -369,7 +369,7 @@ class PurchaseOrder(models.Model):
                 pickings = order.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
                 if not pickings:
                     res = order._prepare_picking()
-                    picking = StockPicking.with_user(SUPERUSER_ID).create(res)
+                    picking = StockPicking.with_user(SUPERUSER_ID).create(res) if any(ol.product_uom_qty >= 0 for ol in self.order_line) else self.env['stock.picking']
                     pickings = picking
                 else:
                     picking = pickings[0]
