@@ -158,6 +158,7 @@ class Registry(Mapping[str, type["BaseModel"]]):
 
         :param new_db_demo: Whether to install demo data for the new database. If set to ``None``, the value will be
           determined by the ``config['with_demo']``. Defaults to ``None``
+        :param load_language: If the value is not None, the corresponding language will be installed.
         """
         t0 = time.time()
         registry: Registry = object.__new__(cls)

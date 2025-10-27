@@ -343,6 +343,7 @@ def load_modules(
         :param install_modules: A collection of module names to install.
         :param reinit_modules: A collection of module names to reinitialize.
         :param new_db_demo: Whether to install demo data for new database. Defaults to ``False``
+        :param load_language: If the value is not None, the corresponding language will be installed.
     """
     initialize_sys_path()
 
