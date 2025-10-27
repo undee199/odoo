@@ -4,6 +4,7 @@
 import operator as py_operator
 from operator import attrgetter
 from re import findall as regex_findall, split as regex_split
+from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -249,45 +250,65 @@ class StockLot(models.Model):
         ]
 
     def _find_delivery_ids_by_lot(self, lot_path=None, delivery_by_lot=None):
-        if lot_path is None:
-            lot_path = set()
-        domain = [
-            ('lot_id', 'in', self.ids),
-            ('state', '=', 'done'),
-        ]
-        domain_restriction = self._get_outgoing_domain()
-        domain = expression.AND([domain, domain_restriction])
-        move_lines = self.env['stock.move.line'].search(domain)
-        moves_by_lot = {
-            lot_id: {'producing_lines': set(), 'barren_lines': set()}
-            for lot_id in move_lines.lot_id.ids
-        }
-        for line in move_lines:
-            if line.produce_line_ids:
-                moves_by_lot[line.lot_id.id]['producing_lines'].add(line.id)
-            else:
-                moves_by_lot[line.lot_id.id]['barren_lines'].add(line.id)
-        if delivery_by_lot is None:
-            delivery_by_lot = dict()
-        for lot in self:
-            delivery_ids = set()
+        all_lot_ids = set(self.ids)
+        barren_lines = defaultdict(set)
+        parent_map = defaultdict(set)
 
-            if moves_by_lot.get(lot.id):
-                producing_move_lines = self.env['stock.move.line'].browse(moves_by_lot[lot.id]['producing_lines'])
-                barren_move_lines = self.env['stock.move.line'].browse(moves_by_lot[lot.id]['barren_lines'])
+        # Prefetch the lines linked to lots and split them between producing lines
+        # and barren lines (lines that has `produce_line_ids` or not) and build the map
+        # of the parents of each lot
+        queue = list(self.ids)
+        while queue:
+            domain = [
+                ('lot_id', 'in', queue),
+                ('state', '=', 'done'),
+            ]
+            domain_restriction = self._get_outgoing_domain()
+            domain = expression.AND([domain, domain_restriction])
 
-                if producing_move_lines:
-                    lot_path.add(lot.id)
-                    next_lots = producing_move_lines.produce_line_ids.lot_id.filtered(lambda l: l.id not in lot_path)
-                    next_lots_ids = set(next_lots.ids)
-                    # If some producing lots are in lot_path, it means that they have been previously processed.
-                    # Their results are therefore already in delivery_by_lot and we add them to delivery_ids directly.
-                    delivery_ids.update(*(delivery_by_lot.get(lot_id, []) for lot_id in (producing_move_lines.produce_line_ids.lot_id - next_lots).ids))
+            queue = []
 
-                    for lot_id, delivery_ids_set in next_lots._find_delivery_ids_by_lot(lot_path=lot_path, delivery_by_lot=delivery_by_lot).items():
-                        if lot_id in next_lots_ids:
-                            delivery_ids.update(delivery_ids_set)
-                delivery_ids.update(barren_move_lines.picking_id.ids)
+            move_lines = self.env['stock.move.line'].search(domain)
 
-            delivery_by_lot[lot.id] = list(delivery_ids)
-        return delivery_by_lot
+            for line in move_lines:
+                lot_id = line.lot_id.id
+
+                producing_lines = line.produce_line_ids
+                if producing_lines:
+                    for child_lot_id in producing_lines.lot_id.ids:
+                        parent_map[child_lot_id].add(lot_id)
+                else:
+                    barren_lines[lot_id].add(line.id)
+
+            next_lots = move_lines.produce_line_ids.lot_id.filtered(
+                lambda l: l.id not in all_lot_ids
+            )
+
+            all_lot_ids.update(next_lots.ids)
+            queue.extend(next_lots.ids)
+
+        # Initialize delivery_by_lot with barren lines from the leaf
+        lots_to_propagate = set()
+        delivery_by_lot = {lot_id: set() for lot_id in all_lot_ids}
+        for lot_id in all_lot_ids:
+            if lot_id in barren_lines:
+                barren_line_ids = barren_lines[lot_id]
+                if barren_line_ids:
+                    barren_move_lines = self.env['stock.move.line'].browse(barren_line_ids)
+                    delivery_by_lot[lot_id].update(barren_move_lines.picking_id.ids)
+                    lots_to_propagate.add(lot_id)
+
+        # Propagate the deliveries from the leaf to the parents
+        while lots_to_propagate:
+            lot_id = lots_to_propagate.pop()
+
+            parent_ids = parent_map.get(lot_id, [])
+            for parent_id in parent_ids:
+                old_parent_deliveries = delivery_by_lot[parent_id].copy()
+
+                delivery_by_lot[parent_id].update(delivery_by_lot[lot_id])
+
+                if old_parent_deliveries != delivery_by_lot[parent_id]:
+                    lots_to_propagate.add(parent_id)
+
+        return {lot_id: list(delivery_by_lot[lot_id]) for lot_id in delivery_by_lot}
