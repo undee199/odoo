@@ -41,6 +41,7 @@ export class SelectMany2X extends Component {
         message: { type: String, optional: true },
         create: { type: Function, optional: true },
         nullText: { type: String, optional: true },
+        displayedField: { type: String, optional: true },
     };
     static defaultProps = {
         fields: [],
@@ -48,6 +49,7 @@ export class SelectMany2X extends Component {
         limit: 5,
         closeOnEnterKey: true,
         message: _t("Choose a record..."),
+        displayedField: "display_name",
     };
     static components = { SelectMenu, SelectMany2XCreate };
 
@@ -104,13 +106,13 @@ export class SelectMany2X extends Component {
         const results = await this.cachedModel.ormRead(
             this.props.model,
             tuples.slice(0, this.state.limit).map(([id, _name]) => id),
-            [...new Set(this.props.fields).add("display_name").add("name")]
+            [...new Set(this.props.fields).add(this.props.displayedField).add("name")]
         );
         if (this.props.nullText && (!results.length || results[0].id)) {
             results.unshift({
                 id: 0,
                 name: this.props.nullText,
-                display_name: this.props.nullText,
+                [this.props.displayedField]: this.props.nullText,
             });
         }
         this.state.searchResults = results;
