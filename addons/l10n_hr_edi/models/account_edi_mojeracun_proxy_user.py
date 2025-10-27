@@ -2,15 +2,13 @@
 # seems to require a lot of adjustments to work directly with an extrenal service provier
 # as the original edi_proxy_user is tooled for Odoo IAP
 
-import contextlib
 import json
 import logging
 import requests
-import uuid
 
-from odoo import api, fields, models, modules, tools, _
+from odoo import fields, models, modules, tools, _
 from odoo.tools import index_exists
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 # from odoo.addons.l10n_dk_nemhandel.tools.demo_utils import handle_demo
@@ -21,14 +19,13 @@ TIMEOUT = 30
 
 
 class AccountEdiProxyClientUser(models.Model):
-    _name = 'account_edi_mojerakun_proxy_client.user' # Separate entity
+    _name = 'account_edi_mojerakun_proxy_client.user'   # Separate entity
     _description = 'MojEracun external service proxy user for HR eRacun'
     # _inherit = 'account_edi_proxy_client.user'
 
-    proxy_type = fields.Selection(selection=[('mojeracun', 'MojEracun')], ondelete={'mojeracun': 'cascade'}) # No other options
+    proxy_type = fields.Selection(selection=[('mojeracun', 'MojEracun')], ondelete={'mojeracun': 'cascade'})    # No other options
     # Copied from 'account_edi_proxy_client.user'
     active = fields.Boolean(default=True)
-    #id_client = fields.Char(required=True) # Does not appear to be required here because it is only used in Odoo IAP auth
     company_id = fields.Many2one('res.company', string='Company', required=True, index=True,
         default=lambda self: self.env.company)
     edi_identification = fields.Char(required=True, help="The unique id that identifies this user, typically the vat")
@@ -71,6 +68,7 @@ class AccountEdiProxyClientUser(models.Model):
         urls['mojeracun'] = {
             'prod': '???',
             'test': 'https://demo.moj-eracun.hr',
+            'demo': '???',
         }
         return urls
 
@@ -89,12 +87,12 @@ class AccountEdiProxyClientUser(models.Model):
     def _make_request(self, url, params=False):
         ''' Make a request to proxy and handle the generic elements of the reponse (errors, new refresh token).
         '''
-        payload = {
+        """payload = {
             'jsonrpc': '2.0',
             'method': 'call',
             'params': params or {},
             'id': uuid.uuid4().hex,
-        }
+        }"""
         payload = params
 
         # Last barrier : in case the demo mode is not handled by the caller, we block access.
@@ -106,7 +104,7 @@ class AccountEdiProxyClientUser(models.Model):
                 url,
                 json=payload,
                 timeout=TIMEOUT,
-                headers={'content-type': 'application/json', 'charset' :'utf-8'}
+                headers={'content-type': 'application/json', 'charset': 'utf-8'}
             )
         except (ValueError, requests.exceptions.ConnectionError, requests.exceptions.MissingSchema, requests.exceptions.Timeout, requests.exceptions.HTTPError):
             raise AccountEdiProxyError('connection_error',
@@ -151,9 +149,13 @@ class AccountEdiProxyClientUser(models.Model):
             # No need to handle Odoo IAP specific errors
             raise UserError(e.message)
 
-        if response.json().get('File'):
-            error_message = response.json().get('File')
-            raise UserError(error_message or _('Connection error, please try again later.'))
+        # Not a good way to handle errors, but the structure is inconsistent
+        if response.status_code != 200:
+            try:
+                error_message = response.json().get('message')
+            except requests.exceptions.JSONDecodeError:
+                error_message = False
+            raise UserError(_("Error handling request: %s") % error_message if error_message else _("HTTP %s: Connection error." % response.status_code))
         return response
 
     # -------------------------------------------------------------------------
@@ -162,39 +164,30 @@ class AccountEdiProxyClientUser(models.Model):
 
     def _cron_mer_get_new_documents(self):
         edi_users = self.search([('proxy_type', '=', 'mojeracun'), ('company_id.l10n_hr_mer_proxy_state', '=', 'receiver')])
-        edi_users._mer_get_new_documents()
+        for user in edi_users:
+            user._mer_get_new_documents()
 
     # Functionally identical to _get_new_documents in intention?
     def _cron_mer_get_document_status_inbox(self):
         edi_users = self.search([('proxy_type', '=', 'mojeracun'), ('company_id.l10n_hr_mer_proxy_state', '=', 'receiver')])
-        edi_users._mer_api_query_document_process_status_inbox()
+        for user in edi_users:
+            user._mer_api_query_document_process_status_inbox()
 
     def _cron_mer_update_outbox_document_status(self):
         edi_users = self.search([('proxy_type', '=', 'mojeracun'), ('company_id.l10n_hr_mer_proxy_state', '=', 'receiver')])
         for user in edi_users:
-            moves = self.env['account.move'].search([
-                ("company_id", "=", user.company_id.id),
-                ("l10n_hr_mer_document_status", "=", '20'),
-                ("l10n_hr_mer_document_id", "!=", False),
-            ])
-            for move in moves:
-                response = user._mer_api_query_document_process_status_inbox(electronic_id = move.l10n_hr_mer_document_id)
-                move.l10n_hr_mer_document_status = response[0]['StatusId']
+            user._mer_update_document_status()
 
     # Check ID API does not work yet
     def _cron_mer_get_participant_status(self):
         edi_users = self.search([('proxy_type', '=', 'mojeracun')])
-        edi_users._mer_get_participant_status()
-
-    # Doesn't seem to be of any use for MER
-    """def _cron_mer_webhook_keepalive(self):
-        edi_users = self.search([('proxy_type', '=', 'mojeracun'), ('company_id.l10n_hr_mer_proxy_state', 'in', ['receiver'])])
-        edi_users._mer_reset_webhook()"""
+        for user in edi_users:
+            user._mer_get_participant_status()
 
     # -------------------------------------------------------------------------
     # MOJERACUN API CALL METHODS
     # -------------------------------------------------------------------------
-    
+
     def _mer_api_ping(self):
         """
         Checks if service is up.
@@ -205,11 +198,9 @@ class AccountEdiProxyClientUser(models.Model):
         """
         Send electronic document to a recipient.
         """
-        #print("--- DEBUG: api_send: file:", xml_file.replace("'", '"')[:600], "---")
-        #print("--- DEBUG: api_send: dumps:", json.dumps(xml_file.replace("'", '"'))[:600], "---")
-        self.ensure_one() # Calling this should only be done for one user, and there is no point in bundling things here
-        params={
-            'File': json.dumps(xml_file.replace("'", '"')), # Needs to be JSON-escaped
+        self.ensure_one()   # Calling this should only be done for one user, and there is no point in bundling things here
+        params = {
+            'File': xml_file,
         }
         response = self._call_mer_proxy('/apis/v2/send', params=params)
         return response
@@ -221,7 +212,7 @@ class AccountEdiProxyClientUser(models.Model):
         (U obradi, Poslan, Preuzet, Povučeno preuzimanje, Neuspjelo).
         """
         self.ensure_one()
-        params={
+        params = {
             'Filter': filter,
             'ElectronicId': electronic_id,
             'StatusId': status_id,
@@ -236,7 +227,7 @@ class AccountEdiProxyClientUser(models.Model):
         Query outbox is used to check the statuses of your sent documents. For this method, the API returns 10.000 results.
         """
         self.ensure_one()
-        params={
+        params = {
             'Filter': filter,
             'ElectronicId': electronic_id,
             'StatusId': status_id,
@@ -248,13 +239,13 @@ class AccountEdiProxyClientUser(models.Model):
         response = self._call_mer_proxy('/apis/v2/queryOutbox', params=params)
         return response
 
-    def _mer_api_recieve_document(self, electronic_id):
+    def _mer_api_receive_document(self, electronic_id):
         """
         Receive method is used for downloading documents. Both sent and incoming, eg. Inbox and Outbox documents.
         """
-        # Response object just contains the bytestring XML in _content 
+        # Response object contains only the bytestring XML in _content
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
         }
         response = self._call_mer_proxy('/apis/v2/receive', params=params)
@@ -268,7 +259,7 @@ class AccountEdiProxyClientUser(models.Model):
         Statuses 4 and 99 cannot be modified via API.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'StatusId': status_id,
             'RejectReason': rejection_reason,
@@ -281,7 +272,7 @@ class AccountEdiProxyClientUser(models.Model):
         Query inbox is used to discover new documents sent to your company or business unit. For this method, the API returns 20.000 results.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'StatusId': status_id,
             'InvoiceYear': invoice_year,
@@ -298,7 +289,7 @@ class AccountEdiProxyClientUser(models.Model):
         Query inbox is used to discover new documents sent to your company or business unit. For this method, the API returns 20.000 results.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'StatusId': status_id,
             'InvoiceYear': invoice_year,
@@ -310,36 +301,36 @@ class AccountEdiProxyClientUser(models.Model):
         response = self._call_mer_proxy('/apis/v2/queryDocumentProcessStatusOutbox', params=params)
         return response
 
-    def _mer_api_update_document_process_status(self, electronic_id):
+    def _mer_api_notify_import(self, electronic_id):
         """
         Notify import method is used for sending an information that an invoice is imported into an ERP.
         You can use it to update which document you have successfully imported and to make procedure for
-        importing  only documents that you previously didn’t download and import.
+        importing  only documents that you previously did not download and import.
         """
         self.ensure_one()
         response = self._call_mer_proxy(f'/apis/v2/notifyimport/{electronic_id}', params={})
         return response
 
-    def _mer_api_mark_paid(self, electronic_id, payment_date, payment_method):
+    def _mer_api_mark_paid(self, electronic_id, payment_date, payment_amount, payment_method):
         """
         Methods for sending payment information for sent documents.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'PaymentDate': payment_date,
+            'PaymentAmoung': payment_amount,
             'PaymentMethod': payment_method,
         }
         response = self._call_mer_proxy('/api/fiscalization/markPaid', params=params)
         return response
 
-    def _mer_api_mark_paid_without_id(self, electronic_id, internal_mark, issue_date, sender_id, recipient_id, payment_date, payment_amount, payment_method):
+    def _mer_api_mark_paid_without_id(self, internal_mark, issue_date, sender_id, recipient_id, payment_date, payment_amount, payment_method):
         """
         Methods for sending payment information for sent documents.
         """
         self.ensure_one()
-        params={
-            'ElectronicId': electronic_id,
+        params = {
             'InternalMark': internal_mark,
             'IssueDate': issue_date,
             'SenderIdentifierValue': sender_id,
@@ -356,13 +347,14 @@ class AccountEdiProxyClientUser(models.Model):
         Methods for sending information regarding rejection for received electronic documents.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'RejectionDate': rejection_date,
             'RejectionReasonType': rejection_type,
             'RejectionReasonDescription': rejection_desc,
         }
         response = self._call_mer_proxy('/api/fiscalization/markPaidWithoutElectronicID', params=params)
+        print("--- DEBUG: reject API response:", response, "---")
         return response
 
     def _mer_api_reject_without_id(self, internal_mark, issue_date, sender_id, recipient_id, rejection_date, rejection_type, rejection_desc):
@@ -370,7 +362,7 @@ class AccountEdiProxyClientUser(models.Model):
         Methods for sending information regarding rejection for received electronic documents.
         """
         self.ensure_one()
-        params={
+        params = {
             'InternalMark': internal_mark,
             'IssueDate': issue_date,
             'SenderIdentifierValue': sender_id,
@@ -391,8 +383,8 @@ class AccountEdiProxyClientUser(models.Model):
         document to the customer in any format and send option (paper, PDF as an attachment to an email)
         """
         self.ensure_one()
-        params={
-            'xmlInvoice': json.dumps(invoice_xml), # Needs to be JSON-escaped
+        params = {
+            'xmlInvoice': json.dumps(invoice_xml),
             'DeliveryDate': delivery_date,
             'IsCopy': is_copy,
             'InvoiceType': invoice_type,
@@ -407,7 +399,7 @@ class AccountEdiProxyClientUser(models.Model):
         otherwise, it returns an appropriate error status.
         """
         self.ensure_one()
-        params={
+        params = {
             'IdentifierType': id_type,
             'IdentifierValue': id_value,
         }
@@ -419,13 +411,12 @@ class AccountEdiProxyClientUser(models.Model):
         This endpoint retrieves the fiscalization status of a document using its ElectronicId and MessageType.
         """
         self.ensure_one()
-        params={
+        params = {
             'ElectronicId': electronic_id,
             'MessageType': message_type,
         }
         response = self.edi_user._call_mer_proxy('/api/fiscalization/status', params=params)
         return response
-
 
     # -------------------------------------------------------------------------
     # BUSINESS ACTIONS
@@ -460,7 +451,6 @@ class AccountEdiProxyClientUser(models.Model):
             except AccountEdiProxyError as e:
                 _logger.error('Error while updating eRacun participant status: %s', e)
                 continue
-
             if proxy_user['eracun_state'] in {'not_registered', 'receiver', 'rejected'}:
                 edi_user.company_id.l10n_hr_eracun_proxy_state = proxy_user['eracun_state']"""
 
@@ -477,16 +467,13 @@ class AccountEdiProxyClientUser(models.Model):
 
     def _mer_deregister_participant(self):
         self.ensure_one()
-
         if self.company_id.l10n_hr_mer_proxy_state == 'receiver':
             # fetch all documents and message statuses before unlinking the edi user
             # so that the invoices are acknowledged
             self._cron_mer_get_new_documents(undelivered=False)
-            #self._cron_mer_get_document_status_inbox() # Ideally, this has to get all documents in MER and check them one by one
-            #self._cron_mer_get_document_status_outbox()
+            self._cron_mer_update_outbox_document_status()  # Ideally, this has to get all documents in MER and check them one by one
             if not tools.config['test_enable'] and not modules.module.current_test:
                 self.env.cr.commit()
-
         self.company_id.l10n_hr_mer_proxy_state = 'not_registered'
         self.unlink()
 
@@ -495,16 +482,17 @@ class AccountEdiProxyClientUser(models.Model):
         Save new documents in an accounting journal, when one is specified on the company.
         :param attachment: the new document
         :param electronic_id: ElectronicId assigned to the document by MER
-        :param mer_document_status: basic status of the recieved document on MER
+        :param mer_document_status: basic status of the received document on MER
         :param business_document_status: business status of the document on eRacun
         :return: `True` if the document was saved, `False` if it was not
         """
         self.ensure_one()
-        journal = self.company_id.eracun_purchase_journal_id
+        journal = self.company_id.l10n_hr_mer_purchase_journal_id
         if not journal:
             return False
 
         move = self.env['account.move'].create({
+            'state': 'draft',
             'journal_id': journal.id,
             'move_type': 'in_invoice',
             'l10n_hr_mer_document_id': electronic_id,
@@ -514,7 +502,6 @@ class AccountEdiProxyClientUser(models.Model):
         if 'is_in_extractable_state' in move._fields:
             move.is_in_extractable_state = False
 
-        # This should be the same for eRacun since the UBL format is universal
         move._extend_with_attachments(attachment, new=True)
         move._message_log(
             body=_(
@@ -524,10 +511,15 @@ class AccountEdiProxyClientUser(models.Model):
             attachment_ids=attachment.ids,
         )
         attachment.write({'res_model': 'account.move', 'res_id': move.id})
-        return True
+        return move
 
     def _mer_get_new_documents(self, undelivered=True, notify=True):
-        # Context added to not break stable policy: useful to tweak on databases processing large invoices
+        """
+        Import documents from MojEracun. Additional arguments included for testing.
+        :param undelivered (bool, optional): Import only undelivered documents. Defaults to True.
+        :param notify (bool, optional): Run notify import API after importing. Defaults to True.
+        """
+        self.ensure_one()
         job_count = self._context.get('mer_crons_job_count') or BATCH_SIZE
         need_retrigger = False
         if undelivered:
@@ -538,9 +530,7 @@ class AccountEdiProxyClientUser(models.Model):
             params = {}
         imported_documents = {}
         for edi_user in self:
-            # This needs to be adjusted for MER: auth params, /apis/v2/queryInbox, 'Filter': 'Undelivered' - up to 10000 documents
             try:
-                # request all documents that haven't been acknowledged
                 response = edi_user._call_mer_proxy(
                     "/apis/v2/queryInbox",
                     params=params,
@@ -551,7 +541,7 @@ class AccountEdiProxyClientUser(models.Model):
                 )
                 continue
 
-            print("--- DEBUG: _mer_get_new_documents() response.json():", response.json(), "---")
+            print("--- DEBUG: _mer_get_new_documents() inbox IDs:", [item['ElectronicId'] for item in response.json()], "---")
             documents = [
                 {
                     'ElectronicId': document['ElectronicId'],
@@ -567,15 +557,13 @@ class AccountEdiProxyClientUser(models.Model):
 
             proxy_acks = []
             # retrieve attachments for filtered messages
-            # Adjustments for MER: /apis/v2/receive, auth fields, 'ElectronicId' of a specific document to get one-by-one
             for document in documents:
                 document.update({'xml': edi_user._call_mer_proxy(
                     "/apis/v2/receive",
                     params={'ElectronicId': document['ElectronicId']},
                 )._content})
-            
-            print("--- DEBUG: _mer_get_new_documents() documents:", [document.keys() for document in documents], "---")
-            # Adjustments for MER: no need to decode, process and import UBL invoice
+
+            print("--- DEBUG: _mer_get_new_documents() received IDs:", [document['ElectronicId'] for document in documents], "---")
             for document in documents:
                 filename = f'mojeracun_{document['ElectronicId']}_attachment'  # default to attachment, which should not usually happen
                 attachment = self.env["ir.attachment"].create(
@@ -587,7 +575,6 @@ class AccountEdiProxyClientUser(models.Model):
                     }
                 )
                 # ElectronucId and StatusID are ints on MER, need to be converted back and forth
-                # Currently doesn't process business status correctly - what is it?
                 if edi_user._mer_import_invoice(attachment, str(document['ElectronicId']), str(document['StatusId']), '0'):
                     # Only acknowledge when we saved the document somewhere
                     proxy_acks.append(document['ElectronicId'])
@@ -596,66 +583,23 @@ class AccountEdiProxyClientUser(models.Model):
                 self.env.cr.commit()
             if notify:
                 for electronic_id in proxy_acks:
-                    # Adjustments for MER: /apis/v2/notifyimport/[ElectronicId]
-                    edi_user._call_mer_proxy(
-                        f"/apis/v2/notifyimport/{electronic_id}",
-                    )
+                    edi_user._mer_api_notify_import(electronic_id)
             imported_documents.update({edi_user.id: proxy_acks})
+        print("--- DEBUG: _mer_get_new_documents() imported documents by user ID:", imported_documents, "---")
         if need_retrigger:
             self.env.ref('l10n_hr_edi.ir_cron_mer_get_new_documents')._trigger()
-        print("--- DEBUG: _mer_get_new_documents() imported_documents:", imported_documents, "---")
         # Return which documents were imported, for testing reasons
         return imported_documents
 
-    def _eracun_get_message_status(self):
-        # Context added to not break stable policy: useful to tweak on databases processing large invoices
-        # MER: /apis/v2/queryDocumentProcessStatusInbox, /apis/v2/queryDocumentProcessStatusOutbox
-        job_count = self._context.get('mer_crons_job_count') or BATCH_SIZE
-        need_retrigger = False
-        for edi_user in self:
-            edi_user_moves = self.env['account.move'].search(
-                [
-                    ('eracun_move_state', '=', 'processing'),
-                    ('company_id', '=', edi_user.company_id.id),
-                ],
-                limit=job_count + 1,
-            )
-            if not edi_user_moves:
-                continue
-
-            need_retrigger = need_retrigger or len(edi_user_moves) > job_count
-            message_uuids = {move.eracun_message_uuid: move for move in edi_user_moves[:job_count]}
-            messages_to_process = edi_user._call_eracun_proxy(
-                "/api/eracun/1/get_document",
-                params={'message_uuids': list(message_uuids.keys())},
-            )
-
-            for uuid, content in messages_to_process.items():
-                if uuid == 'error':
-                    # this rare edge case can happen if the participant is not active on the proxy side
-                    # in this case we can't get information about the invoices
-                    edi_user_moves.eracun_move_state = 'error'
-                    log_message = _("eRacun error: %s", content['message'])
-                    edi_user_moves._message_log_batch(bodies={move.id: log_message for move in edi_user_moves})
-                    break
-
-                move = message_uuids[uuid]
-                if content.get('error'):
-                    # "eRacun request not ready" error:
-                    # thrown when the IAP is still processing the message
-                    if content['error'].get('code') == 702:
-                        continue
-
-                    move.eracun_move_state = 'error'
-                    move._message_log(body=_("eRacun error: %s", content['error'].get('data', {}).get('message') or content['error']['message']))
-                    continue
-
-                move.eracun_move_state = content['state']
-                move._message_log(body=_('eRacun status update: %s', content['state']))
-
-                edi_user._call_eracun_proxy(
-                    "/api/eracun/1/ack",
-                    params={'message_uuids': list(message_uuids.keys())},
-                )
-        if need_retrigger:
-            self.env.ref('l10n_hr_eracun.ir_cron_eracun_get_message_status')._trigger()
+    def _mer_update_document_status(self):
+        """
+        Fetch and update the status of documents currently listed as being processed by MojEracun.
+        """
+        moves = self.env['account.move'].search([
+            ("company_id", "=", self.company_id.id),
+            ("l10n_hr_mer_document_status", "=", '20'),
+            ("l10n_hr_mer_document_id", "!=", False),
+        ])
+        for move in moves:
+            response = self._mer_api_query_document_process_status_inbox(electronic_id=move.l10n_hr_mer_document_id)
+            move.l10n_hr_mer_document_status = response[0]['StatusId']

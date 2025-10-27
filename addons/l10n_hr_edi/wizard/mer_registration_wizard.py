@@ -1,14 +1,12 @@
-import contextlib
-
 from odoo import _, api, fields, models, modules
-from odoo.exceptions import RedirectWarning, UserError, ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 #from odoo.addons.l10n_dk_nemhandel.tools.demo_utils import handle_demo
 
 
 class MojEracunRegistration(models.TransientModel):
-    _name = 'mojeracun.registration'
+    _name = 'mojeracun.registration.wizard'
     _description = "MojEracun Registration"
 
     company_id = fields.Many2one(
@@ -18,22 +16,23 @@ class MojEracunRegistration(models.TransientModel):
     )
     edi_mode = fields.Selection(
         string='EDI mode',
-        selection=[('test', 'Test'), ('prod', 'Live')], # ('demo', 'Demo') is currently not supported
+        selection=[('test', 'Test'), ('prod', 'Live')],     # ('demo', 'Demo') is currently not supported
         compute='_compute_edi_mode',
         inverse='_inverse_edi_mode',
         readonly=False,
     )
     edi_user_id = fields.Many2one(
-        comodel_name='account_edi_proxy_client.user',
+        comodel_name='account_edi_mojerakun_proxy_client.user',
         string='EDI user',
         compute='_compute_edi_user_id',
     )
     l10n_hr_mer_proxy_state = fields.Selection(related='company_id.l10n_hr_mer_proxy_state', readonly=False)
-    mer_username = fields.Char("MojEracun username")
-    mer_password = fields.Char("MojEracun password")
-    mer_company_id = fields.Char("MojEracun CompanyId")
+    # Test credentials added for convenience, don't forget to remove them!
+    mer_username = fields.Char("MojEracun username", default='12513')
+    mer_password = fields.Char("MojEracun password", default='AeXLoJf9Ld')
+    mer_company_id = fields.Char("MojEracun CompanyId", default='BE0477472701')
     mer_company_bu = fields.Char("MojEracun CompanyBu", default=None)
-    mer_software_id = fields.Char("MojEracun SoftwareId")
+    mer_software_id = fields.Char("MojEracun SoftwareId", default='Test-002')
 
     # -------------------------------------------------------------------------
     # COMPUTE METHODS
@@ -42,21 +41,21 @@ class MojEracunRegistration(models.TransientModel):
     @api.depends('company_id.account_edi_proxy_client_ids')
     def _compute_edi_user_id(self):
         for wizard in self:
-            wizard.edi_user_id = wizard.company_id.account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type == 'mojeracun')[:1]
+            wizard.edi_user_id = wizard.company_id.l10n_hr_mojeracun_user
 
     @api.depends('edi_user_id')
     def _compute_edi_mode(self):
-        edi_mode = self.env['ir.config_parameter'].sudo().get_param('l10n_hr_eracun.edi.mode')
+        edi_mode = self.env['ir.config_parameter'].sudo().get_param('l10n_hr_edi.mojeracun.mode')
         for wizard in self:
             if wizard.edi_user_id:
                 wizard.edi_mode = wizard.edi_user_id.edi_mode
             else:
-                wizard.edi_mode = edi_mode or 'prod'
+                wizard.edi_mode = edi_mode or 'test'    # This is supposed to default 'prod', but I'm not sure how to set up the setting correctly
 
     def _inverse_edi_mode(self):
         for wizard in self:
             if not wizard.edi_user_id and wizard.edi_mode:
-                self.env['ir.config_parameter'].sudo().set_param('l10n_hr_eracun.edi.mode', wizard.edi_mode)
+                self.env['ir.config_parameter'].sudo().set_param('l10n_hr_edi.mojeracun.mode', wizard.edi_mode)
 
     # -------------------------------------------------------------------------
     # BUSINESS ACTIONS
@@ -74,7 +73,7 @@ class MojEracunRegistration(models.TransientModel):
         return self._get_records_action(
             name=_("Send via eRacun"),
             target='new',
-            context={**self.env.context, 'disable_sms_verification': True}, # I think this is required if we are not using SMS verification for HR
+            context={**self.env.context, 'disable_sms_verification': True},     # I think this is required if we are not using SMS verification for HR
         )
 
     def _action_send_notification(self, title, message):

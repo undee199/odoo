@@ -3,8 +3,6 @@ from urllib.parse import urljoin
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from odoo.addons.account.models.company import PEPPOL_LIST
-
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
@@ -26,11 +24,11 @@ class ResCompany(models.Model):
         string='MojEracun proxy status', required=True, default='not_registered',
     )
     # Not sure if a dedicated journal is required for Croatia, it probably has to do with reporting specifics
-    eracun_purchase_journal_id = fields.Many2one(
+    l10n_hr_mer_purchase_journal_id = fields.Many2one(
         comodel_name='account.journal',
         string='eracun Purchase Journal',
         domain=[('type', '=', 'purchase')],
-        compute='_compute_eracun_purchase_journal_id', store=True, readonly=False,
+        compute='_compute_l10n_hr_mer_purchase_journal_id', store=True, readonly=False,
     )
 
     # -------------------------------------------------------------------------
@@ -38,11 +36,11 @@ class ResCompany(models.Model):
     # -------------------------------------------------------------------------
 
     # Journal?
-    @api.constrains('eracun_purchase_journal_id')
-    def _check_eracun_purchase_journal_id(self):
+    @api.constrains('l10n_hr_mer_purchase_journal_id')
+    def _check_l10n_hr_mer_purchase_journal_id(self):
         for company in self:
-            if company.eracun_purchase_journal_id and company.eracun_purchase_journal_id.type != 'purchase':
-                raise ValidationError(_("A purchase journal must be used to receive eRacun documents."))
+            if company.l10n_hr_mer_purchase_journal_id and company.l10n_hr_mer_purchase_journal_id.type != 'purchase':
+                raise ValidationError(_("A purchase journal must be used to receive eRacun document via MojEracun."))
 
     # -------------------------------------------------------------------------
     # COMPUTE METHODS
@@ -50,16 +48,16 @@ class ResCompany(models.Model):
 
     # Journal?
     @api.depends('l10n_hr_mer_proxy_state')
-    def _compute_eracun_purchase_journal_id(self):
+    def _compute_l10n_hr_mer_purchase_journal_id(self):
         for company in self:
-            if not company.eracun_purchase_journal_id and company.l10n_hr_mer_proxy_state not in {'not_registered'}:
-                company.eracun_purchase_journal_id = self.env['account.journal'].search([
+            if not company.l10n_hr_mer_purchase_journal_id and company.l10n_hr_mer_proxy_state not in {'not_registered'}:
+                company.l10n_hr_mer_purchase_journal_id = self.env['account.journal'].search([
                     *self.env['account.journal']._check_company_domain(company),
                     ('type', '=', 'purchase'),
                 ], limit=1)
-                company.eracun_purchase_journal_id.is_eracun_journal = True
+                company.l10n_hr_mer_purchase_journal_id.l10n_hr_is_mer_journal = True
             else:
-                company.eracun_purchase_journal_id = company.eracun_purchase_journal_id
+                company.l10n_hr_mer_purchase_journal_id = company.l10n_hr_mer_purchase_journal_id
 
     @api.depends('account_edi_proxy_client_ids')
     def _compute_mojeracun_user(self):

@@ -16,7 +16,8 @@ class AccountMoveSendWizard(models.TransientModel):
         """
         for wizard in self:
             eracun_partner = wizard.move_id.partner_id.commercial_partner_id.with_company(wizard.company_id)
-            eracun_partner.button_eracun_check_partner_endpoint(company=wizard.company_id)
+            # This functionality currently doesn't work on MER
+            #eracun_partner.button_eracun_check_partner_endpoint(company=wizard.company_id)
         super()._compute_sending_method_checkboxes()
         for wizard in self:
             eracun_checkbox = wizard.sending_method_checkboxes.get('eracun')

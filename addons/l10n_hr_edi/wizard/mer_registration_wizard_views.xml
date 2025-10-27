@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="mer_registration_form" model="ir.ui.view">
-        <field name="name">mojeracun.registration.form</field>
-        <field name="model">mojeracun.registration</field>
+    <record id="mer_registration_wizard_form" model="ir.ui.view">
+        <field name="name">mojeracun.registration.wizard.form</field>
+        <field name="model">mojeracun.registration.wizard</field>
         <field name="groups_id" eval="[Command.link(ref('account.group_account_manager'))]"/>
         <field name="arch" type="xml">
             <form>

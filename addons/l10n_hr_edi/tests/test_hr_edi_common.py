@@ -1,7 +1,6 @@
 from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
-from odoo.tools import misc
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install', 'l10n_hr_edi')
@@ -12,7 +11,8 @@ class TestL10nHrEdiCommon(AccountTestInvoicingCommon):
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', True)
         cls.env.company.tax_calculation_rounding_method = 'round_globally'
-        cls.partner_a.invoice_edi_format = 'ubl_bis3'
+        cls.partner_a.invoice_edi_format = 'ubl_hr'
+        cls.env.user.partner_id.vat = 'BE0477472701'
 
         cls.pay_term_epd_mixed = cls.env['account.payment.term'].create({
             'name': "2/7 Net 30",
@@ -29,6 +29,7 @@ class TestL10nHrEdiCommon(AccountTestInvoicingCommon):
         # EXTENDS 'account'
         create_values['currency_id'] = cls.env.ref('base.EUR').id
         create_values['country_id'] = cls.env.ref('base.hr').id
+        create_values['vat'] = 'BE0477472701'
         return super()._create_company(**create_values)
 
     def setup_partner_as_hr(self, partner):
@@ -41,6 +42,7 @@ class TestL10nHrEdiCommon(AccountTestInvoicingCommon):
             'country_id': self.env.ref('base.hr').id,
             'bank_ids': [Command.create({'acc_number': 'HR10000000000000'})],
             'email': 'test1@test.test',
+            'invoice_sending_method': 'mojeracun',
         })
 
     def setup_partner_as_be(self, partner):
@@ -53,4 +55,5 @@ class TestL10nHrEdiCommon(AccountTestInvoicingCommon):
             'country_id': self.env.ref('base.be').id,
             'bank_ids': [Command.create({'acc_number': 'BE90735788866632'})],
             'email': 'test2@test.test',
+            'invoice_sending_method': 'mojeracun',
         })

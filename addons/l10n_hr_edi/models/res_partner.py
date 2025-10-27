@@ -1,8 +1,4 @@
 import logging
-import requests
-from markupsafe import Markup
-from lxml import etree
-from hashlib import md5
 from urllib import parse
 
 from odoo import _, models, fields, api
@@ -11,13 +7,14 @@ from odoo.exceptions import ValidationError
 TIMEOUT = 10
 _logger = logging.getLogger(__name__)
 
+
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     invoice_sending_method = fields.Selection(
         selection_add=[('mojeracun', 'By MojEracun')],
     )
-    invoice_edi_format = fields.Selection(selection_add=[('ubl_hr', "CIUS HR"),],)
+    invoice_edi_format = fields.Selection(selection_add=[('ubl_hr', "CIUS HR")])
     is_using_mer = fields.Boolean(compute='_compute_is_using_mer')
 
     # -------------------------------------------------------------------------

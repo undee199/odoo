@@ -1,4 +1,4 @@
-id,l10n_hr_vat_expence_category_id
+id,l10n_hr_tax_category_id
 "VAT_S_IN_ROC_25","vat_type_pdv25"
 "VAT_S_IN_ROC_13","vat_type_pdv13"
 "VAT_S_IN_ROC_5","vat_type_pdv5"
