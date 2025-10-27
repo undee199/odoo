@@ -1,6 +1,6 @@
 import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
-import comparisonUtils from '@website_sale/js/website_sale_comparison_utils';
+import wSaleUtils from '@website_sale/js/website_sale_utils';
 import { redirect } from '@web/core/utils/urls';
 
 export class ComparisonPage extends Interaction {
@@ -67,7 +67,7 @@ export class ComparisonPage extends Interaction {
      * Clear all products from the comparison.
      */
     clearAllProducts() {
-        comparisonUtils.clearComparisonProducts(this.bus);
+        wSaleUtils.clearComparisonProducts(this.bus);
         redirect('/shop');
     }
 
@@ -160,9 +160,9 @@ export class ComparisonPage extends Interaction {
      */
     removeProduct(ev) {
         const productId = parseInt(ev.currentTarget.dataset.productProductId);
-        comparisonUtils.removeComparisonProduct(productId, null); // No bus needed on comparison page
+        wSaleUtils.removeComparisonProduct(productId, null); // No bus needed on comparison page
 
-        const productIds = comparisonUtils.getComparisonProductIds();
+        const productIds = wSaleUtils.getComparisonProductIds();
         if (productIds.length === 0) {
             redirect('/shop');
         } else {

@@ -85,7 +85,7 @@ class TestWishlistProcess(HttpCase):
             ],
             'website_published': True,
         })
-        self.start_tour("/", 'website_sale.dynamic_variants')
+        self.start_tour("/", 'website_sale.wishlist_dynamic_variants')
         bottle.product_variant_ids[:1].action_archive()
         self.start_tour("/", 'website_sale.archived_variant')
         bottle.product_variant_ids.action_archive()
