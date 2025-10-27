@@ -43,6 +43,16 @@ registry.category("website.form_editor_actions").add('apply_job', {
         type: 'many2one',
         relation: 'hr.department',
         string: _t('Department'),
+    }, {
+        name: 'source_id',
+        type: 'many2one',
+        relation: 'utm.source',
+        string: _t('Source'),
+    }, {
+        name: 'medium_id',
+        type: 'many2one',
+        relation: 'utm.medium',
+        string: _t('Medium'),
     }],
     successPage: '/job-thank-you',
 });

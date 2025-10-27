@@ -33,6 +33,8 @@
                 'department_id',
                 'linkedin_profile',
                 'applicant_properties',
+                'source_id',
+                'medium_id',
             ]"/>
         </function>
     </data>

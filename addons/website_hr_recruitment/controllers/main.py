@@ -188,10 +188,16 @@ class WebsiteHrRecruitment(WebsiteForm):
         if 'website_hr_recruitment_error' in request.session:
             error = request.session.pop('website_hr_recruitment_error')
             default = request.session.pop('website_hr_recruitment_default')
+
+        utm_source_website = request.env.ref('utm.utm_source_website', raise_if_not_found=False)
+        website_medium = request.env['utm.medium']._fetch_or_create_utm_medium('website')
+
         return request.render("website_hr_recruitment.apply", {
             'job': job,
             'error': error,
             'default': default,
+            'utm_source_website': utm_source_website,
+            'website_medium': website_medium,
         })
 
     @http.route('/website_hr_recruitment/check_recent_application', type='jsonrpc', auth="public", website=True)
