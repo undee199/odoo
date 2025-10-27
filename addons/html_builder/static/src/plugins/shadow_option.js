@@ -10,4 +10,13 @@ export class ShadowOption extends BaseOptionComponent {
         setShadowModeAction: "setShadowMode",
         setShadowAction: "setShadow",
     };
+
+    getButtonOptions(shadowClass) {
+        return {
+            icon: "fa-pencil",
+            title: "Edit",
+            onClick: this.env.editShadow,
+            onClickParam: shadowClass,
+        };
+    }
 }
