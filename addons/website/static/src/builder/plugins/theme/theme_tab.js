@@ -19,7 +19,7 @@ export class ThemeTab extends Component {
         useOptionsSubEnv(() => [this.env.editor.document.body]);
         useSubEnv({
             colorPresetToShow: this.props.colorPresetToShow,
-            shadowSizeToShow: this.props.shadowSizeToShow,
+            // shadowSizeToShow: this.props.shadowSizeToShow,
         });
         this.state = useState({
             fontsData: {},

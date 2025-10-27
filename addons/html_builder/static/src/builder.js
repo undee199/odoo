@@ -231,6 +231,7 @@ export class Builder extends Component {
             triggerDomUpdated: this.triggerDomUpdated.bind(this),
             editColorCombination: this.editColorCombination.bind(this),
             editShadow: this.editShadow.bind(this),
+            shadowSizeToShow: this.shadowSizeToShow,
         });
         onWillDestroy(() => {
             this.editor.destroy();
