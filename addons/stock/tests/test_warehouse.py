@@ -9,26 +9,28 @@ from odoo.tests.common import new_test_user
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestWarehouse(TestStockCommon):
 
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.partner = cls.env['res.partner'].create({'name': 'Deco Addict'})
-
     def test_inventory_product(self):
-        self.product_1.is_storable = True
+        # `property_stock_inventory` is company dependent, so we need a product with a company
+        storable_product = self.env['product.product'].create({
+            'company_id': self.company.id,
+            'is_storable': True,
+            'name': 'Storable Product',
+            'type': 'consu',
+        })
+
         product_1_quant = self.env['stock.quant'].with_context(inventory_mode=True).create({
-            'product_id': self.product_1.id,
+            'product_id': storable_product.id,
             'inventory_quantity': 50.0,
             'location_id': self.warehouse_1.lot_stock_id.id,
         })
         product_1_quant.action_apply_inventory()
 
         # Make sure the inventory was successful
-        move_in_id = self.env['stock.move'].search([('is_inventory', '=', True), ('product_id', '=', self.product_1.id)])
+        move_in_id = self.env['stock.move'].search([('is_inventory', '=', True), ('product_id', '=', storable_product.id)])
         self.assertEqual(len(move_in_id), 1)
         self.assertEqual(move_in_id.product_qty, 50.0)
         self.assertEqual(product_1_quant.quantity, 50.0)
-        self.assertEqual(move_in_id.product_uom, self.product_1.uom_id)
+        self.assertEqual(move_in_id.product_uom, storable_product.uom_id)
         self.assertEqual(move_in_id.state, 'done')
 
         # Update the inventory, set to 35
@@ -36,24 +38,24 @@ class TestWarehouse(TestStockCommon):
         product_1_quant.action_apply_inventory()
 
         # Check related move and quants
-        move_ids = self.env['stock.move'].search([('is_inventory', '=', True), ('product_id', '=', self.product_1.id)])
+        move_ids = self.env['stock.move'].search([('is_inventory', '=', True), ('product_id', '=', storable_product.id)])
         self.assertEqual(len(move_ids), 2)
         move_out_id = move_ids[-1]
         self.assertEqual(move_out_id.product_qty, 15.0)
         self.assertEqual(move_out_id.location_id, self.warehouse_1.lot_stock_id)
-        self.assertEqual(move_out_id.location_dest_id, self.product_1.property_stock_inventory)  # Inventory loss
+        self.assertEqual(move_out_id.location_dest_id, storable_product.property_stock_inventory)  # Inventory loss
         self.assertEqual(move_out_id.state, 'done')
 
-        quants = self.env['stock.quant']._gather(self.product_1, self.product_1.property_stock_inventory)
+        quants = self.env['stock.quant']._gather(storable_product, storable_product.property_stock_inventory)
         self.assertEqual(len(quants), 1)  # One quant created for inventory loss
 
         # Check quantity of product in various locations: current, its parent, brother and other
-        self.assertEqual(self.env['stock.quant']._gather(self.product_1, self.warehouse_1.lot_stock_id).quantity, 35.0)
-        self.assertEqual(self.env['stock.quant']._gather(self.product_1, self.warehouse_1.lot_stock_id.location_id).quantity, 35.0)
-        self.assertEqual(self.env['stock.quant']._gather(self.product_1, self.warehouse_1.view_location_id).quantity, 35.0)
+        self.assertEqual(self.env['stock.quant']._gather(storable_product, self.warehouse_1.lot_stock_id).quantity, 35.0)
+        self.assertEqual(self.env['stock.quant']._gather(storable_product, self.warehouse_1.lot_stock_id.location_id).quantity, 35.0)
+        self.assertEqual(self.env['stock.quant']._gather(storable_product, self.warehouse_1.view_location_id).quantity, 35.0)
 
-        self.assertEqual(self.env['stock.quant']._gather(self.product_1, self.warehouse_1.wh_input_stock_loc_id).quantity, 0.0)
-        self.assertEqual(self.env['stock.quant']._gather(self.product_1, self.env.ref('stock.stock_location_stock')).quantity, 0.0)
+        self.assertEqual(self.env['stock.quant']._gather(storable_product, self.warehouse_1.wh_input_stock_loc_id).quantity, 0.0)
+        self.assertEqual(self.env['stock.quant']._gather(storable_product, self.env.ref('stock.stock_location_stock')).quantity, 0.0)
 
     def test_initial_quant_location(self):
         """
@@ -81,7 +83,7 @@ class TestWarehouse(TestStockCommon):
         product = self.product_3.with_user(self.user_stock_manager)
         product.is_storable = True
         picking_out = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': self.warehouse_1.lot_stock_id.id,
             'location_dest_id': self.customer_location.id,
@@ -142,7 +144,7 @@ class TestWarehouse(TestStockCommon):
 
         # Create a picking out and force availability
         picking_out = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.customer_location.id,
@@ -184,7 +186,7 @@ class TestWarehouse(TestStockCommon):
 
         # Create a picking out and force availability
         picking_out = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.customer_location.id,
@@ -271,7 +273,7 @@ class TestWarehouse(TestStockCommon):
         })
 
         picking_out = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': warehouse_shop.lot_stock_id.id,
             'location_dest_id': self.customer_location.id,
@@ -357,7 +359,7 @@ class TestWarehouse(TestStockCommon):
         # Create the move for the shop Namur. Should create a resupply from
         # distribution warehouse Namur.
         picking_out_namur = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': warehouse_shop_namur.lot_stock_id.id,
             'location_dest_id': customer_location.id,
@@ -404,7 +406,7 @@ class TestWarehouse(TestStockCommon):
         # Create the move for the shop Wavre. Should create a resupply from
         # distribution warehouse Wavre.
         picking_out_wavre = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': self.picking_type_out.id,
             'location_id': warehouse_shop_wavre.lot_stock_id.id,
             'location_dest_id': customer_location.id,
@@ -809,7 +811,7 @@ class TestWarehouse(TestStockCommon):
             'delivery_steps': 'pick_pack_ship'
         })
         picking_out = self.env['stock.picking'].create({
-            'partner_id': self.partner.id,
+            'partner_id': self.partner_1.id,
             'picking_type_id': warehouse_A.pick_type_id.id,
             'location_id': warehouse_A.lot_stock_id.id,
             'location_dest_id': self.customer_location.id,
@@ -854,8 +856,8 @@ class TestWarehouse(TestStockCommon):
         warehouse = warehouses[0]
         warehouse.delivery_steps = 'pick_ship'
         user = new_test_user(self.env, login='bub', groups='stock.group_stock_user', company_id=companies.ids[1], company_ids=[Command.set(companies.ids)])
-        pick = self.env['stock.picking'].with_user(user).create({
-            'partner_id': self.partner.id,
+        pick = self.env['stock.picking'].with_context(allowed_company_ids=companies.ids).with_user(user).create({
+            'partner_id': self.partner_1.id,
             'picking_type_id': warehouse.pick_type_id.id,
             'location_id': warehouse.lot_stock_id.id,
             'location_dest_id': warehouse.wh_output_stock_loc_id.id,
