@@ -1,3 +1,4 @@
+import { createDocumentFragmentFromContent } from "@mail/utils/common/html";
 import { Message } from "@mail/core/common/message_model";
 import { fields } from "@mail/core/common/record";
 
@@ -47,6 +48,8 @@ const messagePatch = {
         });
         /** @type {Promise<Thread>[]} */
         this.mentionedChannelPromises = [];
+        /** @type {Promise<ResRole>[]} */
+        this.mentionedRolePromises = [];
         this.threadAsFirstUnread = fields.One("Thread", { inverse: "firstUnreadMessage" });
     },
     /** @returns {import("models").ChannelMember[]} */
@@ -54,6 +57,22 @@ const messagePatch = {
         return this.thread.membersThatCanSeen.filter(
             (m) => m.hasSeen(this) && m.persona.notEq(this.author)
         );
+    },
+    /**
+     * @override
+     */
+    enterEditMode(Thread) {
+        const doc = createDocumentFragmentFromContent(this.body);
+        const mentionedRoleElements = doc.querySelectorAll(".o-discuss-mention");
+        this.mentionedRolePromises = Array.from(mentionedRoleElements)
+            .filter((el) => el.dataset.oeModel === "res.role")
+            .map((el) =>
+                this.store["res.role"].get({
+                    id: el.dataset.oeId,
+                    model: el.dataset.oeModel,
+                })
+            );
+        return super.enterEditMode(Thread);
     },
     /**
      * @override
@@ -67,10 +86,14 @@ const messagePatch = {
             (channel) => channel !== undefined
         );
         const allChannels = this.store.Thread.insert([...validChannels, ...mentionedChannels]);
+        const validRoles = (await Promise.all(this.mentionedRolePromises)).filter(
+            (role) => role !== undefined
+        );
+        const allRoles = this.store["res.role"].insert([...validRoles, ...mentionedRoles]);
         return await super.edit(body, attachments, {
             mentionedChannels: allChannels,
             mentionedPartners,
-            mentionedRoles,
+            mentionedRoles: allRoles,
         });
     },
 };
