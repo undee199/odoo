@@ -26,6 +26,7 @@ describe("partner_line.js", () => {
         const component = await mountWithCleanup(PartnerLine, {
             props: {
                 partner,
+                getPayload: () => {},
                 close: () => {},
                 isSelected: false,
                 isBalanceDisplayed: true,
