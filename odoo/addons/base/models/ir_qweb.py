@@ -1871,16 +1871,15 @@ class IrQweb(models.AbstractModel):
         - value from keys that start with ``t-attf-``: format string
             expression.
         """
+        code = []
         if (not el.nsmap and el.tag == 't') or (el.nsmap and etree.QName(el.tag).localname == 't'):
             # if it's an invisible element <t>
             if not el.get('t-out') and not el.get('t-esc') and not el.get('t-raw') and el.getparent() is not None:
                 # if this invisible doesn't generate content, attributes will never be consumed
-                return []
+                return code
             if el.attrib.get('t-consumed-options') != 'True':
                 # If the content is inserted without using a widget, attributes will never be consumed
-                return []
-
-        code = []
+                return code
 
         # Compile the introduced new namespaces of the given element.
         #

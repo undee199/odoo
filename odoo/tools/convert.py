@@ -475,20 +475,16 @@ form: module.record_id""" % (xml_id,)
         # This helper transforms a <template> element into a <record> and forwards it
         tpl_id = el.get('id', el.get('t-name'))
         full_tpl_id = tpl_id
+        attrib = el.attrib
         if '.' not in full_tpl_id:
             full_tpl_id = '%s.%s' % (self.module, tpl_id)
-        name = el.get('name', tpl_id)
-
-        attrs = dict(el.attrib)
-
         # set the full template name for qweb <module>.<id>
         if not el.get('inherit_id'):
-            el.attrib.clear()
             el.set('t-name', full_tpl_id)
             el.tag = 't'
         else:
-            el.attrib.pop('id', None)
             el.tag = 'data'
+        attrib.pop('id', None)
 
         if self.module.startswith('theme_'):
             model = 'theme.ir.ui.view'
@@ -500,37 +496,37 @@ form: module.record_id""" % (xml_id,)
             'model': model,
         }
         for att in ['forcecreate', 'context']:
-            if att in attrs:
-                record_attrs[att] = attrs[att]
+            if att in attrib:
+                record_attrs[att] = attrib.pop(att)
 
         Field = builder.E.field
+        name = el.get('name', tpl_id)
 
         record = etree.Element('record', attrib=record_attrs)
         record.append(Field(name, name='name'))
         record.append(Field(full_tpl_id, name='key'))
         record.append(Field("qweb", name='type'))
-        if 'track' in attrs:
-            record.append(Field(attrs['track'], name='track'))
-        if 'priority' in attrs:
-            record.append(Field(attrs['priority'], name='priority'))
-        if 'inherit_id' in attrs:
-            record.append(Field(name='inherit_id', ref=attrs['inherit_id']))
-        if 'website_id' in attrs:
-            record.append(Field(name='website_id', ref=attrs['website_id']))
-        if 'key' in attrs:
-            record.append(Field(attrs['key'], name='key'))
-        if attrs.get('active') in ("True", "False"):
+        if 'track' in attrib:
+            record.append(Field(attrib.pop('track'), name='track'))
+        if 'priority' in attrib:
+            record.append(Field(attrib.pop('priority'), name='priority'))
+        if 'inherit_id' in attrib:
+            record.append(Field(name='inherit_id', ref=attrib.pop('inherit_id')))
+        if 'website_id' in attrib:
+            record.append(Field(name='website_id', ref=attrib.pop('website_id')))
+        if 'key' in attrib:
+            record.append(Field(attrib.pop('key'), name='key'))
+        if (active := el.pop('active', None)) in ("True", "False"):
             view_id = self.id_get(tpl_id, raise_if_not_found=False)
             if self.mode != "update" or not view_id:
-                record.append(Field(name='active', eval=attrs['active']))
-        if attrs.get('customize_show') in ("True", "False"):
-            record.append(Field(name='customize_show', eval=attrs['customize_show']))
-        groups = attrs.get('groups')
+                record.append(Field(name='active', eval=active))
+        if (customize_show := attrib.pop('customize_show', None)) in ("True", "False"):
+            record.append(Field(name='customize_show', eval=customize_show))
+        groups = attrib.pop('groups', None)
         if groups:
-            el.set('groups', groups)
             grp_lst = [("ref('%s')" % x) for x in groups.split(',')]
             record.append(Field(name="group_ids", eval="[Command.set(["+', '.join(grp_lst)+"])]"))
-        if attrs.get('primary') == 'True':
+        if attrib.pop('primary', None) == 'True':
             # Pseudo clone mode, we'll set the t-name to the full canonical xmlid
             el.append(
                 builder.E.xpath(

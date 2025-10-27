@@ -447,32 +447,21 @@ class Website(Home):
         domain = [['key', 'ilike', '.dynamic_filter_template_'], ['type', '=', 'qweb']]
         if filter_name:
             domain.append(['key', 'ilike', escape_psql('_%s_' % filter_name)])
+        templates = request.env['ir.ui.view'].sudo().search_read(domain, ['key', 'name', 'arch_db'])
 
-        attr_reg = [(key, re.compile(rf' {value}="(.*)"'))
-            for key, value in [
-                ('numberOfElements', 'data-number-of-elements'),
-                ('numberOfElementsSmallDevices', 'data-number-of-elements-sm'),
-                ('numberOfRecords', 'data-number-of-elements-fetch'),
-                ('rowPerSlide', 'data-row-per-slide'),
-                ('arrowPosition', 'data-arrow-position'),
-                ('extraClasses', 'data-extra-classes'),
-                ('extraSnippetClasses', 'data-extra-snippet-classes'),
-                ('containerClasses', 'data-container-classes'),
-                ('contentClasses', 'data-content-classes'),
-                ('columnClasses', 'data-column-classes'),
-                ('thumb', 'data-thumb'),
-            ]
-        ]
-
-        templates = []
-        for view in request.env['ir.ui.view'].sudo().search(domain):
-            template = {'key': view.key, 'name': view.name}
-            for key, reg in attr_reg:
-                values = reg.findall(view.arch)
-                if values:
-                    template[key] = values[-1]
-            templates.append(template)
-
+        for t in templates:
+            attribs = etree.fromstring(t.pop('arch_db')).attrib or {}
+            t['numberOfElements'] = attribs.get('data-number-of-elements')
+            t['numberOfElementsSmallDevices'] = attribs.get('data-number-of-elements-sm')
+            t['numberOfRecords'] = attribs.get('data-number-of-elements-fetch')
+            t['rowPerSlide'] = attribs.get('data-row-per-slide')
+            t['arrowPosition'] = attribs.get('data-arrow-position')
+            t['extraClasses'] = attribs.get('data-extra-classes')
+            t['extraSnippetClasses'] = attribs.get('data-extra-snippet-classes')
+            t['containerClasses'] = attribs.get('data-container-classes')
+            t['contentClasses'] = attribs.get('data-content-classes')
+            t['columnClasses'] = attribs.get('data-column-classes')
+            t['thumb'] = attribs.get('data-thumb')
         return templates
 
     @http.route('/website/get_current_currency', type='jsonrpc', auth="public", website=True, readonly=True)

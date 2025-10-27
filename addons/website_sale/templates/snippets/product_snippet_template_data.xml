@@ -6,11 +6,9 @@
         <template
             id="website_sale.dynamic_filter_template_product_product_products_item"
             name="Generic Product Template (customizable)"
+            data-number-of-elements="4"
+            data-number-of-elements-sm="2"
         >
-            <!-- Filter information processed in python by /website/snippet/filter_templates:
-                data-number-of-elements="4"
-                data-number-of-elements-sm="2"
-            -->
             <t t-foreach="records" t-as="data">
                 <t t-set="record" t-value="data['_record']"/>
                 <t t-set="product" t-value="record"/>

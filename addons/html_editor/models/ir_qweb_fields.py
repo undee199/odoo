@@ -45,9 +45,23 @@ class IrQweb(models.AbstractModel):
 
         template = compile_context['ref_name']
 
+        if el.getparent() is not None:
+            return super()._compile_node(el, compile_context, level)
+
+        # Removes the attributes used by the "/website/snippet/filter_templates"
+        # controller and used only to be filtered without using irQweb rendering
+        for data_filter in [
+                'data-number-of-elements', 'data-number-of-elements-sm',
+                'data-number-of-elements-fetch', 'data-row-per-slide',
+                'data-arrow-position', 'data-extra-classes',
+                'data-extra-snippet-classes', 'data-container-classes',
+                'data-content-classes', 'data-column-classes', 'data-thumb',
+            ]:
+            el.attrib.pop(data_filter, None)
+
         # We only add the 'data-snippet' & 'data-name' attrib once when
         # compiling the root node of the template.
-        if not template or template not in {snippet_key, sub_call_key} or el.getparent() is not None:
+        if not template or template not in {snippet_key, sub_call_key}:
             return super()._compile_node(el, compile_context, level)
 
         snippet_base_node = el
