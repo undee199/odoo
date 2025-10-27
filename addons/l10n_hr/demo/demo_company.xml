@@ -25,6 +25,25 @@
         <field name="company_id" ref="base.demo_company_hr"/>
     </record>
 
+    <function model="res.partner" name="write">
+        <value eval="[ref('base.partner_demo')]"/>
+        <value eval="{'l10n_hr_personal_oib': '01234567896'}"/>
+    </function>
+
+    <!-- If we're keeping this, we'll need proper demo data for another CR entity -->
+    <record id="base.partner_demo_custorer_hr" model="res.partner" forcecreate="1">
+        <field name="name">HR Customer</field>
+        <field name="vat">HR01234567896</field>
+        <field name="street">Ulica</field>
+        <field name="city">Grad</field>
+        <field name="country_id" ref="base.hr"/>
+
+        <field name="zip">00000</field>
+        <field name="phone">+385 00 000 0000</field>
+        <field name="email">info@customer.hrexample.com</field>
+        <field name="is_company" eval="True"/>
+    </record>
+
     <function model="res.company" name="_onchange_country_id">
         <value eval="[ref('base.demo_company_hr')]"/>
     </function>

@@ -22,9 +22,11 @@ https://www.rrif.hr/dok/preuzimanje/RRIF-RP2021-ENG.PDF
     'data': [
         'data/l10n_hr_chart_data.xml',
         'data/account_tax_report_data.xml',
+        'views/account_move_views.xml',
     ],
     'demo': [
         'demo/demo_company.xml',
+        #'demo/demo_l10n_hr_extra.xml',
     ],
     'license': 'LGPL-3',
 }
