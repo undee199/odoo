@@ -82,8 +82,6 @@ class ResGroups(models.Model):
     @api.constrains('implied_ids', 'implied_by_ids')
     def _check_disjoint_groups(self):
         # check for users that might have two exclusive groups
-        self.env.registry.clear_cache('groups')
-
         try:
             if any(
                 group.all_implied_ids & group.all_implied_by_ids.all_implied_ids.disjoint_ids
@@ -106,7 +104,7 @@ class ResGroups(models.Model):
             self._check_user_disjoint_groups()
 
         except ValidationError:
-            self.env.registry.clear_cache('groups')
+            self.env.registry.clear_cache('groups')  # For the tests
             raise
 
     @api.constrains('user_ids')
@@ -225,7 +223,9 @@ class ResGroups(models.Model):
         if self.ids:
             self.env['ir.model.access'].call_cache_clearing_methods()
 
-        # The cache of groups and their relationships is invalidated by _check_disjoint_groups
+            if 'implied_ids' in vals or 'implied_by_ids' in vals:
+                self.env.registry.clear_cache('groups')
+
         return super().write(vals)
 
     def _ensure_xml_id(self):
