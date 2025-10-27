@@ -384,6 +384,7 @@ export class MediaPlugin extends Plugin {
         } else {
             el.setAttribute("src", newAttachmentSrc);
         }
+        this.dispatchTo("after_image_update_handlers", { mediaEl: el });
     }
 
     /**
