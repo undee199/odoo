@@ -1,8 +1,25 @@
-import { Component } from "@odoo/owl";
-import { formatCurrency } from "@web/core/currency";
+import { Component } from '@odoo/owl';
+import { formatCurrency } from '@web/core/currency';
 
-export class AddToCartNotification extends Component {
-    static template = "website_sale.addToCartNotification";
+/**
+ * @typedef {Object} CartNotificationLineType
+ * @property {Number} id
+ * @property {Number} [linked_line_id]
+ * @property {String} image_url
+ * @property {Number} quantity
+ * @property {String} [uom_name]
+ * @property {String} [combination_name]
+ * @property {String} name
+ * @property {String} [description]
+ * @property {Number} price_total
+ *
+ * @typedef {Object} ItemAddedNotificationType
+ * @property {CartNotificationLineType[]} lines
+ * @property {Number} currency_id
+ */
+export class ItemAddedNotification extends Component {
+    static template = 'website_sale.ItemAddedNotification';
+    /** @type { ItemAddedNotificationType } */
     static props = {
         lines: {
             type: Array,
@@ -11,7 +28,7 @@ export class AddToCartNotification extends Component {
                 shape: {
                     id: Number,
                     linked_line_id: { type: Number, optional: true },
-                    image_url: String,
+                    imageUrl: String,
                     quantity: Number,
                     uom_name: { type: String, optional: true },
                     combination_name: { type: String, optional: true },
@@ -27,7 +44,7 @@ export class AddToCartNotification extends Component {
     /**
      * Return the lines which aren't linked to other lines.
      *
-     * @return {Object[]} The lines which aren't linked to other lines.
+     * @return {CartNotificationLineType[]} - The lines which aren't linked to other lines.
      */
     get mainLines() {
         return this.props.lines.filter(line => !line.linked_line_id);
@@ -36,8 +53,8 @@ export class AddToCartNotification extends Component {
     /**
      * Return the lines linked to the provided line id.
      *
-     * @param {Number} lineId The id of the line whose linked lines to return.
-     * @return {Object[]} The lines which aren't linked to other lines.
+     * @param {Number} - lineId The id of the line whose linked lines to return.
+     * @return {CartNotificationLineType[]} - The lines which aren't linked to other lines.
      */
     getLinkedLines(lineId) {
         return this.props.lines.filter(line => line.linked_line_id === lineId);
@@ -46,7 +63,7 @@ export class AddToCartNotification extends Component {
     /**
      * Return the price, in the format of the sale order currency.
      *
-     * @param {Object} line - The line element for which to return the formatted price.
+     * @param {CartNotificationLineType} line - The line element for which to return the formatted price.
      * @return {String} - The price, in the format of the sale order currency.
      */
     getFormattedPrice(line) {
