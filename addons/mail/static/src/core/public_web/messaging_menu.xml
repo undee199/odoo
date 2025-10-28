@@ -47,9 +47,7 @@
                         <CountryFlag t-if="thread.showCorrespondentCountry" country="thread.correspondentCountry" class="'o-mail-NotificationItem-country position-absolute border shadow-sm'"/>
                     </t>
                     <t t-if="message" t-set-slot="body-icon">
-                        <t t-call="mail.message_preview_prefix">
-                            <t t-set="message" t-value="message"/>
-                        </t>
+                        <MessagePreviewPrefix message="message" persona="thread.channel?.correspondent?.persona" />
                     </t>
                 </NotificationItem>
                 <t t-set="itemIndex" t-value="itemIndex + 1"/>
