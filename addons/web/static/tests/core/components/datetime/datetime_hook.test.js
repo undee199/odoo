@@ -143,3 +143,116 @@ test("value is not updated if it did not change", async () => {
     expect(getShortDate(pickerProps.value)).toBe("2023-07-07");
     expect.verifySteps(["2023-07-07"]);
 });
+<<<<<<< fbf5d4ca20038084c0edead1cf6206fab4294a85
+||||||| 22716260ac2233dabc520becdb68298823c72b9c
+
+test("select time in the afternoon with pm format (showSeconds = false)", async () => {
+    defineParams({
+        lang_parameters: {
+            date_format: "%d/%m/%Y",
+            time_format: "%I:%M:%S %p",
+            short_time_format: "%I:%M %p",
+        },
+    });
+
+    const defaultPickerProps = {
+        value: DateTime.fromSQL("2023-06-06 08:00:00"),
+        type: "datetime",
+    };
+
+    await mountInput(() => {
+        useDateTimePicker({
+            pickerProps: defaultPickerProps,
+            showSeconds: false,
+        }).state;
+    });
+
+    expect(".datetime_hook_input").toHaveValue("06/06/2023 08:00 AM");
+
+    await click(".datetime_hook_input");
+    await contains(".o_time_picker input").edit("10:00pm");
+    await click(document.body);
+    expect(".datetime_hook_input").toHaveValue("06/06/2023 10:00 PM");
+});
+=======
+
+test("select time in the afternoon with pm format (showSeconds = false)", async () => {
+    defineParams({
+        lang_parameters: {
+            date_format: "%d/%m/%Y",
+            time_format: "%I:%M:%S %p",
+            short_time_format: "%I:%M %p",
+        },
+    });
+
+    const defaultPickerProps = {
+        value: DateTime.fromSQL("2023-06-06 08:00:00"),
+        type: "datetime",
+    };
+
+    await mountInput(() => {
+        useDateTimePicker({
+            pickerProps: defaultPickerProps,
+            showSeconds: false,
+        }).state;
+    });
+
+    expect(".datetime_hook_input").toHaveValue("06/06/2023 08:00 AM");
+
+    await click(".datetime_hook_input");
+    await contains(".o_time_picker input").edit("10:00pm");
+    await click(document.body);
+    expect(".datetime_hook_input").toHaveValue("06/06/2023 10:00 PM");
+});
+
+test("close popover when owner component is unmounted", async() => {
+    class Child extends Component {
+        static components = { DateTimeInput };
+        static props = [];
+        static template = xml`
+            <div>
+                <input type="text" class="datetime_hook_input" t-ref="start-date"/>
+            </div>
+        `;
+
+        setup() {
+            useDateTimePicker({
+                pickerProps: {
+                    value: [false, false],
+                    type: "date",
+                    range: true,
+                }
+            });
+        }
+    }
+
+    const { resolve: hidePopover, promise } = Promise.withResolvers();
+
+    class DateTimeToggler extends Component {
+        static components = { Child };
+        static props = [];
+        static template = xml`<Child t-if="!state.hidden"/>`;
+
+        setup() {
+            this.state = useState({
+                hidden: false,
+            });
+            promise.then(() => {
+                this.state.hidden = true;
+            });
+        }
+    }
+
+    await mountWithCleanup(DateTimeToggler);
+
+    await click("input.datetime_hook_input");
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(1);
+
+    // we can't simply add a button because `useClickAway` will be triggered, thus closing the popover properly
+    hidePopover();
+    await animationFrame();
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(0);
+});
+>>>>>>> cc19cb3a12d67a2fffbb9f1b2357b68c785eb240

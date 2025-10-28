@@ -78,7 +78,55 @@ export const datetimePickerService = {
             /**
              * @param {DateTimePickerServiceParams} [params]
              */
+<<<<<<< fbf5d4ca20038084c0edead1cf6206fab4294a85
             create(params = {}) {
+||||||| 22716260ac2233dabc520becdb68298823c72b9c
+            create: (hookParams, getInputs = () => [hookParams.target, null]) => {
+                const createPopover =
+                    hookParams.createPopover ??
+                    ((...args) => makePopover(popoverService.add, ...args));
+                const ensureVisibility = hookParams.ensureVisibility ?? (() => env.isSmall);
+                const popover = createPopover(DateTimePickerPopover, {
+                    onClose: () => {
+                        if (!allowOnClose) {
+                            return;
+                        }
+                        updateValueFromInputs();
+                        apply();
+                        setFocusClass(null);
+                        if (restoreTargetMargin) {
+                            restoreTargetMargin();
+                            restoreTargetMargin = null;
+                        }
+                    },
+                });
+                // Hook methods
+
+=======
+            create: (hookParams, getInputs = () => [hookParams.target, null]) => {
+                const createPopover =
+                    hookParams.createPopover ??
+                    ((...args) => makePopover(popoverService.add, ...args));
+                const ensureVisibility = hookParams.ensureVisibility ?? (() => env.isSmall);
+                const popover = createPopover(DateTimePickerPopover, {
+                    onClose: () => {
+                        if (!allowOnClose) {
+                            return;
+                        }
+                        if (inputsChanged.some(Boolean)) {
+                            updateValueFromInputs();
+                        }
+                        apply();
+                        setFocusClass(null);
+                        if (restoreTargetMargin) {
+                            restoreTargetMargin();
+                            restoreTargetMargin = null;
+                        }
+                    },
+                });
+                // Hook methods
+
+>>>>>>> cc19cb3a12d67a2fffbb9f1b2357b68c785eb240
                 /**
                  * Wrapper method on the "onApply" callback to only call it when the
                  * value has changed, and set other internal variables accordingly.
