@@ -36,12 +36,22 @@ export {
     HEADER_END,
 };
 
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
 export const basicHeaderOptionSettings = {
     editableOnly: false,
     selector: "#wrapwrap > header",
     groups: ["website.group_website_designer"],
 }
 
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+export const basicHeaderOptionSettings = {
+    editableOnly: false,
+    selector: "#wrapwrap > header",
+    groups: ["website.group_website_designer"],
+};
+
+=======
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
 class HeaderOptionPlugin extends Plugin {
     static id = "headerOption";
     static dependencies = ["customizeWebsite", "menuDataPlugin"];
@@ -58,22 +68,10 @@ class HeaderOptionPlugin extends Plugin {
             },
         ],
         builder_options: [
-            withSequence(HEADER_TEMPLATE, {
-                ...basicHeaderOptionSettings,
-                OptionComponent: HeaderTemplateOption,
-            }),
-            withSequence(HEADER_FONT, {
-                ...basicHeaderOptionSettings,
-                OptionComponent: HeaderFontOption,
-            }),
-            withSequence(HEADER_ELEMENTS, {
-                ...basicHeaderOptionSettings,
-                OptionComponent: HeaderElementsOption,
-            }),
-            withSequence(HEADER_ICON_BACKGROUND, {
-                ...basicHeaderOptionSettings,
-                OptionComponent: HeaderIconBackgroundOption,
-            }),
+            withSequence(HEADER_TEMPLATE, HeaderTemplateOption),
+            withSequence(HEADER_FONT, HeaderFontOption),
+            withSequence(HEADER_ELEMENTS, HeaderElementsOption),
+            withSequence(HEADER_ICON_BACKGROUND, HeaderIconBackgroundOption),
         ],
     };
 };

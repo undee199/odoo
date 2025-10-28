@@ -42,7 +42,12 @@ import { MonetaryFieldPlugin } from "@html_builder/plugins/monetary_field_plugin
 import { Many2OneOptionPlugin } from "@html_builder/plugins/many2one_option_plugin";
 import { CustomizeTranslationTab } from "@website/builder/plugins/translation_tab/customize_translation_tab";
 import { CustomizeTranslationTabPlugin } from "./plugins/translation_tab/customize_translation_tab_plugin";
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
 import { WebsiteSavePlugin } from "@website/builder/plugins/website_save_plugin";
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+=======
+import { Plugin } from "@html_editor/plugin";
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
 
 const TRANSLATION_PLUGINS = [
     BuilderOptionsTranslationPlugin,
@@ -72,7 +77,20 @@ const TRANSLATION_PLUGINS = [
     MonetaryFieldPlugin,
     Many2OneOptionPlugin,
     CustomizeTranslationTabPlugin,
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
     WebsiteSavePlugin,
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+=======
+    // Those plugin are depended by other Plugin but not used in translation
+    // mode.
+    // Todo: find a better way to handle that.
+    class FakeRemovePlugin extends Plugin {
+        static id = "remove";
+    },
+    class FakeClonePlugin extends Plugin {
+        static id = "clone";
+    },
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
 ];
 
 export class WebsiteBuilder extends Component {

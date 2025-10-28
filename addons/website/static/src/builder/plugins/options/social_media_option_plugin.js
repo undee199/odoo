@@ -9,7 +9,12 @@ import { SocialMediaLinks } from "./social_media_links";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { SNIPPET_SPECIFIC, TITLE_LAYOUT_SIZE, ANIMATE } from "@html_builder/utils/option_sequence";
 import { BuilderAction } from "@html_builder/core/builder_action";
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
 import { AnimateOption } from "./animate_option";
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+=======
+import { BaseOptionComponent } from "@html_builder/core/utils";
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
 
 /**
  * @typedef { Object } SocialMediaInfo
@@ -107,6 +112,11 @@ const socialMediaInfo = new Map(
 
 const defaultAriaLabel = _t("Other social network");
 
+export class SocialMediaOption extends BaseOptionComponent {
+    static template = "website.SocialMediaOption";
+    static selector = ".s_share, .s_social_media";
+}
+
 class SocialMediaOptionPlugin extends Plugin {
     static id = "socialMediaOptionPlugin";
     static dependencies = ["history", "animateOption"];
@@ -118,6 +128,8 @@ class SocialMediaOptionPlugin extends Plugin {
         "getAssociatedSocialMedia",
         "removeSocialMediaClasses",
         "removeIconClasses",
+        "getRecordedSocialMediaNames",
+        "reorderSocialMediaLink",
     ];
     animateOptionProps = {
         getDirectionsItems: this.dependencies.animateOption.getDirectionsItems.bind(this),
@@ -130,6 +142,7 @@ class SocialMediaOptionPlugin extends Plugin {
     };
     resources = {
         builder_options: [
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
             withSequence(TITLE_LAYOUT_SIZE, {
                 template: "website.SocialMediaOption",
                 selector: ".s_share, .s_social_media",
@@ -148,6 +161,23 @@ class SocialMediaOptionPlugin extends Plugin {
                 applyTo: ".s_social_media i.fa, .s_share i.fa",
                 props: this.animateOptionProps,
             }),
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+            withSequence(TITLE_LAYOUT_SIZE, {
+                template: "website.SocialMediaOption",
+                selector: ".s_share, .s_social_media",
+            }),
+            withSequence(SNIPPET_SPECIFIC, {
+                OptionComponent: SocialMediaLinks,
+                props: {
+                    getRecordedSocialMediaNames: this.getRecordedSocialMediaNames.bind(this),
+                    reorderSocialMediaLink: this.reorderSocialMediaLink.bind(this),
+                },
+                selector: ".s_social_media",
+            }),
+=======
+            withSequence(TITLE_LAYOUT_SIZE, SocialMediaOption),
+            withSequence(SNIPPET_SPECIFIC, SocialMediaLinks),
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
         ],
         so_content_addition_selector: [".s_share", ".s_social_media"],
         builder_actions: {

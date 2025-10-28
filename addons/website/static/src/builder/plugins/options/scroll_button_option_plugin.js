@@ -10,6 +10,7 @@ import { SCROLL_BUTTON } from "@website/builder/option_sequence";
 class ScrollButtonOptionPlugin extends Plugin {
     static id = "scrollButtonOption";
     resources = {
+<<<<<<< e0114605b9540a72b6f6d0469956d5e3caf14bd3
         builder_options: [
             withSequence(SCROLL_BUTTON, {
                 OptionComponent: ScrollButtonOption,
@@ -18,6 +19,18 @@ class ScrollButtonOptionPlugin extends Plugin {
                     "[data-snippet] :not(.oe_structure) > [data-snippet], .s_instagram_page, .o_facebook_page, .o_mega_menu > section, .s_appointments .s_dynamic_snippet_content, .s_bento_banner section[data-name='Card'], .s_floating_blocks, .s_floating_blocks .s_floating_blocks_block, .s_bento_block_card, .s_dynamic_category, .s_dynamic_category .s_dynamic_snippet_title, .s_announcement_scroll",
             }),
         ],
+||||||| 041c70150ee50ef58c02dbcec157adb646cfcde5
+        builder_options: [
+            withSequence(SCROLL_BUTTON, {
+                OptionComponent: ScrollButtonOption,
+                selector: "section",
+                exclude:
+                    "[data-snippet] :not(.oe_structure) > [data-snippet], .s_instagram_page, .o_mega_menu > section, .s_appointments .s_dynamic_snippet_content, .s_bento_banner section[data-name='Card'], .s_floating_blocks, .s_floating_blocks .s_floating_blocks_block, .s_bento_block_card, .s_dynamic_category, .s_dynamic_category .s_dynamic_snippet_title, .s_announcement_scroll",
+            }),
+        ],
+=======
+        builder_options: [withSequence(SCROLL_BUTTON, ScrollButtonOption)],
+>>>>>>> 895c44145a0e83b05c19be558d73652be7d1c5a9
         builder_actions: {
             AddScrollButtonAction,
             ScrollButtonSectionHeightClassAction,
