@@ -29,7 +29,7 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
                 groups: ['website.group_website_designer'],
             }),
         ],
-        builder_actions: { ToggleClickableAction },
+        builder_actions: { ToggleClickableAction, SetCategoryGridColumnAction, SetCategoryGridGap, SetCategoryGridRoundness },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
     };
 
@@ -37,13 +37,17 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
         if (snippetEl.matches(this.selector)) {
             for (const [optionName, value] of [
                 ['showParent', true],
-                ['columns', 4],
-                ['rounded', 2],
-                ['gap', 2],
                 ['size', 'medium'],
                 ['alignment', 'center'],
             ]) {
                 setDatasetIfUndefined(snippetEl, optionName, value);
+            }
+            for (const [optionName, value] of [
+                ['columns', 4],
+                ['rounded', 2],
+                ['gap', 2],
+            ]) {
+                setDatasetIfUndefined(snippetEl.querySelector('.dynamic_snippet_template'), optionName, value);
             }
             await this.dependencies.dynamicSnippetOption.setOptionsDefaultValues(
                 snippetEl,
@@ -57,10 +61,56 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
 export class ToggleClickableAction extends BuilderAction {
     static id = 'toggleClickable';
     apply({ editingElement }) {
-        const nodeData = editingElement.dataset;
-        nodeData.templateKey = nodeData.templateKey === TEMPLATE_OPTIONS['default']
-            ? TEMPLATE_OPTIONS['clickable']
-            : TEMPLATE_OPTIONS['default'];
+        editingElement.dataset.templateKey =  TEMPLATE_OPTIONS['clickable'];
+    }
+    clean({ editingElement }){
+        editingElement.dataset.templateKey =  TEMPLATE_OPTIONS['default'];
+    }
+}
+
+export class SetCategoryGridColumnAction extends BuilderAction {
+    static id = 'setCategoryGridColumns';
+    getValue({ editingElement }) {
+        return editingElement.querySelector('.dynamic_snippet_template').dataset.columns;
+    }
+    apply({ editingElement, value }) {
+        editingElement.querySelector('.dynamic_snippet_template').dataset.columns = value;
+        editingElement.querySelector('.o_category_container').style.setProperty('--DynamicCategory-columns', value);
+    }
+}
+
+export class SetCategoryGridGap extends BuilderAction {
+    static id = 'setCategoryGridGap';
+    getValue({ editingElement }) {
+        return editingElement.querySelector('.dynamic_snippet_template').dataset.gap;
+    }
+    apply({ editingElement, value }) {
+        editingElement.querySelector('.dynamic_snippet_template').dataset.gap = value;
+        let grid = editingElement.querySelector('.o_category_container');
+        grid.classList.forEach(cls => {
+            if (/^gap-\d+$/.test(cls)) {
+                grid.classList.remove(cls);
+            }
+        });
+        grid.classList.add(`gap-${value}`);
+    }
+}
+
+export class SetCategoryGridRoundness extends BuilderAction {
+    static id = 'setCategoryGridRoundness';
+    getValue({ editingElement }) {
+        return editingElement.querySelector('.dynamic_snippet_template').dataset.rounded;
+    }
+    apply({ editingElement, value }) {
+        editingElement.querySelector('.dynamic_snippet_template').dataset.rounded = value;
+        let grid = editingElement.querySelector('.o_category_container');
+        grid.classList.forEach(cls => {
+            if (/^rounded-\d+$/.test(cls)) {
+                grid.classList.remove(cls);
+            }
+        });
+        grid.classList.add(`rounded-${value}`);
+
     }
 }
 
