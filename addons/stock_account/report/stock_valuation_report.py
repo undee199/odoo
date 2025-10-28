@@ -29,7 +29,7 @@ class StockValuationReport(models.AbstractModel):
         company = self.env.company
         # Check if date is a string instance
         if isinstance(date, str):
-            date = fields.Date.from_string(date)
+            date = fields.Datetime.from_string(date)
         if date == fields.Date.today():
             date = False
         if not date:
