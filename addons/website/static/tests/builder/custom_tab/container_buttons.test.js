@@ -189,6 +189,12 @@ test("Use the sidebar 'create anchor' buttons", async () => {
         <section class="third" data-name="Dummy Section" data-snippet="s_dummy">
             <p>test<p>
         </section>
+        <section>
+            <p>test<p>
+            <div class="row">
+                <div>column</div>
+            </div>
+        </section>
     `;
     await setupWebsiteBuilder(websiteContent);
     const anchorSelector =
@@ -241,6 +247,18 @@ test("Use the sidebar 'create anchor' buttons", async () => {
     await contains(".o_dialog button:contains('Remove')").click();
     expect(":iframe section.third").not.toHaveAttribute("id");
     expect(":iframe section.third").not.toHaveAttribute("data-anchor");
+
+    await contains(notificationCloseSelector).click();
+    // Column without title nor data-name should use the default name for column
+    await contains(":iframe div.row div").click();
+    await animationFrame();
+    await contains(
+        ".o_customize_tab .options-container > div:contains('Column') button.oe_snippet_anchor"
+    ).click();
+    await animationFrame();
+    expect(queryText(notificationContentSelector)).toInclude("#Column");
+    await contains(notificationCloseSelector).click();
+    expect(":iframe div.row div").toHaveAttribute("id", "Column");
 });
 
 test("Clicking on the options container title selects the corresponding element", async () => {
