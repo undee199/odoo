@@ -44,6 +44,7 @@
             background-color: transparent;
         }
     }
+
     .o-hb-bg-shape-btn {
         grid-column: span 2;
         padding: 0;
@@ -52,9 +53,22 @@
             height: 50px;
         }
     }
+
     .o-hb-img-shape-btn {
         button {
             aspect-ratio: 1;
+        }
+    }
+
+    .o-hb-img-shape-btn,  .o-hb-bg-shape-btn {
+        > .o-hb-btn.active {
+            border-width: 3px;
+            border-color: var(--o-hb-btn-active-color, $o-we-color-accent);
+            background-color: color-mix(in srgb, var(--o-hb-btn-active-color, $o-we-color-accent) 10%, transparent);
+
+            &::before {
+                border-radius: unset;
+            }
         }
     }
 
