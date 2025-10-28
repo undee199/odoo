@@ -287,8 +287,11 @@ class LunchSupplier(models.Model):
         } for site in sites]
 
         self.env.ref('lunch.lunch_order_mail_supplier').with_context(
+            email_notification_force_header=True,
+            email_notification_force_footer=True,
+            email_notification_subtitles=[_("Lunch Order")],
             order=order, lines=email_orders, sites=email_sites
-        ).send_mail(self.id)
+        ).send_mail_batch(self.ids, email_layout_xmlid='mail.mail_notification_layout')
 
         orders.action_send()
 

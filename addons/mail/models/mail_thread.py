@@ -3168,7 +3168,6 @@ class MailThread(models.AbstractModel):
             'scheduled_date',
             'send_after_commit',
             'skip_existing',
-            'subtitles',
         }
         # limit mail headers to internal users
         if not self.env.user.share or self.env.su:
@@ -3377,7 +3376,6 @@ class MailThread(models.AbstractModel):
                                 mail_auto_delete=True,  # mail.mail
                                 model_description=False, force_email_company=False, force_email_lang=False,  # rendering
                                 force_record_name=False,  # rendering
-                                subtitles=None,  # rendering
                                 force_send=True, send_after_commit=True,  # email send
                                 **kwargs):
         """ Method to send emails notifications linked to a message.
@@ -3400,7 +3398,6 @@ class MailThread(models.AbstractModel):
           notably to compute model name or translate access buttons;
         :param str force_record_name: record_name to use instead of being
           related record's display_name;
-        :param list subtitles: optional list set as template value "subtitles";
 
         :param bool force_send: send emails directly instead of using queue;
         :param bool send_after_commit: if force_send, tells to send emails after
@@ -3439,7 +3436,6 @@ class MailThread(models.AbstractModel):
             force_email_company=force_email_company,
             force_email_lang=force_email_lang,
             force_record_name=force_record_name,
-            subtitles=subtitles,
         ):
             # generate notification email content
             mail_body = self._notify_by_email_render_layout(
@@ -3507,7 +3503,7 @@ class MailThread(models.AbstractModel):
             self, message, recipients_data, msg_vals=False,
             model_description=False, force_email_company=False, force_email_lang=False,  # rendering
             force_record_name=False,  # rendering
-            subtitles=None):
+    ):
         """ Make groups of recipients, based on 'recipients_data' which is a list
         of recipients informations. Purpose of this method is to group them by
         main usage ('user', 'portal_user', 'follower', 'customer', ... see
@@ -3530,7 +3526,6 @@ class MailThread(models.AbstractModel):
           buttons;
         :param str force_record_name: record_name to use instead of being
           related record's display_name;
-        :param list subtitles: optional list set as template value "subtitles";
 
         :return: iterator based on recipients classified by lang, with their
           rendering evaluation context. Each item is a tuple containing (
@@ -3588,8 +3583,6 @@ class MailThread(models.AbstractModel):
                 force_email_lang=lang,
                 force_record_name=force_record_name,
             ) # 10 queries
-            if subtitles:
-                render_values['subtitles'] = subtitles
 
             for recipients_group in recipients_groups_list:
                 if not render_values['show_unfollow']:
@@ -3697,7 +3690,7 @@ class MailThread(models.AbstractModel):
             'model_description': model_description,
             'record': record_wlang,
             'record_name': record_name,
-            'subtitles': [record_name],
+            'subtitles': self.env.context.get('email_notification_subtitles', [record_name]),
             # user / environment
             'author_user': author_user,  # User who sends the message
             'company': company,
@@ -3713,6 +3706,7 @@ class MailThread(models.AbstractModel):
             'email_notification_force_footer': self.env.context.get('email_notification_force_footer', False),  # force displaying the email footer
             'email_notification_allow_header': self.env.context.get('email_notification_allow_header', True),
             'email_notification_allow_footer': self.env.context.get('email_notification_allow_footer', False),
+            'subtitles_highlight_index': self.env.context.get('email_notification_subtitles_highlight_index', 0),
         }
 
     def _notify_by_email_render_layout(self, message, recipients_group,

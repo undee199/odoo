@@ -432,7 +432,13 @@ class MailActivity(models.Model):
             )
             record = activity.env[activity.res_model].browse(activity.res_id)
             if activity.user_id:
-                record.message_notify(
+                record.with_context(
+                    email_notification_force_header=True,
+                    email_notification_force_footer=True,
+                    email_notification_subtitles=[
+                        _('Activity: %s', activity.activity_type_id.name or _('Todo')),
+                        _('Deadline: %s', activity.date_deadline.strftime(get_lang(activity.env).date_format))],
+                ).message_notify(
                     partner_ids=activity.user_id.partner_id.ids,
                     body=body,
                     model_description=model_description,
@@ -440,8 +446,6 @@ class MailActivity(models.Model):
                     subject=_('"%(activity_name)s: %(summary)s" assigned to you',
                               activity_name=activity.res_name,
                               summary=activity.summary or activity.activity_type_id.name or ''),
-                    subtitles=[_('Activity: %s', activity.activity_type_id.name or _('Todo')),
-                               _('Deadline: %s', activity.date_deadline.strftime(get_lang(activity.env).date_format))],
                 )
 
     def action_done(self):
