@@ -1,29 +1,32 @@
-import { after, ANIMATE, END } from "@html_builder/utils/option_sequence";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
-import { withSequence } from "@html_editor/utils/resource";
-import { WebsiteBackgroundOption } from "@website/builder/plugins/options/background_option";
+import { BLOCKQUOTE_PARENT_HANDLERS } from "@website/builder/plugins/options/utils";
+import { BlockquoteOption } from "@website/builder/plugins/options/blockquote_option";
 
 class BlockquoteOptionPlugin extends Plugin {
     static id = "blockquoteOption";
-    selector = ".s_blockquote";
+    blockquoteSelector = ".s_blockquote";
+    blockquoteExclude = `div:is(${BLOCKQUOTE_PARENT_HANDLERS}) > .s_blockquote`;
+    blockquoteDisableWidthApplyTo = ":scope > .s_blockquote";
     resources = {
-        mark_color_level_selector_params: [{ selector: this.selector }],
+        mark_color_level_selector_params: [
+            { selector: this.blockquoteSelector, exclude: this.blockquoteExclude },
+            { selector: BLOCKQUOTE_PARENT_HANDLERS, applyTo: this.blockquoteDisableWidthApplyTo },
+        ],
         builder_options: [
-            withSequence(after(ANIMATE), {
-                selector: this.selector,
-                OptionComponent: WebsiteBackgroundOption,
+            {
+                OptionComponent: BlockquoteOption,
+                selector: this.blockquoteSelector,
+                exclude: this.blockquoteExclude,
+            },
+            {
+                OptionComponent: BlockquoteOption,
+                selector: BLOCKQUOTE_PARENT_HANDLERS,
+                applyTo: this.blockquoteDisableWidthApplyTo,
                 props: {
-                    withColors: true,
-                    withImages: true,
-                    withShapes: true,
-                    withColorCombinations: true,
+                    disableWidth: true,
                 },
-            }),
-            withSequence(END, {
-                template: "website.BlockquoteOption",
-                selector: this.selector,
-            }),
+            },
         ],
     };
 }
