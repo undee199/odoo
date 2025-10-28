@@ -12,7 +12,7 @@ export class VerticalAlignmentOptionPlugin extends Plugin {
             withSequence(VERTICAL_ALIGNMENT, {
                 OptionComponent: VerticalAlignmentOption,
                 selector:
-                    ".s_text_image, .s_image_text, .s_three_columns, .s_showcase, .s_numbers, .s_faq_collapse, .s_references, .s_accordion_image, .s_shape_image, .s_reviews_wall",
+                    ".s_text_image, .s_image_text, .s_three_columns, .s_showcase, .s_numbers, .s_faq_collapse, .s_references, .s_accordion_image, .s_shape_image, .s_reviews_wall, .s_key_images, .s_cards_soft, .s_cards_grid",
                 applyTo: ".row",
                 props: {
                     level: 1,
@@ -24,6 +24,33 @@ export class VerticalAlignmentOptionPlugin extends Plugin {
             SetVerticalAlignmentAction,
         },
     };
+
+    setup() {
+        this.upgradeContainers();
+    }
+
+    // TODO: Remove once data-vxml="number" snippet comparison is restored.
+    upgradeContainers() {
+        // --- 1) Handle .s_cards_soft ---
+        for (const el of this.document.querySelectorAll(".s_cards_soft .s_card")) {
+            el.classList.add("h-100");
+        }
+
+        // --- 2) Handle .s_cards_grid ---
+        for (const cardEl of this.document.querySelectorAll(".s_cards_grid .s_card")) {
+            cardEl.classList.add("h-100");
+
+            // Find ancestor column and ensure it's a flex column
+            const colAncestor = cardEl.closest(".s_cards_grid [class*='col-'], [class*='col-']");
+            if (colAncestor) {
+                colAncestor.classList.add("d-flex", "flex-column");
+            }
+
+            // Ensure image behaves like in newer snippets
+            const cardImg = cardEl.querySelector(".o_card_img, img");
+            cardImg?.classList.add("object-fit-cover");
+        }
+    }
 }
 
 export class SetVerticalAlignmentAction extends ClassAction {
