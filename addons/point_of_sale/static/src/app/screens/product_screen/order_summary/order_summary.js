@@ -8,6 +8,7 @@ import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { parseFloat } from "@web/views/fields/parsers";
 import { OrderDisplay } from "@point_of_sale/app/components/order_display/order_display";
+import { ChoseComboPopup } from "@point_of_sale/app/components/popups/chose_combo_popup/chose_combo_popup";
 
 export class OrderSummary extends Component {
     static template = "point_of_sale.OrderSummary";
@@ -348,5 +349,81 @@ export class OrderSummary extends Component {
             newLine.setQuantity(0);
         }
         return newLine;
+    }
+    get isComboApplicable() {
+        return this.pos.applicableProductCombo.length > 0;
+    }
+    get bestPotentialCombos() {
+        const bestCombos = {
+            applicable: [],
+            upsell: [],
+        };
+        this.pos.applicableProductCombo.forEach((applicable) => {
+            applicable.comboPrice = applicable.productTmpl.getPrice(
+                this.currentOrder.pricelist_id,
+                1
+            );
+            applicable.numberOfUpsell = Object.values(applicable.itemsQty).reduce((acc, combo) => {
+                if (combo.upsell) {
+                    return acc + 1;
+                }
+                return acc;
+            }, 0);
+            if (applicable.numberOfUpsell > 0) {
+                bestCombos.upsell.push(applicable);
+            } else {
+                bestCombos.applicable.push(applicable);
+            }
+        });
+        bestCombos.applicable.sort((a, b) => b.comboPrice - a.comboPrice);
+        bestCombos.upsell.sort((a, b) => {
+            if (a.numberOfUpsell === b.numberOfUpsell) {
+                return b.comboPrice - a.comboPrice;
+            }
+            return a.numberOfUpsell - b.numberOfUpsell;
+        });
+        return bestCombos;
+    }
+    get bestComboName() {
+        const name = [];
+        if (
+            this.bestPotentialCombos.upsell.length + this.bestPotentialCombos.applicable.length ===
+            1
+        ) {
+            return (
+                this.bestPotentialCombos.applicable[0]?.productTmpl.display_name ||
+                this.bestPotentialCombos.upsell[0]?.productTmpl.display_name
+            );
+        }
+        if (this.bestPotentialCombos.applicable.length >= 1) {
+            name.push(this.bestPotentialCombos.applicable[0].productTmpl.display_name);
+        }
+        if (this.bestPotentialCombos.applicable.length > 1) {
+            name.push(_t("Other"));
+        } else if (this.bestPotentialCombos.upsell.length == 1) {
+            name.push(_t("Upsell"));
+        } else if (this.bestPotentialCombos.upsell.length > 1) {
+            name.push(_t("Upsells"));
+        }
+        return name.join(" + ");
+    }
+    async applyBestCombo() {
+        let comboToApply = false;
+        if (
+            this.bestPotentialCombos.upsell.length + this.bestPotentialCombos.applicable.length >
+            1
+        ) {
+            comboToApply = await makeAwaitable(this.dialog, ChoseComboPopup, {
+                potentialCombos: this.bestPotentialCombos,
+            });
+        } else if (this.bestPotentialCombos.applicable.length == 1) {
+            comboToApply = this.bestPotentialCombos.applicable[0];
+        } else if (this.bestPotentialCombos.upsell.length == 1) {
+            comboToApply = this.bestPotentialCombos.upsell[0];
+        }
+        if (comboToApply) {
+            return this.pos.createComboFromLines(comboToApply.productTmpl, comboToApply.itemsQty);
+        }
+        return false;
     }
 }

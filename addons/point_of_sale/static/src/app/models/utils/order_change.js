@@ -107,6 +107,9 @@ export const getOrderChanges = (order, orderPreparationCategories) => {
     // Compares the orderlines of the order with the last ones sent.
     // When one of them has changed, we add the change.
     for (const orderline of order.getOrderlines()) {
+        if (orderline.uiState.ignorePreparation) {
+            continue;
+        }
         const product = orderline.getProduct();
         const note = orderline.getNote();
         const customerNote = orderline.getCustomerNote();

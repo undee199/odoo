@@ -650,6 +650,13 @@ export class PosOrderline extends Base {
         return Boolean(this.combo_parent_id || this.combo_line_ids?.length);
     }
 
+    get parentLine() {
+        if (this.combo_parent_id) {
+            return this.combo_parent_id.parentLine;
+        }
+        return this;
+    }
+
     getComboTotalPrice() {
         const allLines = this.getAllLinesInCombo();
         return allLines.reduce((total, line) => total + line.allUnitPrices.priceWithTax, 0);
