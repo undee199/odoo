@@ -1,12 +1,53 @@
 import { CalendarModel } from "@web/views/calendar/calendar_model";
 import { serializeDate } from "@web/core/l10n/dates";
 
+const { DateTime } = luxon;
+
 /**
  * Slots are created differently depending on the screen size.
- * Desktop: Using the multi create feature.
- * Mobile: Using the calendar quick create dialog.
+ * Desktop: "New" button or multi create feature.
+ * Mobile: "New" button or quick create dialog.
  */
 export class EventSlotCalendarModel extends CalendarModel {
+
+    setup(params, services) {
+        super.setup(...arguments);
+        this.orm = services.orm;
+    }
+
+    /**
+     * @override
+     * Saves the event's time range and timezone to the model data.
+     * The time range is converted to the event's timezone.
+     * Fetches from db instead of using context to always ensure up-to-date values.
+     *
+     * NB: As everything in the calendar is already expressed in the event tz
+     * (without explicit zone info), removing the timezone info from the event datetimes
+     * as well to prevent any implicit time conversion when comparing datetimes.
+     */
+    async load(params = {}) {
+        const eventId = params.context?.default_event_id;
+        const eventVals = eventId && this.orm.read(
+            "event.event",
+            [eventId],
+            ["date_begin", "date_end", "date_tz"],
+        );
+        const res = await super.load(...arguments);
+        if (eventId) {
+            const [{ date_begin: start, date_end: end, date_tz: tz }] = await eventVals;
+            const serverDatetimeFormat = 'yyyy-MM-dd HH:mm:ss';
+            this.data.event = {
+                start: DateTime.fromFormat(start, serverDatetimeFormat, { zone: 'utc' })
+                    .setZone(tz)
+                    .setZone(undefined, { keepLocalTime: true }),
+                end: DateTime.fromFormat(end, serverDatetimeFormat, { zone: 'utc' })
+                    .setZone(tz)
+                    .setZone(undefined, { keepLocalTime: true }),
+                tz,
+            };
+        }
+        return res;
+    }
 
     /**
      * @override
