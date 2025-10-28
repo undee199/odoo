@@ -68,8 +68,8 @@ class OnboardingOnboardingStep(models.Model):
             'name': _('Accounting Periods'),
             'view_mode': 'form',
             'res_model': 'account.financial.year.op',
-            'target': 'new',
             'res_id': new_wizard.id,
+            'target': 'new',
             'views': [[view_id, 'form']],
             'context': {
                 'dialog_size': 'medium',
