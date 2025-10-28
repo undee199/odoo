@@ -94,3 +94,26 @@ class TestPurchaseOrderProcess(PurchaseTestCommon):
         purchase_order.picking_ids.move_ids.flush_recordset()
         delay_reports = self.env['vendor.delay.report']._read_group([('partner_id', '=', partner.id)], ['product_id'], ['on_time_rate:sum'])
         self.assertEqual([rec[1] for rec in delay_reports], [100.0])
+
+    def test_purchase_order_line_without_uom(self):
+        uom_unit = self.env.ref('uom.product_uom_unit')
+        uom_dozen = self.env.ref('uom.product_uom_dozen')
+
+        self.product_1.uom_id = uom_unit
+        self.assertEqual(self.product_1.uom_id.id, uom_unit.id)
+
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner_1.id,
+            'order_line': [
+                (0, 0, {
+                    'product_id': self.product_1.id,
+                    'product_qty': 1.0,
+                    'product_uom': uom_dozen.id,
+                })],
+        })
+
+        uom_dozen.unlink()
+        self.assertFalse(uom_dozen.exists())
+        self.assertFalse(po.order_line.product_uom)
+        po.button_confirm()
+        self.assertEqual(po.order_line.move_ids.product_uom, uom_unit)
