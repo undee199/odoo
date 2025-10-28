@@ -2852,3 +2852,21 @@ class TestStockValuation(TestStockValuationBase):
         picking.button_validate()
         self.assertEqual(picking.state, 'done')
         self.assertEqual(move.value, 120, "The move value should match the price in the correct UoM (12 * 10$).")
+
+    def test_journal_entry_created_with_given_accounting_date(self):
+        """
+        Test that the journal entry is created with the specified
+        accounting date from the inventory adjustment.
+        """
+        past_accounting_date = Datetime.now() - timedelta(days=7)
+        inventory_quant = self.env['stock.quant'].create({
+            'location_id': self.stock_location.id,
+            'product_id': self.product1.id,
+            'inventory_quantity': 10,
+            'accounting_date': past_accounting_date
+        })
+        inventory_quant.action_apply_inventory()
+        self.assertEqual(
+            self._get_stock_valuation_move_lines().move_id.date,
+            past_accounting_date.date()
+        )
