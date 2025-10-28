@@ -14,6 +14,11 @@ registerWebsitePreviewTour("default_shape_gets_palette_colors", {
         name: 'Text - Image',
         groupName: "Content",
     }),
+    ...insertSnippet({
+        id: 's_banner',
+        name: 'Banner',
+        groupName: "Intro",
+    }),
     ...clickOnSnippet({
         id: 's_text_image',
         name: 'Text - Image',
