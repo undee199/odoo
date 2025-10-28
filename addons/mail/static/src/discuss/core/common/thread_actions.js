@@ -81,6 +81,7 @@ registerThreadAction("invite-people", {
     close: ({ action }) => action.popover?.close(),
     condition: ({ owner, thread }) =>
         thread?.model === "discuss.channel" &&
+        !["group", "channel"].includes(thread?.channel_type) &&
         (!owner.props.chatWindow || owner.props.chatWindow.isOpen),
     panelOuterClass: ({ owner }) =>
         `o-discuss-ChannelInvitation ${
@@ -120,13 +121,6 @@ registerThreadAction("invite-people", {
 });
 registerThreadAction("member-list", {
     actionPanelComponent: ChannelMemberList,
-    actionPanelComponentProps: ({ owner }) => ({
-        openChannelInvitePanel({ keepPrevious } = {}) {
-            owner.threadActions.actions
-                .find(({ id }) => id === "invite-people")
-                ?.open({ keepPrevious });
-        },
-    }),
     condition: ({ owner, thread }) =>
         thread?.hasMemberList &&
         (!owner.props.chatWindow || owner.props.chatWindow.isOpen) &&

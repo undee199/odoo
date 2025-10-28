@@ -1,19 +1,22 @@
 import { ImStatus } from "@mail/core/common/im_status";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
+import { ChannelInvitation } from "./channel_invitation";
 
 import { Component, onWillUpdateProps, onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 import { useService } from "@web/core/utils/hooks";
+import { usePopover } from "@web/core/popover/popover_hook";
 
 export class ChannelMemberList extends Component {
     static components = { ImStatus, ActionPanel };
-    static props = ["thread", "openChannelInvitePanel", "className?"];
+    static props = ["thread", "className?"];
     static template = "discuss.ChannelMemberList";
 
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.popover = usePopover(ChannelInvitation);
         onWillStart(() => {
             if (this.props.thread.fetchMembersState === "not_fetched") {
                 this.props.thread.fetchChannelMembers();
@@ -53,5 +56,12 @@ export class ChannelMemberList extends Component {
             return;
         }
         this.store.openChat({ partnerId: member.partner_id.id });
+    }
+
+    openInvitePopover(ev) {
+        this.popover.open(ev.currentTarget, {
+            hasSizeConstraints: true,
+            thread: this.props.thread,
+        });
     }
 }
