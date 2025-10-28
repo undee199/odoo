@@ -526,7 +526,12 @@ class PosConfig(models.Model):
     # TODO-JCB: Maybe we can move this logic in `_reset_default_on_vals`
     def _set_fiscal_position(self):
         for config in self:
-            if config.tax_regime_selection and config.default_fiscal_position_id and (config.default_fiscal_position_id.id not in config.fiscal_position_ids.ids):
+            if (
+                config.tax_regime_selection
+                and config.default_fiscal_position_id
+                and config.default_fiscal_position_id.active
+                and (config.default_fiscal_position_id.id not in config.fiscal_position_ids.ids)
+            ):
                 config.fiscal_position_ids = [(4, config.default_fiscal_position_id.id)]
             elif not config.tax_regime_selection and config.fiscal_position_ids.ids:
                 config.fiscal_position_ids = [(5, 0, 0)]
