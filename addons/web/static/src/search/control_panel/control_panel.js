@@ -13,9 +13,9 @@ import { AccordionItem } from "@web/core/dropdown/accordion_item";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { makeContext } from "@web/core/context";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { useOfflineStatus } from "@web/core/offline/offline_service";
 import { Transition } from "@web/core/transition";
 import { Breadcrumbs } from "../breadcrumbs/breadcrumbs";
-import { SearchBar } from "../search_bar/search_bar";
 
 import { Component, useState, onMounted, useRef, useEffect } from "@odoo/owl";
 
@@ -91,7 +91,6 @@ export class ControlPanel extends Component {
     static template = "web.ControlPanel";
     static components = {
         Pager,
-        SearchBar,
         Dropdown,
         DropdownItem,
         Breadcrumbs,
@@ -113,6 +112,7 @@ export class ControlPanel extends Component {
         this.breadcrumbs = useState(this.env.config.breadcrumbs);
         this.orm = useService("orm");
         this.dialogService = useService("dialog");
+        this.offlineStatus = useOfflineStatus();
 
         this.root = useRef("root");
         this.newActionNameRef = useRef("newActionNameRef");
