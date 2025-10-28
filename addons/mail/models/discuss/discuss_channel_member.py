@@ -8,6 +8,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.addons.mail.tools.discuss import Store
+from odoo.addons.web.models.models import lazymapping
 from odoo.addons.mail.tools.web_push import PUSH_NOTIFICATION_ACTION, PUSH_NOTIFICATION_TYPE
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
@@ -32,6 +33,15 @@ class DiscussChannelMember(models.Model):
     is_self = fields.Boolean(compute="_compute_is_self", search="_search_is_self")
     # channel
     channel_id = fields.Many2one("discuss.channel", "Channel", ondelete="cascade", required=True, bypass_search_access=True)
+    channel_role = fields.Selection(
+        [("owner", "Owner"), ("admin", "Admin")],
+        default=None,
+        string="Channel Role",
+        help="The role of the member in the channel."
+        "The owner can add and remove admins."
+        "The owner and admins can edit the channel and its members.",
+        groups="base.group_system",
+    )
     # state
     custom_channel_name = fields.Char('Custom channel name')
     fetched_message_id = fields.Many2one('mail.message', string='Last Fetched', index="btree_not_null")
@@ -88,6 +98,18 @@ class DiscussChannelMember(models.Model):
         for member in self:
             if any(user._is_public() for user in member.partner_id.user_ids):
                 raise ValidationError(_("Channel members cannot include public users."))
+
+    @api.constrains("channel_role", "channel_id")
+    def _check_channel_role_supported(self):
+        for member in self:
+            if member.channel_role and member.channel_id.channel_type not in ["group", "channel"]:
+                raise ValidationError(
+                    _(
+                        "The role '%(role_name)s' is not supported for the channel type '%(channel_type)s'.",
+                        role_name=member.channel_role,
+                        channel_type=member.channel_id.channel_type,
+                    )
+                )
 
     @api.depends_context("uid", "guest")
     def _compute_is_self(self):
@@ -238,24 +260,38 @@ class DiscussChannelMember(models.Model):
                 return field_description.field_name
             return field_description
 
+        def get_field_value(member, field_description):
+            if isinstance(field_description, Store.Attr):
+                if field_description.predicate and not field_description.predicate(member):
+                    return None
+            if isinstance(field_description, Store.Relation):
+                return field_description._get_value(member).records
+            if isinstance(field_description, Store.Attr):
+                return field_description._get_value(member)
+            return member[field_description]
+
         def get_vals(member):
+            all_field_names_to_channel = [get_field_name(field_description) for field_description in self._sync_field_names_within_channel()]
             return {
                 get_field_name(field_description): (
-                    member[get_field_name(field_description)],
+                    get_field_value(member, field_description),
                     field_description,
+                    get_field_name(field_description) in all_field_names_to_channel,
                 )
-                for field_description in self._sync_field_names()
+                for field_description in (self._sync_field_names() + self._sync_field_names_within_channel())
             }
 
         old_vals_by_member = {member: get_vals(member) for member in self}
         result = super().write(vals)
+        stores = lazymapping(lambda channel: Store(bus_channel=channel))
         for member in self:
             new_values = get_vals(member)
             diff = []
-            for field_name, (new_value, field_description) in new_values.items():
+            diffToChannel = []
+            for field_name, (new_value, field_description, send_to_channel) in new_values.items():
                 old_value = old_vals_by_member[member][field_name][0]
                 if new_value != old_value:
-                    diff.append(field_description)
+                    diffToChannel.append(field_description) if send_to_channel else diff.append(field_description)
             if diff:
                 store = Store(bus_channel=member._bus_channel())
                 diff.extend(
@@ -269,7 +305,18 @@ class DiscussChannelMember(models.Model):
                     bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
                     diff.append({"message_unread_counter_bus_id": bus_last_id})
                 store.add(member, diff).bus_send()
+            if diffToChannel:
+                stores[member.channel_id].add(member, diffToChannel)
+        for store in stores.values():
+            store.bus_send()
         return result
+
+    @api.model
+    def _sync_field_names_within_channel(self):
+        return [
+            # sudo: discuss.channel.member - reading channel ownership related to a member is considered acceptable
+            Store.Attr("channel_role", sudo=True),
+        ]
 
     @api.model
     def _sync_field_names(self):
@@ -370,6 +417,8 @@ class DiscussChannelMember(models.Model):
 
     def _to_store_defaults(self, target):
         return [
+            # sudo: discuss.channel.member - reading channel ownership related to a member is considered acceptable
+            Store.Attr("channel_role", sudo=True),
             Store.One("channel_id", [], as_thread=True),
             "create_date",
             "fetched_message_id",
