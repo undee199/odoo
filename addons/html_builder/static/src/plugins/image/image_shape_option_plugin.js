@@ -5,6 +5,8 @@ import { getShapeURL } from "@html_builder/plugins/image/image_helpers";
 import {
     activateCropper,
     createDataURL,
+    cropperDataFields,
+    cropperDataFieldsWithAspectRatio,
     loadImage,
     loadImageInfo,
     isGif,
@@ -406,6 +408,11 @@ export class SetImageShapeAction extends BuilderAction {
     static dependencies = ["imageShapeOption"];
     async load({ editingElement: img, value: shapeId }) {
         const params = { shape: shapeId };
+        if (this.shouldResetCrop(img, shapeId)) {
+            for (const field of cropperDataFieldsWithAspectRatio) {
+                params[field] = undefined;
+            }
+        }
         // todo nby: re-read the old option method `setImgShape` and be sure all the logic is in there
         return this.dependencies.imageShapeOption.loadShape(img, params);
     }
@@ -413,6 +420,20 @@ export class SetImageShapeAction extends BuilderAction {
         updateImageAttributes();
         const imgFilename = img.dataset.originalSrc.split("/").pop().split(".")[0];
         img.dataset.fileName = `${imgFilename}.svg`;
+    }
+    /**
+     * Determine if removing the shape should trigger a crop reset.
+     *
+     * @param {HTMLImageElement} img element currently edited
+     * @param {string} shapeId identifier requested by the action
+     * @returns {boolean} true if crop data should be cleared
+     */
+    shouldResetCrop(img, shapeId) {
+        if (shapeId || img.dataset.aspectRatio !== "1/1") {
+            return false;
+        }
+        const hasCropValues = cropperDataFields.some((field) => field in img.dataset);
+        return !hasCropValues;
     }
 }
 export class SetImgShapeColorAction extends BuilderAction {
