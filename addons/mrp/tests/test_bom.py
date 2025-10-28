@@ -2401,7 +2401,7 @@ class TestBoM(TestMrpCommon):
         bom = self.bom_1
         product = bom.product_id
         product.route_ids = [Command.set([self.route_manufacture.id])]
-        notification = bom.action_compute_bom_days()
+        notification = bom._compute_estimated_days()
         self.assertEqual(bom.days_to_prepare_mo, 0.0)
         self.assertEqual((notification['type'], notification['tag']), ('ir.actions.client', 'display_notification'))
 
