@@ -1,8 +1,8 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin } from "@html_editor/plugin";
-import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { generateGMapLink } from "@website/js/utils";
+import { renderToElement } from "@web/core/utils/render";
 
 class MapOptionPlugin extends Plugin {
     static id = "mapOption";
@@ -17,6 +17,7 @@ class MapOptionPlugin extends Plugin {
         builder_actions: {
             MapUpdateSrcAction,
             MapDescriptionAction,
+            MapDescriptionTextAction,
         },
         // TODO remove when the snippet will have a "Height" option.
         keep_overlay_options: (el) => el.matches(".s_map"),
@@ -45,20 +46,25 @@ export class MapUpdateSrcAction extends BuilderAction {
 export class MapDescriptionAction extends BuilderAction {
     static id = "mapDescription";
     isApplied({ editingElement }) {
-        return editingElement.querySelector(".description") !== null;
+        return !!editingElement.querySelector(".description");
     }
     apply({ editingElement }) {
-        editingElement.appendChild(
-            document.createRange().createContextualFragment(
-                `<div class="description">
-                    <strong>${_t("Visit us:")}</strong>
-                    ${_t("Our office is open Monday – Friday 8:30 a.m. – 4:00 p.m.")}
-                </div>`
-            )
-        );
+        editingElement.append(renderToElement("website.MapsDescription"));
     }
     clean({ editingElement }) {
         editingElement.querySelector(".description").remove();
+    }
+}
+class MapDescriptionTextAction extends BuilderAction {
+    static id = "mapDescriptionTextValue";
+    getValue({ editingElement }) {
+        return editingElement
+            .querySelector(".description")
+            ?.textContent.trim()
+            .replace(/\s+/g, " ") || "";
+    }
+    apply({ editingElement, value }) {
+        return editingElement.querySelector(".description").textContent = value;
     }
 }
 
