@@ -162,18 +162,20 @@ describe("field HTML", () => {
         // in OverlayContainer, displaces the node that contains the iframe
         // and the editor subsequently crashes
         class SomeModel extends models.Model {
-            _name = "some.model"
-            mailing_ids = fields.One2many({relation: "mailing.mailing"});
+            _name = "some.model";
+            mailing_ids = fields.One2many({ relation: "mailing.mailing" });
 
-            _records = [{
-                id: 1,
-                mailing_ids: [1],
-            }]
+            _records = [
+                {
+                    id: 1,
+                    mailing_ids: [1],
+                },
+            ];
         }
 
         Mailing._views["form"] = mailViewArch;
         defineModels([SomeModel]);
-        const arch = `<form><field name="mailing_ids"> <list><field name="display_name" /></list> </field></form>`
+        const arch = `<form><field name="mailing_ids"> <list><field name="display_name" /></list> </field></form>`;
         await mountView({
             type: "form",
             resModel: "some.model",
@@ -184,9 +186,12 @@ describe("field HTML", () => {
         await waitFor(".o_dialog");
         await contains(".o_dialog [data-name='event']").click();
         await waitFor(".o_dialog .o_mass_mailing-builder_sidebar", { timeout: 1000 });
-        await contains(".o_dialog :iframe p", { timeout: 1000}).click();
-        await waitFor(".o_dialog .o_mass_mailing-builder_sidebar .options-container-header:contains(Text)");
-        const overlayOptionsSelect = ".o-main-components-container .o-overlay-container .o_overlay_options"
+        await contains(".o_dialog :iframe p", { timeout: 1000 }).click();
+        await waitFor(
+            ".o_dialog .o_mass_mailing-builder_sidebar .options-container-header:contains(Text)"
+        );
+        const overlayOptionsSelect =
+            ".o-main-components-container .o-overlay-container .o_overlay_options";
         await waitFor(overlayOptionsSelect + ":has(button[title='Move up'])");
         await contains(".o_dialog :iframe img").click();
         await waitFor(overlayOptionsSelect + ":not(:has(button[title='Move up']))");
