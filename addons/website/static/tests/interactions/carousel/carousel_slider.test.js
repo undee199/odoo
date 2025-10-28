@@ -1,7 +1,9 @@
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { queryAll } from "@odoo/hoot-dom";
+import { Deferred, queryAll } from "@odoo/hoot-dom";
 import { enableTransitions } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { CarouselSlider } from "@website/interactions/carousel/carousel_slider";
 
 setupInteractionWhiteList("website.carousel_slider");
 beforeEach(enableTransitions);
@@ -9,6 +11,14 @@ beforeEach(enableTransitions);
 describe.current.tags("interaction_dev");
 
 test("carousel_slider updates min height of carousel items", async () => {
+    const def = new Deferred();
+    patchWithCleanup(CarouselSlider.prototype, {
+        computeMaxHeight() {
+            super.computeMaxHeight();
+            def.resolve();
+        },
+    });
+
     const { core } = await startInteractions(`
         <section>
             <div id="slideshow_sample" class="carousel carousel-dark slide" data-bs-ride="false" data-bs-interval="0">
@@ -29,9 +39,18 @@ test("carousel_slider updates min height of carousel items", async () => {
                         <span class="visually-hidden">Previous</span>
                     </button>
                     <div class="carousel-indicators">
-                        <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="0" style="background-image: url(/web/image/website.library_image_08)" class="active" aria-label="Carousel indicator"/>
-                        <button type="button" style="background-image: url(/web/image/website.library_image_03)" data-bs-target="#slideshow_sample" data-bs-slide-to="1" aria-label="Carousel indicator"/>
-                        <button type="button" style="background-image: url(/web/image/website.library_image_02)" data-bs-target="#slideshow_sample" data-bs-slide-to="2" aria-label="Carousel indicator"/>
+                        <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="0" class="active">
+                            <span class="visually-hidden">Carousel indicator</span>
+                            <img class="object-fit-cover w-100 h-100" aria-hidden="true" src="/web/image/website.library_image_08"/>
+                        </button>
+                        <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="1">
+                            <span class="visually-hidden">Carousel indicator</span>
+                            <img class="object-fit-cover w-100 h-100" aria-hidden="true" src="/web/image/website.library_image_03"/>
+                        </button>
+                        <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="2">
+                            <span class="visually-hidden">Carousel indicator</span>
+                            <img class="object-fit-cover w-100 h-100" aria-hidden="true" src="/web/image/website.library_image_02"/>
+                        </button>
                     </div>
                     <button class="carousel-control-next o_not_editable" contenteditable="false" t-attf-data-bs-target="#slideshow_sample" data-bs-slide="next" aria-label="Next" title="Next">
                         <span class="carousel-control-next-icon" aria-hidden="true"/>
@@ -42,6 +61,7 @@ test("carousel_slider updates min height of carousel items", async () => {
         </section>
     `);
     const itemEls = queryAll(".carousel-item");
+    await def;
     const minHeight = itemEls[0].style.minHeight;
 
     expect(core.interactions).toHaveLength(1);

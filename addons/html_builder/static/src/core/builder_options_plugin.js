@@ -3,7 +3,6 @@ import { uniqueId } from "@web/core/utils/functions";
 import { isRemovable } from "./remove_plugin";
 import { isClonable } from "./clone_plugin";
 import { getElementsWithOption, isElementInViewport } from "@html_builder/utils/utils";
-import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 
 export class BuilderOptionsPlugin extends Plugin {
     static id = "builderOptions";
@@ -51,6 +50,9 @@ export class BuilderOptionsPlugin extends Plugin {
                 this.updateContainers(el);
             }
         },
+        element_with_option_predicates: ({ el, option }) =>
+            // Unless specified otherwise, the element should be in an editable.
+            !option.editableOnly || !!el.closest(".o_editable"),
     };
 
     setup() {
@@ -191,12 +193,13 @@ export class BuilderOptionsPlugin extends Plugin {
         const mapElementsToOptions = (options) => {
             const map = new Map();
             for (const option of options) {
-                const { selector, exclude, editableOnly } = option;
-                let elements = getClosestElements(target, selector);
+                let elements = getClosestElements(target, option.selector);
                 if (!elements.length) {
                     continue;
                 }
-                elements = elements.filter((el) => checkElement(el, { exclude, editableOnly }));
+                elements = elements.filter((el) =>
+                    this.dependencies.builderOverlay.checkElement(el, option)
+                );
 
                 for (const element of elements) {
                     if (map.has(element)) {
@@ -238,6 +241,7 @@ export class BuilderOptionsPlugin extends Plugin {
                 containerTitle: elementToContainerTitle.get(element)
                     ? elementToContainerTitle.get(element)[0]
                     : {},
+                hideOverlay: options.every((option) => option.hideOverlay),
                 hasOverlayOptions: this.hasOverlayOptions(element),
                 isRemovable: isRemovable(element),
                 removeDisabledReason: this.getRemoveDisabledReason(element),
@@ -273,7 +277,10 @@ export class BuilderOptionsPlugin extends Plugin {
         }
 
         for (const { hasOption, editableOnly } of this.getResource("has_overlay_options")) {
-            if (checkElement(el, { editableOnly }) && hasOption(el)) {
+            if (
+                this.dependencies.builderOverlay.checkElement(el, { editableOnly }) &&
+                hasOption(el)
+            ) {
                 return true;
             }
         }
@@ -462,37 +469,6 @@ function getClosestElements(element, selector) {
     }
     const parent = element.closest(selector);
     return parent ? [parent, ...getClosestElements(parent.parentElement, selector)] : [];
-}
-
-/**
- * Checks if the given element is valid in order to have an option.
- *
- * @param {HTMLElement} el
- * @param {Boolean} editableOnly when set to false, the element does not need to
- *     be in an editable area and the checks are therefore lighter.
- *     (= previous data-no-check/noCheck)
- * @param {String} exclude
- * @returns {Boolean}
- */
-export function checkElement(el, { editableOnly = true, exclude = "" }) {
-    // Unless specified otherwise, the element should be in an editable.
-    if (editableOnly && !el.closest(".o_editable")) {
-        return false;
-    }
-    // Check that the element is not to be excluded.
-    exclude += `${exclude && ", "}.o_snippet_not_selectable`;
-    if (el.matches(exclude)) {
-        return false;
-    }
-    // If an editable is not required, do not check anything else.
-    if (!editableOnly) {
-        return true;
-    }
-    // `o_editable_media` bypasses the `o_not_editable` class.
-    if (el.matches(".o_editable_media")) {
-        return shouldEditableMediaBeEditable(el);
-    }
-    return !el.matches('.o_not_editable:not(.s_social_media) :not([contenteditable="true"])');
 }
 
 function withIds(arr) {

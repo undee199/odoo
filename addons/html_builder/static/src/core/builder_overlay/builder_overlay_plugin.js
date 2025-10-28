@@ -1,7 +1,7 @@
+import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 import { Plugin } from "@html_editor/plugin";
 import { throttleForAnimation } from "@web/core/utils/timing";
 import { getScrollingElement, getScrollingTarget } from "@web/core/utils/scrolling";
-import { checkElement } from "../builder_options_plugin";
 import { BuilderOverlay, sizingY, sizingX, sizingGrid } from "./builder_overlay";
 import { withSequence } from "@html_editor/utils/resource";
 
@@ -15,7 +15,7 @@ function isResizable(el) {
 export class BuilderOverlayPlugin extends Plugin {
     static id = "builderOverlay";
     static dependencies = ["localOverlay", "history", "operation"];
-    static shared = ["showOverlayPreview", "hideOverlayPreview", "refreshOverlays"];
+    static shared = ["checkElement", "showOverlayPreview", "hideOverlayPreview", "refreshOverlays"];
     resources = {
         step_added_handlers: this.refreshOverlays.bind(this),
         change_current_options_containers_listeners: this.openBuilderOverlays.bind(this),
@@ -84,6 +84,39 @@ export class BuilderOverlayPlugin extends Plugin {
         });
     }
 
+    /**
+     * Checks if the given element is valid in order to have an option.
+     *
+     * @param {HTMLElement} el
+     * @param {Boolean} editableOnly when set to false, the element does not need to
+     *     be in an editable area and the checks are therefore lighter.
+     *     (= previous data-no-check/noCheck)
+     * @param {String} exclude
+     * @returns {Boolean}
+     */
+    checkElement(el, option) {
+        option.editableOnly ??= true;
+        option.exclude ??= "";
+        if (this.getResource("element_with_option_predicates").every((p) => !p({ el, option }))) {
+            return false;
+        }
+        let { editableOnly, exclude } = option;
+        // Check that the element is not to be excluded.
+        exclude += `${exclude && ", "}.o_snippet_not_selectable`;
+        if (el.matches(exclude)) {
+            return false;
+        }
+        // If an editable is not required, do not check anything else.
+        if (!editableOnly) {
+            return true;
+        }
+        // `o_editable_media` bypasses the `o_not_editable` class.
+        if (el.matches(".o_editable_media")) {
+            return shouldEditableMediaBeEditable(el);
+        }
+        return !el.matches('.o_not_editable:not(.s_social_media) :not([contenteditable="true"])');
+    }
+
     openBuilderOverlays(optionsContainer) {
         this.removeBuilderOverlays();
         if (!optionsContainer.length) {
@@ -92,11 +125,15 @@ export class BuilderOverlayPlugin extends Plugin {
 
         // Create the overlays.
         optionsContainer.forEach((option) => {
+            if (option.hideOverlay) {
+                return;
+            }
             const overlay = new BuilderOverlay(option.element, {
                 iframe: this.iframe,
                 overlayContainer: this.overlayContainer,
                 history: this.dependencies.history,
-                hasOverlayOptions: checkElement(option.element, {}) && option.hasOverlayOptions,
+                hasOverlayOptions:
+                    this.checkElement(option.element, {}) && option.hasOverlayOptions,
                 next: this.dependencies.operation.next,
                 isMobileView: this.config.isMobileView,
                 mobileBreakpoint: this.config.mobileBreakpoint,
@@ -106,6 +143,10 @@ export class BuilderOverlayPlugin extends Plugin {
             this.overlayContainer.append(overlay.overlayElement);
             this.resizeObserver.observe(overlay.overlayTarget, { box: "border-box" });
         });
+
+        if (!this.overlays.length) {
+            return;
+        }
 
         // Activate the last overlay.
         const innermostOverlay = this.overlays.at(-1);

@@ -8,7 +8,7 @@ import { Tooltip } from "@web/core/tooltip/tooltip";
 export class MediaWebsitePlugin extends Plugin {
     static id = "media_website";
     static dependencies = ["media", "selection", "builderOptions"];
-    static shared = ["replaceMedia"];
+    static shared = ["onDblClickEditableMedia", "openImageTooltip", "replaceMedia"];
 
     resources = {
         on_replaced_media_handlers: ({ newMediaEl }) =>
@@ -75,10 +75,15 @@ export class MediaWebsitePlugin extends Plugin {
      * Replaces the double-cliked media element.
      *
      * @param {HTMLElement} mediaEl the media element to replace
+     * @param {Function} [callback] some custom action instead of replaceMedia
      */
-    async onDblClickEditableMedia(mediaEl) {
+    async onDblClickEditableMedia(mediaEl, callback) {
         this.removeCurrentTooltip();
-        await this.replaceMedia(mediaEl);
+        if (callback) {
+            await callback(mediaEl);
+        } else {
+            await this.replaceMedia(mediaEl);
+        }
     }
 
     /**
