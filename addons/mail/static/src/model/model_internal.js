@@ -1,3 +1,4 @@
+import { toRaw } from "@odoo/owl";
 import { ATTR_SYM, MANY_SYM, ONE_SYM } from "./misc";
 
 export class ModelInternal {
@@ -29,6 +30,8 @@ export class ModelInternal {
     fieldsSort = new Map();
     /** @type {Map<string, string>} */
     fieldsType = new Map();
+    /** @type {Set<string>} */
+    fieldsLocalStorage = new Set();
     /**
      * Set of field names on the current model that are _inherits fields.
      *
@@ -59,6 +62,34 @@ export class ModelInternal {
         if (data[MANY_SYM]) {
             this.fieldsMany.set(fieldName, true);
         }
+        if (data.localStorage) {
+            this.fieldsLocalStorage.add(fieldName);
+            this.fieldsCompute.set(
+                fieldName,
+                /** @this {import("./record").Record}*/
+                function () {
+                    const ls = toRaw(this)._raw._.fieldsLocalStorage.get(fieldName);
+                    const val = ls.get();
+                    if (!val) {
+                        return this[fieldName];
+                    }
+                    return JSON.parse(val).value;
+                }
+            );
+            this.fieldsOnUpdate.set(
+                fieldName,
+                /** @this {import("./record").Record}*/
+                function (value) {
+                    const recordInternal = toRaw(this)._raw._;
+                    const ls = recordInternal.fieldsLocalStorage.get(fieldName);
+                    if (value === recordInternal.fieldsDefault.get(fieldName)) {
+                        ls.remove();
+                    } else {
+                        ls.set(JSON.stringify({ value }));
+                    }
+                }
+            );
+        }
         for (const key in data) {
             const value = data[key];
             switch (key) {
@@ -74,7 +105,15 @@ export class ModelInternal {
                     break;
                 }
                 case "compute": {
-                    this.fieldsCompute.set(fieldName, value);
+                    const alreadyCompute = this.fieldsCompute.get(fieldName);
+                    if (alreadyCompute) {
+                        this.fieldsCompute.set(fieldName, (...args) => {
+                            alreadyCompute(...args);
+                            value(...args);
+                        });
+                    } else {
+                        this.fieldsCompute.set(fieldName, value);
+                    }
                     break;
                 }
                 case "eager": {
@@ -101,7 +140,15 @@ export class ModelInternal {
                     break;
                 }
                 case "onUpdate": {
-                    this.fieldsOnUpdate.set(fieldName, value);
+                    const alreadyOnUpdate = this.fieldsOnUpdate.get(fieldName);
+                    if (alreadyOnUpdate) {
+                        this.fieldsOnUpdate.set(fieldName, (...args) => {
+                            alreadyOnUpdate(...args);
+                            value(...args);
+                        });
+                    } else {
+                        this.fieldsOnUpdate.set(fieldName, value);
+                    }
                     break;
                 }
                 case "type": {

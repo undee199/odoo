@@ -1,3 +1,4 @@
+import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 
 /** @typedef {import("./record").Record} Record */
@@ -202,5 +203,26 @@ export const fields = {
         };
     },
 };
+/**
+ * Utility class to simplify interaction on local storage with constant local storage key.
+ */
+export class LocalStorageEntry {
+    constructor(localStorageKey) {
+        this.localStorageKey = localStorageKey;
+    }
+    get() {
+        return browser.localStorage.getItem(this.localStorageKey);
+    }
+    set(val) {
+        browser.localStorage.setItem(this.localStorageKey, val);
+    }
+    remove() {
+        browser.localStorage.removeItem(this.localStorageKey);
+    }
+}
+
+export function makeRecordFieldLocalId(recordLocalId, fieldName) {
+    return `${recordLocalId}<|>${fieldName}`;
+}
 
 export const technicalKeysOnRecords = ["_", "_proxy", "_proxyInternal", "_raw", "env", "Model"];

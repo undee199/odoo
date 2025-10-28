@@ -78,7 +78,8 @@ import { ResUsersSettingsVolumes } from "./mock_server/mock_models/res_users_set
 import { Network } from "@mail/discuss/call/common/rtc_service";
 import { UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
 import { SoundEffects } from "@mail/core/common/sound_effects_service";
-import { DISCUSS_SIDEBAR_CATEGORY_FOLDED_LS } from "@mail/discuss/core/public_web/discuss_app/discuss_app_category_model";
+import { DiscussAppCategory } from "@mail/discuss/core/public_web/discuss_app/discuss_app_category_model";
+import { makeRecordFieldLocalId } from "@mail/model/misc";
 
 export * from "./mail_test_helpers_contains";
 
@@ -771,15 +772,20 @@ export function setupChatHub({ opened = [], folded = [] } = {}) {
 }
 
 export function setDiscussSidebarCategoryFoldState(categoryId, val) {
+    const localId = DiscussAppCategory.localId(categoryId);
+    const recordFieldLocalId = makeRecordFieldLocalId(localId, "is_open");
     if (val) {
-        localStorage.setItem(`${DISCUSS_SIDEBAR_CATEGORY_FOLDED_LS}${categoryId}`, val);
+        localStorage.setItem(recordFieldLocalId, JSON.stringify({ value: !val }));
     } else {
-        localStorage.removeItem(`${DISCUSS_SIDEBAR_CATEGORY_FOLDED_LS}${categoryId}`);
+        localStorage.removeItem(recordFieldLocalId);
     }
 }
 
 export function isDiscussSidebarCategoryFolded(categoryId) {
-    return localStorage.getItem(`${DISCUSS_SIDEBAR_CATEGORY_FOLDED_LS}${categoryId}`) === "true";
+    const localId = DiscussAppCategory.localId(categoryId);
+    const recordFieldLocalId = makeRecordFieldLocalId(localId, "is_open");
+    const lsValue = localStorage.getItem(recordFieldLocalId);
+    return lsValue ? !JSON.parse(lsValue).value : false;
 }
 
 export function assertChatHub({ opened = [], folded = [] }) {

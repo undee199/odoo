@@ -5,8 +5,12 @@ import { htmlEscape, markup, toRaw } from "@odoo/owl";
 import { RecordInternal } from "./record_internal";
 import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { IS_DELETED_SYM, isCommand, isMany } from "./misc";
+import { browser } from "@web/core/browser/browser";
 
 const Markup = markup().constructor;
+
+/** @typedef {string} LocalStorageKey */
+/** @typedef {string} FieldName */
 
 export class StoreInternal extends RecordInternal {
     /** @type {Map<import("./record").Record, Map<string, true>>} */
@@ -27,6 +31,31 @@ export class StoreInternal extends RecordInternal {
     RHD_QUEUE = new Map(); // record-hard-deletes
     ERRORS = [];
     UPDATE = 0;
+    /**
+     * Map of local storage keys of fields synced with local storage to the record and field name.
+     *
+     * @type {Map<LocalStorageKey, Map<Record, FieldName>>}
+     */
+    localStorageKeyToRecordFields = new Map();
+
+    constructor() {
+        super(...arguments);
+        this.onStorage = this.onStorage.bind(this);
+        browser.addEventListener("storage", this.onStorage);
+    }
+
+    onStorage(ev) {
+        const entryMap = this.localStorageKeyToRecordFields.get(ev.key);
+        if (!entryMap) {
+            return;
+        }
+        for (const [record, fieldName] of entryMap.entries()) {
+            record._proxy[fieldName] =
+                ev.newValue === null
+                    ? record._.fieldsDefault.get(fieldName)
+                    : JSON.parse(ev.newValue).value;
+        }
+    }
 
     /**
      * @param {"compute"|"sort"|"onAdd"|"onDelete"|"onUpdate"|"hard_delete"} type
