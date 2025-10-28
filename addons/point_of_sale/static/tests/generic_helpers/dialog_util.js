@@ -55,3 +55,19 @@ export function footerBtnIsDisabled(buttonText) {
         trigger: `.modal .modal-footer button:contains(${buttonText})[disabled]`,
     };
 }
+
+export function confirmQRDialog() {
+    return {
+        content: "Confirm QR dialog",
+        trigger: ".modal .modal-content button.confirm-button",
+        run: "click",
+    };
+}
+
+export function cancelQRDialog() {
+    return {
+        content: "Cancel QR dialog",
+        trigger: ".modal .modal-content button.cancel-button",
+        run: "click",
+    };
+}

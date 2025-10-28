@@ -1,20 +1,19 @@
-import { QRPopup } from "@point_of_sale/app/components/popups/qr_code_popup/qr_code_popup";
+import { QRCodePopup } from "@point_of_sale/app/components/popups/qr_code_popup/qr_code_popup";
 import { patch } from "@web/core/utils/patch";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
-patch(QRPopup.prototype, {
+patch(QRCodePopup.prototype, {
     setup() {
         super.setup(...arguments);
         this.orm = useService("orm");
     },
 
-    async _confirm() {
+    async confirm(ev) {
         // Verify whether the payment has been recieved by QRIS
 
         this.setButtonsDisabled(true);
-
         const pm_line = this.props.line;
         let result;
 
@@ -41,6 +40,6 @@ patch(QRPopup.prototype, {
             return false;
         }
         this.setButtonsDisabled(false);
-        return super._confirm();
+        return super.confirm(ev);
     },
 });

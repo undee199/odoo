@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="l10n_in_pos.QRCodePopup" t-inherit="point_of_sale.QRCodePopup" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('supported-method-icons')]" position="before">
+            <div t-if="props.paymentMethod?.upi_id" class="mt-1">
+                <span class="text-muted">UPI Id: <t t-out="props.paymentMethod.upi_id"/></span>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,24 +1,31 @@
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { _t } from "@web/core/l10n/translation";
+import { Dialog } from "@web/core/dialog/dialog";
+import { Component } from "@odoo/owl";
 
-export class QRPopup extends ConfirmationDialog {
-    static template = "point_of_sale.QRConfirmationDialog";
+export class QRCodePopup extends Component {
+    static template = "point_of_sale.QRCodePopup";
+    static components = { Dialog };
     static props = {
-        ...ConfirmationDialog.props,
-        line: Object,
-        order: Object,
-        qrCode: String,
-    };
-    static defaultProps = {
-        ...ConfirmationDialog.defaultProps,
-        confirmLabel: _t("Confirm Payment"),
-        cancelLabel: _t("Cancel Payment"),
-        title: _t("QR Code Payment"),
+        amount: { type: String },
+        close: { type: Function },
+        getPayload: { type: Function, optional: true, default: false },
+        isCustomerDisplay: { type: Boolean, optional: true, default: false },
+        line: { type: Object, optional: true, default: {} },
+        paymentMethod: { type: Object, optional: true, default: {} },
+        qrCode: { type: String },
     };
 
-    setup() {
-        super.setup();
-        this.props.body = _t("Please scan the QR code with %s", this.props.title);
-        this.amount = this.env.utils.formatCurrency(this.props.line.amount);
+    getDataURI(data) {
+        return `data:image/png;base64,${data}`;
+    }
+
+    confirm(ev) {
+        this.props.getPayload(ev);
+        this.props.close();
+    }
+
+    setButtonsDisabled(disabled) {
+        for (const button of [...document.querySelectorAll(".modal-content button")]) {
+            button.disabled = disabled;
+        }
     }
 }

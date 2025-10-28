@@ -11,7 +11,6 @@ import { registry } from "@web/core/registry";
 
 function isQRDisplayedinDialog() {
     return [
-        Dialog.is({ title: "QR Code" }),
         {
             content: "Verify QR image is displayed",
             trigger: ".modal-content img[src^='data:image/png;base64,']",
@@ -28,11 +27,6 @@ function addProductandPay() {
 
         PaymentScreen.totalIs("48"),
         PaymentScreen.clickPaymentMethod("QR Code", true, { amount: "48" }),
-        {
-            content: "Display QR Code Payment dialog",
-            trigger: ".button.send_payment_request.highlight",
-            run: "click",
-        },
     ].flat();
 }
 
@@ -58,7 +52,7 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPayment", {
             Dialog.confirm("Open Register"),
             addProductandPay(),
             isQRDisplayedinDialog(),
-            Dialog.cancel(),
+            Dialog.cancelQRDialog(),
             PaymentScreen.validateButtonIsHighlighted(false),
             {
                 content: "Retry to display QR Code Payment dialog",
@@ -66,7 +60,7 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPayment", {
                 run: "click",
             },
             isQRDisplayedinDialog(),
-            Dialog.confirm(),
+            Dialog.confirmQRDialog(),
             {
                 content: "Immediately at the receipt screen.",
                 trigger: '.receipt-screen .button.next.highlight:contains("New Order")',
@@ -87,14 +81,9 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPaymentSwiss", {
             ProductScreen.clickPayButton(),
             PaymentScreen.totalIs("48"),
             PaymentScreen.clickPaymentMethod("QR Code", true, { amount: "48" }),
-            {
-                content: "Display QR Code Payment dialog",
-                trigger: ".button.send_payment_request.highlight",
-                run: "click",
-            },
             PaymentScreen.validateButtonIsHighlighted(false),
             isQRDisplayedinDialog(),
-            Dialog.confirm(),
+            Dialog.confirmQRDialog(),
             {
                 content: "Immediately at the receipt screen.",
                 trigger: '.receipt-screen .button.next.highlight:contains("New Order")',

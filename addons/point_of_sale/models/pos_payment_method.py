@@ -62,6 +62,7 @@ class PosPaymentMethod(models.Model):
         help='Type of QR-code to be generated for this payment method.',
     )
     hide_qr_code_method = fields.Boolean(compute='_compute_hide_qr_code_method')
+    qr_code_method_icon_ids = fields.Many2many('ir.attachment', string='QR Code Method Icons', store=True)
 
     @api.model
     def get_provider_status(self, modules_list):
@@ -75,7 +76,7 @@ class PosPaymentMethod(models.Model):
 
     @api.model
     def _load_pos_data_fields(self, config):
-        return ['id', 'name', 'is_cash_count', 'use_payment_terminal', 'split_transactions', 'type', 'image', 'sequence', 'payment_method_type', 'default_qr']
+        return ['id', 'name', 'is_cash_count', 'use_payment_terminal', 'split_transactions', 'type', 'image', 'sequence', 'payment_method_type', 'default_qr', 'qr_code_method_icon_ids']
 
     @api.depends('type', 'payment_method_type')
     def _compute_hide_use_payment_terminal(self):
@@ -86,7 +87,7 @@ class PosPaymentMethod(models.Model):
     @api.depends('payment_method_type')
     def _compute_hide_qr_code_method(self):
         for payment_method in self:
-            payment_method.hide_qr_code_method = payment_method.payment_method_type != 'qr_code' or len(self.env['res.partner.bank'].get_available_qr_methods_in_sequence()) == 1
+            payment_method.hide_qr_code_method = payment_method.payment_method_type != 'qr_code' or len(self.env['res.partner.bank'].get_available_qr_methods_in_sequence()) == 0
 
     @api.onchange('payment_method_type')
     def _onchange_payment_method_type(self):
