@@ -107,3 +107,8 @@ class ChangeProductionQty(models.TransientModel):
         self.mo_id.filtered(lambda mo: mo.state in ['confirmed', 'progress']).move_raw_ids._trigger_scheduler()
 
         return {}
+
+    def split_mo(self):
+        if self.mo_id.qty_producing >= self.mo_id.product_qty:
+            raise UserError(_("Set a quantity that is smaller than the intial demand to split the manufacturing order."))
+        self.mo_id._split_productions()
