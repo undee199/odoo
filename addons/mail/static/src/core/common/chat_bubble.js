@@ -8,9 +8,10 @@ import { useHover } from "@mail/utils/common/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { CountryFlag } from "@mail/core/common/country_flag";
 import { isMobileOS } from "@web/core/browser/feature_detection";
+import { MessagePreviewPrefix } from "@mail/core/common/message_preview_prefix";
 
 class ChatBubblePreview extends Component {
-    static components = { MessageSeenIndicator };
+    static components = { MessageSeenIndicator, MessagePreviewPrefix };
     static props = ["chatWindow", "close"];
     static template = "mail.ChatBubblePreview";
 
