@@ -1,82 +1,67 @@
 import { ProductCatalogKanbanController } from "@product/product_catalog/kanban_controller";
-import { onWillStart, useState, useSubEnv } from "@odoo/owl";
+import { useSubEnv, useEnv } from "@odoo/owl";
 import { useDebounced } from "@web/core/utils/timing";
-import { useBus } from "@web/core/utils/hooks";
 
-/* Controller reacts to most UI events on product catalog view (eg. next page, filters, suggestion changes),
- * pass suggestion inputs to backend through context, and reorders kanban records based on backend computations.
- * Eg. Toggle suggest OFF -> loose suggest ctx -> product.suggested_qty set to 0 -> re-render normal catalog
- * Context passed to product.product AND purchase.order (see ./kaban_model.js) because record card is based on
- * both product.product (eg. monthly demand, forecast) and purchase.order (card highlighted, Add button) */
 export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanbanController {
     setup() {
         super.setup();
-        this.state = useState({
-            numberOfDays: this.props.context.vendor_suggest_days,
-            basedOn: this.props.context.vendor_suggest_based_on,
-            percentFactor: this.props.context.vendor_suggest_percent,
-            poState: this.props.context.po_state,
-            totalEstimatedPrice: 0.0,
+        this.suggest = useEnv().suggest;
+        this._computeTotalEstimatedPrice = useEnv()._computeTotalEstimatedPrice;
+        Object.assign(this.suggest, {
             currencyId: this.props.context.product_catalog_currency_id,
             digits: this.props.context.product_catalog_digits,
+            poState: this.props.context.product_catalog_order_state,
             vendorName: this.props.context.vendor_name,
-            suggestToggle: this._loadSuggestToggleState(),
+            warehouse_id: this.props.context.warehouse_id,
         });
-
-        onWillStart(async () => {
-            this._baseContext = { ...this.model.config.context }; // For resetting when suggest is off
-            if (this.state.suggestToggle.isOn) {
-                this._debouncedKanbanRecompute();
-            }
-        });
-
-        /* Pass context to backend and reload front-end with computed values
-         * using a 300ms delay to avoid rendering entire kanban on each digit change */
-        this._debouncedKanbanRecompute = useDebounced(async () => {
-            this.model.config.context = this._getCatalogContext();
-            await this.model.root.load({}); // Reload the Kanban with ctx
-
-            if (this.state.suggestToggle.isOn) {
-                const product_prices = await this.orm.searchRead(
-                    "product.product",
-                    this.model.config.domain,
-                    ["suggest_estimated_price"],
-                    { context: this._getCatalogContext() }
-                );
-                this.state.totalEstimatedPrice = product_prices.reduce(
-                    (sum, p) => sum + Number(p.suggest_estimated_price || 0),
-                    0
-                );
-                await this._reorderKanbanGrid();
-            }
-        }, 300); // Enough to type eg. 110 in percent input without rendering 3 times
-
-        /* Recompute Kanban on filter changes (incl. sidebar category filters)
-         * The "update" triggers a refresh, which can happen before debounce on slow
-         * internet --> pass suggest context to searchModel in case it refreshes first */
-        useBus(this.env.searchModel, "update", () => {
-            this.env.searchModel.globalContext = this._getCatalogContext(); // Check with slow internet before removing
-            this._debouncedKanbanRecompute();
-        });
-
-        const onAddAll = async () => {
-            const ctx = this._filter_add_all_ctx(this._getCatalogContext()); // IMPROVE: Quickfix
-            await this.model.orm.call(
-                "purchase.order",
-                "action_purchase_order_suggest",
-                [ctx["order_id"]],
-                { context: ctx }
-            );
-            this._filterInTheOrder(); // Apply filter to show what was added
-        };
 
         useSubEnv({
-            suggest: this.state,
-            addAllProducts: onAddAll,
-            debouncedKanbanRecompute: this._debouncedKanbanRecompute,
+            addAllProducts: () => this.onAddAll(),
+            toggleSuggest: () => this.toggleSuggest(),
+            reloadKanban: () => this._kanbanReload(),
+            debouncedReloadKanban: useDebounced(async () => {
+                this._kanbanReload();
+            }, 500), // Enough to type eg. 110 in percent input without rendering 3 times
         });
     }
 
+    // Reloads catalog with suggestions
+    async _kanbanReload() {
+        this.env.searchModel.searchPanelInfo.shouldReload = true; // Changing suggestion might change categories available
+        await this.env.searchModel._notify(); // Reload through searchModel with ctx (without double reload)
+        await this._computeTotalEstimatedPrice();
+    }
+
+    /** Add all suggested products to purchase order */
+    async onAddAll() {
+        const { searchModel } = this.env;
+        const { sectionId } = searchModel.selectedSection;
+        const lineCountChange = await this.model.orm.call(
+            "purchase.order",
+            "action_purchase_order_suggest",
+            [this.props.context.product_catalog_order_id],
+            { context: searchModel.globalContext }
+        );
+        searchModel.toggleFilters(["suggested", "products_in_purchase_order"], true);
+        searchModel.trigger("section-line-count-change", {
+            sectionId: sectionId,
+            lineCountChange: lineCountChange,
+        });
+    }
+
+    toggleSuggest() {
+        this.suggest.suggestToggle.isOn = !this.suggest.suggestToggle.isOn;
+        localStorage.setItem(
+            "purchase_stock.suggest_toggle_state",
+            JSON.stringify({ isOn: this.suggest.suggestToggle.isOn })
+        );
+        this.env.searchModel.toggleFilters(
+            ["suggested", "products_in_purchase_order"],
+            this.suggest.suggestToggle.isOn
+        );
+    }
+
+    // Following methods aren't used anymore, they will be removed in 19.1.
     /**
      * Removes inOrderFilter from domain key in passed context, preventing circular domain issues
      * (ie. AddAll impacts what goes in order but shouldn't be impacted by what is in order)
@@ -89,6 +74,17 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             el[0] === "is_in_purchase_order" && el[1] === "=" && el[2] === true ? domain_all : el
         );
         return ctx;
+    }
+
+    /**
+     * Helper to toggle filters on Suggestion feature activation / deactivation
+     * @param {boolean} toggleOn true to activate filters, false to deactivate
+     * @return {none} Triggers a reload if filters didn't change
+     */
+    _toggleSuggestFilters(toggleOn) {
+        const sm = this.env.searchModel;
+        toggleFilters(sm, ["suggested", "products_in_purchase_order"], toggleOn);
+        this._kanbanReload();
     }
 
     /**
@@ -116,7 +112,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
 
     /** On pagination change (eg. left and right arrow) */
     async onUpdatedPager() {
-        this._debouncedKanbanRecompute();
+        this._kanbanReload();
     }
 
     /** Add "In the Order" filter, returning products in PO, if it wasn't already there. */
@@ -130,6 +126,23 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
         if (isActive) {
             sm.toggleSearchItem(inTheOrderFilter.id); // Reapply with new updated values
         }
+        this._kanbanReload();
+    }
+
+    /**
+     * Adds the suggest parameters to context if suggest feature is activated
+     * @returns {Object} base context if suggest is OFF or base + suggest context
+     */
+    _editSuggestContext() {
+        const suggestCtx = {
+            suggest_domain: this.env.searchModel.domain,
+            suggest_based_on: this.state.basedOn,
+            suggest_days: this.state.numberOfDays,
+            suggest_percent: this.state.percentFactor,
+            warehouse_id: this.state.warehouse_id,
+            sectionId: this.env.searchModel.selectedSection.sectionId ?? false,
+        };
+        return editSuggestContext(this._baseContext, this.state.suggestToggle.isOn, suggestCtx);
     }
 
     /**
