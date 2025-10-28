@@ -39,6 +39,7 @@ class WebsiteHTMLTextProcessor(models.AbstractModel):
             html_translated_content={},
             html_hashes_to_tags_and_attributes={},
             html_string_to_wrapping_tags={},
+            html_placeholder_cache={},  # cache initialised to reuse placeholder computations
         )
 
     def _get_processing_cache(self, cache_key):
@@ -230,6 +231,11 @@ class WebsiteHTMLTextProcessor(models.AbstractModel):
         if not html_string or not html_string.strip():
             return self, html_string
 
+        placeholder_cache = self._get_processing_cache('html_placeholder_cache')  # fetch computed placeholders
+        cached_placeholder = placeholder_cache.get(html_string)  # lookup existing placeholder value
+        if cached_placeholder:  # if placeholder was already computed
+            return self, cached_placeholder  # return cached result without recomputation
+
         tree = etree.fromstring(f'<div>{html_string}</div>')
 
         # Identifying one or more wrapping tags that enclose the entire HTML
@@ -295,6 +301,7 @@ class WebsiteHTMLTextProcessor(models.AbstractModel):
         # strip newlines and double-spaces, which would confuse IAP (without
         # this, it does not perform any replacement for some reason).
         result = xml_translate.get_text_content(res.strip())
+        updated_processor = updated_processor._update_processing_cache('html_placeholder_cache', {html_string: result})  # store computed placeholder
         return updated_processor, result
 
     def _format_replacement(self, html_string, generated_content):
@@ -309,7 +316,14 @@ class WebsiteHTMLTextProcessor(models.AbstractModel):
         :return: The text with HTML tags re-applied.
         :rtype: str
         """
-        replacement = generated_content.get(self._compute_placeholder(html_string)[1])
+        placeholder_cache = self._get_processing_cache('html_placeholder_cache')  # retrieve placeholder cache
+        placeholder = placeholder_cache.get(html_string)  # try reuse cached placeholder
+        if not placeholder:  # when placeholder missing from cache
+            _, placeholder = self._compute_placeholder(html_string)  # compute and store via helper
+            placeholder_cache = self._get_processing_cache('html_placeholder_cache')  # refresh local cache copy
+            placeholder = placeholder_cache.get(html_string)  # grab stored placeholder
+
+        replacement = generated_content.get(placeholder)  # fetch generated content for placeholder
         if not replacement:
             return html_string
 
