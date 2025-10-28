@@ -3,7 +3,7 @@ import { localization } from "@web/core/l10n/localization";
 import { evaluateExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
 import { escapeRegExp } from "@web/core/utils/strings";
-import { Operation } from "@web/model/relational_model/operation";
+import { ArithmeticOperation } from "@web/model/relational_model/operation";
 
 // -----------------------------------------------------------------------------
 // Helpers
@@ -36,7 +36,7 @@ function parseOperation(value, parseValueFn) {
     if (match?.groups) {
         const operand = parseValueFn(match.groups.operand);
         const operator = match.groups.operator;
-        return new Operation(operator, operand);
+        return new ArithmeticOperation(operator, operand);
     }
     return false;
 }
@@ -87,7 +87,7 @@ export class InvalidNumberError extends Error {}
  */
 export function parseFloat(value, { allowOperation = false } = {}) {
     const operation = allowOperation ? parseOperation(value, parseFloat) : null;
-    if (operation instanceof Operation) {
+    if (operation instanceof ArithmeticOperation) {
         return operation;
     }
     const thousandsSepRegex = localization.thousandsSep || "";
@@ -141,7 +141,7 @@ export function parseFloatTime(value) {
  */
 export function parseInteger(value, { allowOperation = false } = {}) {
     const operation = allowOperation ? parseOperation(value, parseInteger) : null;
-    if (operation instanceof Operation) {
+    if (operation instanceof ArithmeticOperation) {
         return operation;
     }
     const thousandsSepRegex = localization.thousandsSep || "";
@@ -199,7 +199,7 @@ export function parsePercentage(value) {
  */
 export function parseMonetary(value, { allowOperation = false } = {}) {
     const operation = allowOperation ? parseOperation(value, parseMonetary) : null;
-    if (operation instanceof Operation) {
+    if (operation instanceof ArithmeticOperation) {
         return operation;
     }
     value = value.trim();
