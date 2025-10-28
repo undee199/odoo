@@ -411,3 +411,16 @@ class TestSaleStockMargin(TestStockValuationBase):
         delivery.move_ids.quantity = 10
         delivery.button_validate()
         self.assertEqual(sale_order.order_line.filtered(lambda sol: sol.product_id == product2).purchase_price, 10)
+
+    def test_sale_order_line_zero_quantity(self):
+        sale_order = self._create_sale_order()
+        product = self._create_product()
+        order_line = self._create_sale_order_line(sale_order, product, 1, 100)
+
+        sale_order.action_confirm()
+
+        order_line.write({'product_uom_qty': 0})
+        delivery = sale_order.picking_ids[0]
+
+        self.assertEqual(delivery.move_ids.state, 'cancel')
+        self.assertEqual(delivery.move_ids.quantity, 0.0)

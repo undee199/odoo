@@ -14,7 +14,7 @@ class SaleOrderLine(models.Model):
             product = line.product_id.with_company(line.company_id)
             if not line.has_valued_move_ids():
                 line_ids_to_pass.add(line.id)
-            elif line.product_id and line.product_id.categ_id and line.product_id.categ_id.property_cost_method != 'standard':
+            elif line.product_uom_qty and line.product_id and line.product_id.categ_id and line.product_id.categ_id.property_cost_method != 'standard':
                 # don't overwrite any existing value unless non-standard cost method
                 qty_from_delivery = line.qty_delivered
                 price_unit_from_delivery = line.move_ids.filtered(lambda m: m.state == 'done')._get_price_unit() if qty_from_delivery else 0
