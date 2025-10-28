@@ -135,11 +135,16 @@ class AccountMove(models.Model):
                 # If the sequence/series is not found on Nilvera, add it then retry.
                 if 3009 in error_codes and post_series:
                     self._l10n_tr_nilvera_post_series(endpoint, client)
+                    # The file stream must be reset before retrying; otherwise, the next
+                    # request would send an empty or incomplete XML payload, since the file
+                    # pointer is at EOF after the first read.
+                    xml_file.seek(0)
                     return self._l10n_tr_nilvera_submit_document(xml_file, endpoint, post_series=False)
                 raise UserError(error_message)
             elif response.status_code == 500:
                 raise UserError(_("Server error from Nilvera, please try again later."))
 
+            self.message_post(body=_("The invoice has been successfully sent to Nilvera."))
             self.message_post(body=_("The invoice has been successfully sent to Nilvera."))
 
     def _l10n_tr_nilvera_post_series(self, endpoint, client):
