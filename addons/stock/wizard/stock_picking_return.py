@@ -238,7 +238,8 @@ class StockReturnPicking(models.TransientModel):
     def action_create_exchanges(self):
         """ Create a return for the active picking, then create a return of
         the return for the exchange picking and open it."""
-        action = self.action_create_returns()
+        ctx = dict(self.env.context, from_exchange=True)
+        action = self.with_context(ctx).action_create_returns()
         # For receipts: ignore the procurement and create an exchange directly
         if self.picking_id.picking_type_id.code == 'incoming':
             return_picking = self.env['stock.picking'].browse([action['res_id']])
