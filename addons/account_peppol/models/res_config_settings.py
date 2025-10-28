@@ -70,3 +70,78 @@ class ResConfigSettings(models.TransientModel):
                 }
             }
         return True
+<<<<<<< 198b4a7c154f05ef27e1a68beb3bf247494e6385
+||||||| e4e7efffade8542756e9504820ef4e3e419381b4
+
+    def button_migrate_peppol_registration(self):
+        """
+        Migrates AWAY from Odoo's SMP.
+        If the user is a receiver, they need to request a migration key, generated on the IAP server.
+        The migration key is then displayed in Peppol settings.
+        Currently, reopening after migrating away is not supported.
+        """
+        raise UserError(_("This feature is deprecated. Contact Odoo support if you need a migration key."))
+
+    @handle_demo
+    def button_deregister_peppol_participant(self):
+        """
+        Deregister the edi user from Peppol network
+        """
+        self.ensure_one()
+
+        if self.account_peppol_edi_user:
+            self.account_peppol_edi_user._peppol_deregister_participant()
+        return True
+
+    def button_account_peppol_configure_services(self):
+        wizard = self.env['account_peppol.service.wizard'].create({
+            'edi_user_id': self.account_peppol_edi_user.id,
+            'service_json': self.account_peppol_edi_user._peppol_get_services().get('services'),
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Configure your peppol services',
+            'res_model': 'account_peppol.service.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
+=======
+
+    def button_migrate_peppol_registration(self):
+        """
+        Migrates AWAY from Odoo's SMP.
+        If the user is a receiver, they need to request a migration key, generated on the IAP server.
+        The migration key is then displayed in Peppol settings.
+        Currently, reopening after migrating away is not supported.
+        """
+        raise UserError(_("This feature is deprecated. Contact Odoo support if you need a migration key."))
+
+    @handle_demo
+    def button_deregister_peppol_participant(self):
+        """
+        Deregister the edi user from Peppol network
+        """
+        self.ensure_one()
+
+        if self.account_peppol_edi_user:
+            self.account_peppol_edi_user._peppol_deregister_participant()
+        return True
+
+    # Note: Deprecated; the button is permanently invisible.
+    # Disabling services can lead to complicance issues and is not necessary
+    # since all existing services should just work.
+    def button_account_peppol_configure_services(self):
+        wizard = self.env['account_peppol.service.wizard'].create({
+            'edi_user_id': self.account_peppol_edi_user.id,
+            'service_json': self.account_peppol_edi_user._peppol_get_services().get('services'),
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Configure your peppol services',
+            'res_model': 'account_peppol.service.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
+>>>>>>> 2734de7ea660831ff765ed37593eb5424ddd9301
