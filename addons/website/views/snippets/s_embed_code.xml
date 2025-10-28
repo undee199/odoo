@@ -37,10 +37,34 @@
 </template>
 
 <!-- Snippet assets -->
+<<<<<<< 050b63696f1502279a3f8dd841ec7fe0f66a53fc
 <record id="website.s_embed_code_000_scss" model="ir.asset">
     <field name="name">Embed Code 000 SCSS</field>
     <field name="bundle">web.assets_frontend</field>
     <field name="path">website/static/src/snippets/s_embed_code/000.scss</field>
 </record>
+||||||| 2c87f3b2b397f268f0e50cb73cd81de992ddd42e
+<record id="website.s_embed_code_000_js" model="ir.asset">
+    <field name="name">Embed Code 000 JS</field>
+    <field name="bundle">web.assets_frontend</field>
+    <field name="path">website/static/src/snippets/s_embed_code/000.js</field>
+</record>
+
+<record id="website.s_embed_code_000_scss" model="ir.asset">
+    <field name="name">Embed Code 000 SCSS</field>
+    <field name="bundle">web.assets_frontend</field>
+    <field name="path">website/static/src/snippets/s_embed_code/000.scss</field>
+</record>
+=======
+<asset id="website.s_embed_code_000_js" name="Embed Code 000 JS">
+    <bundle>web.assets_frontend</bundle>
+    <path>website/static/src/snippets/s_embed_code/000.js</path>
+</asset>
+
+<asset id="website.s_embed_code_000_scss" name="Embed Code 000 SCSS">
+    <bundle>web.assets_frontend</bundle>
+    <path>website/static/src/snippets/s_embed_code/000.scss</path>
+</asset>
+>>>>>>> 8086fa56faf13c43e87972ecca2253d6e34ed5fc
 
 </odoo>

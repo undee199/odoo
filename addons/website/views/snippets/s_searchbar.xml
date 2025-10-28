@@ -63,10 +63,34 @@
     <xpath expr="//*[@t-set='so_content_addition_selector']" position="inside" t-translation="off">, .s_searchbar_input</xpath>
 </template>
 
+<<<<<<< 050b63696f1502279a3f8dd841ec7fe0f66a53fc
 <record id="website.s_searchbar_000_xml" model="ir.asset">
     <field name="name">Searchbar 000 XML</field>
     <field name="bundle">web.assets_frontend</field>
     <field name="path">website/static/src/snippets/s_searchbar/000.xml</field>
 </record>
+||||||| 2c87f3b2b397f268f0e50cb73cd81de992ddd42e
+<record id="website.s_searchbar_000_js" model="ir.asset">
+    <field name="name">Searchbar 000 JS</field>
+    <field name="bundle">web.assets_frontend</field>
+    <field name="path">website/static/src/snippets/s_searchbar/000.js</field>
+</record>
+
+<record id="website.s_searchbar_000_xml" model="ir.asset">
+    <field name="name">Searchbar 000 XML</field>
+    <field name="bundle">web.assets_frontend</field>
+    <field name="path">website/static/src/snippets/s_searchbar/000.xml</field>
+</record>
+=======
+<asset id="website.s_searchbar_000_js" name="Searchbar 000 JS">
+    <bundle>web.assets_frontend</bundle>
+    <path>website/static/src/snippets/s_searchbar/000.js</path>
+</asset>
+
+<asset id="website.s_searchbar_000_xml" name="Searchbar 000 XML">
+    <bundle>web.assets_frontend</bundle>
+    <path>website/static/src/snippets/s_searchbar/000.xml</path>
+</asset>
+>>>>>>> 8086fa56faf13c43e87972ecca2253d6e34ed5fc
 
 </odoo>

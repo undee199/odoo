@@ -2384,21 +2384,31 @@
 </template>
 
 <!-- Effect options -->
-<record id="website.ripple_effect_scss" model="ir.asset">
+<asset id="website.ripple_effect_scss" name="Ripple effect SCSS" active="False">
     <field name="key">website.ripple_effect_scss</field>
-    <field name="name">Ripple effect SCSS</field>
-    <field name="bundle">web.assets_frontend</field>
-    <field name="path">/website/static/src/scss/options/ripple_effect.scss</field>
-    <field name="active" eval="False"/>
-</record>
+    <bundle>web.assets_frontend</bundle>
+    <path>/website/static/src/scss/options/ripple_effect.scss</path>
+</asset>
 
-<record id="website.ripple_effect_js" model="ir.asset">
+<asset id="website.ripple_effect_js" name="Ripple effect JS" active="False">
     <field name="key">website.ripple_effect_js</field>
+<<<<<<< 050b63696f1502279a3f8dd841ec7fe0f66a53fc
     <field name="name">Ripple effect JS</field>
     <field name="bundle">web.assets_frontend</field>
     <field name="path">/website/static/src/interactions/ripple_effect.js</field>
     <field name="active" eval="False"/>
 </record>
+||||||| 2c87f3b2b397f268f0e50cb73cd81de992ddd42e
+    <field name="name">Ripple effect JS</field>
+    <field name="bundle">web.assets_frontend</field>
+    <field name="path">/website/static/src/js/content/ripple_effect.js</field>
+    <field name="active" eval="False"/>
+</record>
+=======
+    <bundle>web.assets_frontend</bundle>
+    <path>/website/static/src/js/content/ripple_effect.js</path>
+</asset>
+>>>>>>> 8086fa56faf13c43e87972ecca2253d6e34ed5fc
 
 <!-- Error and special pages -->
 <template id="website_info" name="Odoo Information">
