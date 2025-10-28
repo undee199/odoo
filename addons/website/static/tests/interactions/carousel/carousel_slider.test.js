@@ -1,7 +1,9 @@
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { queryAll } from "@odoo/hoot-dom";
+import { Deferred, queryAll } from "@odoo/hoot-dom";
 import { enableTransitions } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { CarouselSlider } from "@website/interactions/carousel/carousel_slider";
 
 setupInteractionWhiteList("website.carousel_slider");
 beforeEach(enableTransitions);
@@ -9,6 +11,14 @@ beforeEach(enableTransitions);
 describe.current.tags("interaction_dev");
 
 test("carousel_slider updates min height of carousel items", async () => {
+    const def = new Deferred();
+    patchWithCleanup(CarouselSlider.prototype, {
+        computeMaxHeight() {
+            super.computeMaxHeight();
+            def.resolve();
+        },
+    });
+
     const { core } = await startInteractions(`
         <section>
             <div id="slideshow_sample" class="carousel carousel-dark slide" data-bs-ride="false" data-bs-interval="0">
@@ -51,6 +61,7 @@ test("carousel_slider updates min height of carousel items", async () => {
         </section>
     `);
     const itemEls = queryAll(".carousel-item");
+    await def;
     const minHeight = itemEls[0].style.minHeight;
 
     expect(core.interactions).toHaveLength(1);
