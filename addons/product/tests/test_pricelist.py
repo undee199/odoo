@@ -309,3 +309,11 @@ class TestPricelist(ProductCommon):
         with self.assertRaises(ValidationError):
             # C -> [B -> D -> A -> B -> _, D -> _] (recurs)
             Pricelist.item_ids.create(create_item_vals(pl_b, pl_d))
+
+    def test_pricelist_item_requires_base_for_computation_of_rule_tip(self):
+        pricelist_item = Form(self.sale_pricelist_id.item_ids[0])
+        pricelist_item.compute_price = 'formula'
+        pricelist_item.base = False
+        self.assertEqual(pricelist_item.rule_tip, False)
+        with self.assertRaises(AssertionError):
+            pricelist_item.save()
