@@ -64,6 +64,10 @@ export class DiscussChannel extends Record {
         onDelete: (r) => r?.delete(),
     });
 
+    chat_window = fields.One("ChatWindow", {
+        inverse: "channel",
+    });
+
     /**
      * @returns {boolean} true if the channel was opened, false otherwise
      */
