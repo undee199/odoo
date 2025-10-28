@@ -28,11 +28,18 @@ Activates:
         'data/account_data.xml',
         'data/account_tax_report_data.xml',
         'data/report_paperformat_data.xml',
+        'views/account_move_views.xml',
         'views/report_invoice.xml',
         'views/report_templates_views.xml'
     ],
     'demo': [
         'demo/demo_company.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'l10n_sa/static/src/time_field/time_field.js',
+            'l10n_sa/static/src/time_field/time_field.xml',
+        ],
+    },
     'license': 'LGPL-3',
 }
