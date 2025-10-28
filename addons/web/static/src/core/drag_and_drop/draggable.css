@@ -1,0 +1,35 @@
+.o_draggable {
+    cursor: grab;
+}
+
+.o_draggable_static {
+    user-select: none;
+}
+
+.o_draggable_dragged_element,
+.o_draggable_optimistic {
+    --_min-x: 0vw;
+    --_max-x: 100vw;
+    --_min-y: 0vh;
+    --_max-y: 100vh;
+
+    position: fixed !important;
+    width: var(--_width) !important;
+    height: var(--_height) !important;
+    user-select: none;
+    z-index: 9999;
+}
+
+.o_draggable_dragged_element {
+    left: clamp(var(--_min-x), var(--_x) - var(--_offset-x), var(--_max-x) - var(--_width));
+    top: clamp(var(--_min-y), var(--_y) - var(--_offset-y), var(--_max-y) - var(--_height));
+}
+
+.o_draggable_optimistic {
+    left: var(--_x);
+    top: var(--_y);
+}
+
+.o_draggable_placeholder {
+    visibility: hidden;
+}

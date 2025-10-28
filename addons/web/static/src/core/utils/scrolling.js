@@ -1,19 +1,4 @@
-export function isScrollableX(el) {
-    if (el.scrollWidth > el.clientWidth && el.clientWidth > 0) {
-        return couldBeScrollableX(el);
-    }
-    return false;
-}
-
-export function couldBeScrollableX(el) {
-    if (el) {
-        const overflow = getComputedStyle(el).getPropertyValue("overflow-x");
-        if (/\bauto\b|\bscroll\b/.test(overflow)) {
-            return true;
-        }
-    }
-    return false;
-}
+const R_OVERFLOW_SCROLL = /\bauto\b|\bscroll\b/;
 
 /**
  * Get the closest horizontally scrollable for a given element.
@@ -25,27 +10,13 @@ export function closestScrollableX(el) {
     if (!el) {
         return null;
     }
-    if (isScrollableX(el)) {
-        return el;
-    }
-    return closestScrollableX(el.parentElement);
-}
-
-export function isScrollableY(el) {
-    if (el && el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
-        return couldBeScrollableY(el);
-    }
-    return false;
-}
-
-export function couldBeScrollableY(el) {
-    if (el) {
-        const overflow = getComputedStyle(el).getPropertyValue("overflow-y");
-        if (/\bauto\b|\bscroll\b/.test(overflow)) {
-            return true;
+    while (el) {
+        if (isScrollableX(el)) {
+            return el;
         }
+        el = el.parentElement;
     }
-    return false;
+    return el;
 }
 
 /**
@@ -58,10 +29,59 @@ export function closestScrollableY(el) {
     if (!el) {
         return null;
     }
-    if (isScrollableY(el)) {
-        return el;
+    while (el) {
+        if (isScrollableY(el)) {
+            return el;
+        }
+        el = el.parentElement;
     }
-    return closestScrollableY(el.parentElement);
+    return el;
+}
+
+/**
+ * @param {HTMLElement} el
+ */
+export function couldBeScrollableX(el) {
+    if (el) {
+        const overflow = getComputedStyle(el).getPropertyValue("overflow-x");
+        if (R_OVERFLOW_SCROLL.test(overflow)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @param {HTMLElement} el
+ */
+export function couldBeScrollableY(el) {
+    if (el) {
+        const overflow = getComputedStyle(el).getPropertyValue("overflow-y");
+        if (R_OVERFLOW_SCROLL.test(overflow)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @param {HTMLElement} el
+ */
+export function isScrollableX(el) {
+    if (el.scrollWidth > el.clientWidth && el.clientWidth > 0) {
+        return couldBeScrollableX(el);
+    }
+    return false;
+}
+
+/**
+ * @param {HTMLElement} el
+ */
+export function isScrollableY(el) {
+    if (el && el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
+        return couldBeScrollableY(el);
+    }
+    return false;
 }
 
 /**
