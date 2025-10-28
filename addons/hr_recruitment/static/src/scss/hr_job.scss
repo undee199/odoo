@@ -58,10 +58,6 @@
             .o_hr_recruitment_kanban_card_large_screen {
                 display: none;    
             }
-
-            .o_kanban_record {
-                margin: 0 0 ($border-width * -1);
-            }
         }
 
         &.o_kanban_ungrouped {
@@ -76,6 +72,10 @@
                 }
             }
         }
+    }
+
+    &.o_hr_recruitment_kanban .o_kanban_grouped .o_kanban_record {
+        margin: 0 0 ($border-width * -1);
     }
 }
 
