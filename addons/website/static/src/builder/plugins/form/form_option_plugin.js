@@ -162,6 +162,7 @@ export class FormOptionPlugin extends Plugin {
             ToggleRequiredAction,
             SetVisibilityAction,
             SetVisibilityDependencyAction,
+            AddOtherOptionAction,
             SetFormCustomFieldValueListAction,
             PropertyAction,
             SetCustomErrorMessageAction,
@@ -535,6 +536,16 @@ export class FormOptionPlugin extends Plugin {
                 field.id = targetEl.id;
             }
         }
+        // Retrieve the preserved state (value and placeholder) of the "Other"
+        // input, if present
+        const fieldRefId = oldFieldEl.querySelector(".s_website_form_label").getAttribute("for");
+        const otherInput = oldFieldEl.querySelector(".o_other_input");
+        const prevState = otherInput
+            ? { value: otherInput.value, placeholder: otherInput.placeholder }
+            : {
+                  placeholder: oldFieldEl.dataset.otherPlaceholder || "Other option...",
+                  value: oldFieldEl.dataset.otherDefault || "",
+              };
 
         // Synchronize the possible values with the fields whose visibility
         // depends on the current field
@@ -558,6 +569,24 @@ export class FormOptionPlugin extends Plugin {
 
         const fieldEl = renderField(field);
         replaceFieldElement(oldFieldEl, fieldEl);
+
+        // Recreate and reinsert the "Other" input field after re-rendering,
+        // preserving its previous state
+        if (fieldEl.dataset.type === "selection" || fieldEl.dataset.type === "many2one") {
+            if (field.records.some((r) => r.id === "__other__")) {
+                const restoredInputEl = document.createElement("input");
+                restoredInputEl.type = "text";
+                restoredInputEl.className = "form-control s_website_form_input o_other_input mt-3";
+                restoredInputEl.setAttribute("placeholder", prevState.placeholder);
+                restoredInputEl.setAttribute("value", prevState.value);
+                const mainInputEl = this.editable
+                    .querySelector(`.s_website_form_label[for=${fieldRefId}]`)
+                    .parentElement.querySelector(".s_website_form_multiple, .form-select");
+                if (mainInputEl) {
+                    mainInputEl.insertAdjacentElement("afterend", restoredInputEl);
+                }
+            }
+        }
     }
     async loadFieldOptionData(fieldEl) {
         const formEl = fieldEl.closest("form");
@@ -1391,14 +1420,55 @@ export class SetVisibilityDependencyAction extends BuilderAction {
         return currentValue === value;
     }
 }
+export class AddOtherOptionAction extends BuilderAction {
+    static id = "addOtherOption";
+    static dependencies = ["websiteFormOption"];
+
+    load(context) {
+        return this.dependencies.websiteFormOption.prepareFields(context);
+    }
+    apply({ editingElement: fieldEl, isPreviewing, loadResult: fields }) {
+        if (!isPreviewing) {
+            const field = getActiveField(fieldEl, { fields });
+            const hasOther = field.records.some((rec) => rec.id === "__other__");
+            if (!hasOther) {
+                field.records.push({
+                    id: "__other__",
+                    display_name: _t("Other"),
+                    selected: false,
+                });
+            } else {
+                field.records = field.records.filter((rec) => rec.id !== "__other__");
+            }
+            this.dependencies.websiteFormOption.replaceField(fieldEl, field, fields);
+        }
+    }
+    isApplied({ editingElement: fieldEl }) {
+        const fields = [];
+        const field = getActiveField(fieldEl, { fields });
+        return field.records.some((rec) => rec.id === "__other__");
+    }
+}
 export class SetFormCustomFieldValueListAction extends BuilderAction {
     static id = "setFormCustomFieldValueList";
-    static dependencies = ["websiteFormOption"];
+    static dependencies = ["websiteFormOption", "builderActions"];
     load(context) {
         return this.dependencies.websiteFormOption.prepareFields(context);
     }
     apply({ editingElement: fieldEl, value, loadResult: fields }) {
         let valueList = JSON.parse(value);
+        const field = getActiveField(fieldEl, { fields });
+        const otherOptionPreviouslyEnabled = field.records?.some(
+            (record) => record?.id === "__other__"
+        );
+        const otherOptionCurrentlySelected = valueList?.some((value) => value?.id === "__other__");
+
+        if (otherOptionPreviouslyEnabled && !otherOptionCurrentlySelected) {
+            // Toggle other option if removed from the list
+            this.dependencies.builderActions
+                .getAction("addOtherOption")
+                .apply({ editingElement: fieldEl, loadResult: fields });
+        }
         if (getSelect(fieldEl)) {
             valueList = valueList.filter((value) => value.id !== "" || value.display_name !== "");
             const hasDefault = valueList.some((value) => value.selected);
@@ -1410,7 +1480,6 @@ export class SetFormCustomFieldValueListAction extends BuilderAction {
                 });
             }
         }
-        const field = getActiveField(fieldEl, { fields });
         field.records = valueList;
         this.dependencies.websiteFormOption.replaceField(fieldEl, field, fields);
     }

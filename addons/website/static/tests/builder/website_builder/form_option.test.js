@@ -368,3 +368,26 @@ test("Changing max files number option updates file input 'multiple' attribute",
     expect(":iframe input[type=file]").toHaveAttribute("data-max-files-number", "1");
     expect(":iframe input[type=file]").not.toHaveAttribute("multiple");
 });
+
+test("should display an input field when 'Add Other' option is enabled", async () => {
+    onRpc("get_authorized_fields", () => ({}));
+    await setupWebsiteBuilderWithSnippet("s_title_form");
+    await contains(":iframe .s_website_form_input").click();
+    await contains(".o_we_bg_brand_primary").click();
+    expect(":iframe [name='Custom Text']").toHaveCount(1);
+    await contains("[id='type_opt']").click();
+    await animationFrame();
+    await contains("[data-action-value='many2one']").click();
+    expect(":iframe select option").toHaveCount(3);
+    await contains(":iframe .s_website_form_field[data-type='many2one'").click();
+    await contains(
+        "[data-container-title='Field'] [data-label='Add Other'] [data-action-id='addOtherOption'] input"
+    ).click();
+    expect(".o_we_table_wrapper tr").toHaveCount(4);
+    expect(":iframe select option").toHaveCount(4);
+    expect(":iframe .o_other_input").toHaveCount(1);
+    await contains("[data-container-title='Field'] [data-label='Placeholder'] input").edit(
+        "Other input placeholder"
+    );
+    expect(":iframe .o_other_input").toHaveAttribute("placeholder", "Other input placeholder");
+});

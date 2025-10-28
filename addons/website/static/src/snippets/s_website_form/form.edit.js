@@ -23,6 +23,13 @@ export class FormEdit extends Interaction {
                 el.value = format(DateTime.fromSeconds(parseInt(value)));
             }
         }
+        // Ensure all "Other" input fields are visible in edit mode for modification
+        const otherInputEls = this.el.querySelectorAll(".o_other_input");
+        for (const otherInputEl of otherInputEls) {
+            if (otherInputEl.classList.contains("d-none")) {
+                otherInputEl.classList.remove("d-none");
+            }
+        }
     }
 
     // Todo: remove in master
@@ -33,6 +40,17 @@ export class FormEdit extends Interaction {
         return Object.keys(this.dataForValues)
             .map(name => this.el.querySelector(`[name="${CSS.escape(name)}"]`))
             .filter(dataForValuesFieldEl => dataForValuesFieldEl && dataForValuesFieldEl.name !== "email_to");
+    }
+
+    destroy() {
+        const otherInputEls = this.el.querySelectorAll(".o_other_input");
+        if (otherInputEls.length) {
+            otherInputEls.forEach((input) => {
+                input.classList.add("d-none");
+                // Remove name to avoid duplicate submission
+                input.removeAttribute("name");
+            });
+        }
     }
 }
 

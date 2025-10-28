@@ -41,6 +41,9 @@ export class Form extends Interaction {
             })
         },
         "input[type=file]": { "t-on-change": this.changeFile },
+        "select.form-select, div.s_website_form_multiple": {
+            "t-on-change": this.changeSelect,
+        },
         "input.o_add_files_button": { "t-on-click": this.clickAddFilesButton },
         ".s_website_form_field[data-type=binary]": { "t-on-click": this.clickFileDelete }, // delegate on ".o_file_delete"
         ".s_website_form_field": {
@@ -71,6 +74,18 @@ export class Form extends Interaction {
         this.disableDateTimePickers = [];
         this.preFillValues = {};
         this.lastFormData = this.getFormDataIncludingDisabledFields(this.el);
+        // Show the "Other" input box for fields with a default selection of
+        // "Other" option
+        for (const fieldEl of this.el.querySelectorAll(".s_website_form_field")) {
+            const selectEl = fieldEl.querySelector("select.form-select");
+            const radioContainer = fieldEl.querySelector(".s_website_form_multiple");
+
+            if (selectEl || radioContainer) {
+                this.changeSelect({
+                    currentTarget: selectEl || radioContainer || fieldEl,
+                });
+            }
+        }
     }
 
     async willStart() {
@@ -287,6 +302,15 @@ export class Form extends Interaction {
         const formFields = [];
         new FormData(this.el).forEach((value, key) => {
             const inputElement = this.el.querySelector(`[name="${CSS.escape(key)}"]`);
+            // Override the value with the user-provided input when "Other" is
+            // selected
+            if (value === "__other__") {
+                const container = inputElement.closest(".s_website_form_field");
+                const otherInput = container?.querySelector(".o_other_input:not(.d-none)");
+                if (otherInput?.value.trim()) {
+                    value = otherInput.value.trim();
+                }
+            }
             if (inputElement && inputElement.type !== 'file') {
                 formFields.push({ name: key, value: value });
             }
@@ -478,6 +502,7 @@ export class Form extends Interaction {
 
     checkErrorFields(errorFields) {
         let formValid = true;
+        let firstInvalidInput = null;
         // Loop on all fields
         for (const fieldEl of this.el.querySelectorAll(".form-field, .s_website_form_field")) { // !compatibility
             // FIXME that seems broken, "for" does not contain the field
@@ -561,8 +586,16 @@ export class Form extends Interaction {
                     });
                     popover.show();
                 }
+                if (!firstInvalidInput) {
+                    firstInvalidInput = invalidInputs[0] || controlEls[0];
+                }
                 formValid = false;
             }
+        }
+        // Highlight the first invalid field
+        if (!formValid && firstInvalidInput) {
+            firstInvalidInput.focus();
+            firstInvalidInput.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return formValid;
     }
@@ -923,7 +956,35 @@ export class Form extends Interaction {
         // Update the input files.
         fileInputEl.files = fileInputEl.fileList.files;
     }
+    changeSelect(ev) {
+        const target = ev?.currentTarget;
+        if (!target) {
+            return;
+        }
 
+        let selectedValue;
+        let otherInput;
+
+        // Case 1: SELECT element
+        if (target.tagName === "SELECT") {
+            selectedValue = target.value;
+            otherInput = target.parentElement.querySelector(".o_other_input");
+        }
+
+        // Case 2: RADIO inside .s_website_form_multiple
+        else if (target.classList.contains("s_website_form_multiple")) {
+            const radioChecked = target.querySelector("input[type='radio']:checked");
+            selectedValue = radioChecked?.value;
+            otherInput = target.parentElement.querySelector(".o_other_input");
+        }
+
+        // Apply visibility + required toggle if we found the input
+        if (otherInput) {
+            const show = selectedValue === "__other__";
+            otherInput.classList.toggle("d-none", !show);
+            otherInput.toggleAttribute("required", show);
+        }
+    }
     /**
      * Called when a file is deleted by clicking on the cross on the block
      * describing it.
