@@ -199,3 +199,15 @@ class AccountMoveSend(models.AbstractModel):
                     invoice._l10n_tr_nilvera_submit_einvoice(xml_file, customer_alias)
                 else:   # E-Archive
                     invoice._l10n_tr_nilvera_submit_earchive(xml_file)
+
+    @api.model
+    def _postprocess_invoice_ubl_xml(self, invoice, invoice_data):
+        """
+        Including the PDF in the UBL as an AdditionalDocumentReference is a standard for UBL 2.1
+        But UBL TR (Turkey) does not accept the attachment, so we skip this for ubl_tr
+        """
+
+        if invoice.partner_id.invoice_edi_format == 'ubl_tr':
+            return
+
+        return super()._postprocess_invoice_ubl_xml(invoice, invoice_data)
