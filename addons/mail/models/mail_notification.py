@@ -122,7 +122,7 @@ class MailNotification(models.Model):
         """Returns only the notifications to show on the web client."""
         def _filter_unimportant_notifications(notif):
             if notif.notification_status in ['bounce', 'exception', 'canceled'] \
-                    or notif.res_partner_id.partner_share or notif.mail_email_address:
+                    or notif.res_partner_id.partner_share or (not notif.res_partner_id and notif.mail_email_address):
                 return True
             subtype = notif.mail_message_id.subtype_id
             return not subtype or subtype.track_recipients
