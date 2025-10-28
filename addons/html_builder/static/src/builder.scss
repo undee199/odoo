@@ -1,3 +1,13 @@
+.o_web_client.o_builder_open {
+    @media (display-mode: browser) {
+        overflow: hidden;
+    }
+    // For iOS devices
+    @supports (-webkit-touch-callout: none) {
+        overflow: hidden;
+    }
+}
+
 .o-snippets-menu {
     background-color: $o-we-bg-darker;
     font-family: $o-we-font-family;
