@@ -279,7 +279,7 @@
     </template>
 
     <template id="portal_my_details" inherit_id="portal.portal_my_details">
-        <div name="address_details" position="inside">
+        <div name="form_details" position="inside">
             <t t-if="len(invoice_sending_methods) > 1 and invoice_edi_format">
                 <div class="col-12 d-none d-xl-block">
                     <small class="form-text text-muted">
