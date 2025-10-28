@@ -528,13 +528,26 @@ class AccountChartTemplate(models.AbstractModel):
             if model in data:
                 data[model] = data.pop(model)
 
-        if data.get('res.company', {}).get(company.id):
-            # Filter out default values that we don't want to ignore if the field is not present, in any case.
-            company_data_to_filter = {'account_production_wip_account_id', 'account_production_wip_overhead_account_id'}
-            # Remove data of unknown fields present in the company template
-            for fname in list(data['res.company'][company.id]):
-                if fname not in company._fields and (not self.env.context.get('l10n_check_fields_complete') or fname in company_data_to_filter):
-                    del data['res.company'][company.id][fname]
+        # Exclude data of unknown fields present in the template
+        for model_name, records in data.items():
+            for record in records.values():
+                excludable_keys = record.keys()
+                if self.env.context.get('l10n_check_fields_complete'):
+                    if model_name == 'res.company':
+                        excludable_keys = {'account_production_wip_account_id', 'account_production_wip_overhead_account_id'}
+                    else:  # no keys can be excluded from the current model
+                        break
+
+                keys_to_delete = []
+                for key in record:
+                    if key == '__translation_module__':
+                        continue
+
+                    fname = key.split('@')[0] if '@' in key else key
+                    if fname not in self.env[model_name]._fields and key in excludable_keys:
+                        keys_to_delete.append(key)
+                for key in keys_to_delete:
+                    del record[key]
 
         # Translate the untranslatable fields we want to translate anyway
         untranslatable_model_fields = self._get_untranslatable_fields_to_translate()
@@ -1092,6 +1105,10 @@ class AccountChartTemplate(models.AbstractModel):
     # --------------------------------------------------------------------------------
     # Root template functions
     # --------------------------------------------------------------------------------
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        return {self.env.company.id: {}}
 
     @template(model='account.account')
     def _get_account_account(self, template_code):

@@ -328,6 +328,7 @@
 "co_puc_612500","612500","Electricity, gas and water supply","False","expense_direct_cost","Suministro De Electricidad, Gas Y Agua"
 "co_puc_613000","613000","Construction","False","expense_direct_cost","Construccion"
 "co_puc_613500","613500","Wholesale and retail trade","False","expense_direct_cost","Comercio Al Por Mayor Y Al Por Menor"
+"co_puc_613501","613501","Stock Variation","False","expense","Variación de Existencias"
 "co_puc_614000","614000","Hotels and restaurants","False","expense_direct_cost","Hoteles Y Restaurantes"
 "co_puc_614500","614500","Transportation, warehousing and communications","False","expense_direct_cost","Transporte, Almacenamiento Y Comunicaciones"
 "co_puc_615000","615000","Financial activity","False","expense_direct_cost","Actividad Financiera"
