@@ -1,0 +1,252 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_za
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-28 16:33+0000\n"
+"PO-Revision-Date: 2025-10-28 16:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_za
+#: model:ir.model,name:l10n_za.model_account_chart_template
+msgid "Account Chart Template"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.column,name:l10n_za.tax_report_balance
+msgid "Balance"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT14
+msgid "PT14"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT14A
+msgid "PT14A"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT15
+msgid "PT15"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT15A
+msgid "PT15A"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT16
+msgid "PT16"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT17
+msgid "PT17"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_PT18
+msgid "PT18"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST1
+msgid "ST1"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST10
+msgid "ST10"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST12
+msgid "ST12"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST1A
+msgid "ST1A"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST2
+msgid "ST2"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST2A
+msgid "ST2A"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST3
+msgid "ST3"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST5
+msgid "ST5"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.account.tag,name:l10n_za.tag_ST7
+msgid "ST7"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report,name:l10n_za.tax_report
+msgid "Tax Report"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_accomodation_exceeding_28_days
+msgid "VAT on Accomodation exceeding 28 days"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_accomodation_under_28_days
+msgid "VAT on Accomodation under 28 days"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.second_hand_goods_export
+msgid "[10] Base Amount: Change in use and export of second-hand goods"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_plus_base_of_second_hand_goods_export
+msgid "[10] Change in use and export of second-hand goods"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_second_hand_goods_export
+msgid "[11] x 15 / (100 + 15)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.other_imported_services
+msgid "[12] Other and imported services"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.total_output_tax
+msgid "[13] Total A: TOTAL OUTPUT TAX (4 + 4A + 9 + 11 + 12)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.capital_goods_imported
+msgid "[14A] Capital Goods imported by you"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.capital_goods_services_supplied
+msgid "[14] Capital Goods and/or services supplied to you"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.other_goods_imported
+msgid "[15A] Other goods imported by you (not Capital Goods)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.other_goods_services_supplied
+msgid "[15] Other goods and/or services supplied to you (not Capital Goods)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.change_in_use
+msgid "[16] Change in Use"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.bad_debts
+msgid "[17] Bad Debts"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.others
+msgid "[18] Other"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.total_input_tax
+msgid "[19] Total B: TOTAL INPUT TAX (14 + 14A + 15 + 15A + 16 + 17 + 18)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.standard_rate_only_capital_goods_service
+msgid "[1A] Standard Rate (Only Capital goods and/or services)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.standard_rate_exclude_capital_goods_service
+msgid ""
+"[1] Standard Rate (Excluding Capital goods and/or services and accomodation)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.total_vat_payable
+msgid "[20] VAT PAYABLE/REFUNDABLE (Total A - Total B)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.zero_rate_only_goods_exported
+msgid "[2A] Zero Rate (Only goods exported)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.zero_rate_exclude_goods_exported
+msgid "[2] Zero Rate (excluding goods exported)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.exempt_and_non_supplies
+msgid "[3] Exempt and Non supplies"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_standard_rate_only_capital_goods_service
+msgid "[4A] x 15/ (100 + 15)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_standard_rate_exclude_capital_goods_service
+msgid "[4] x 15/ (100 + 15)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.accomodation_exceeding_28_days
+msgid "[5] Accomodation exceeding 28 days"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.accomodation_exceeding_28_days_60_percent
+msgid "[6] x 60%"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.accomodation_under_28_days
+msgid "[7] Accomodation under 28 days"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.accomodation_28_days
+msgid "[8] Total (6 + 7)"
+msgstr ""
+
+#. module: l10n_za
+#: model:account.report.line,name:l10n_za.vat_on_accomodation_28_days
+msgid "[9] x 15 / 100 "
+msgstr ""
