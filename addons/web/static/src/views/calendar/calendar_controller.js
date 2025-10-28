@@ -233,6 +233,7 @@ export class CalendarController extends Component {
             model: this.model,
             editRecord: this.editRecordInCreation.bind(this),
             title: this.props.context.default_name,
+            onRecordSaved: () => this.model.load(),
         };
     }
 
@@ -244,6 +245,7 @@ export class CalendarController extends Component {
             viewId: this.model.quickCreateFormViewId,
             title: _t("New Event"),
             context,
+            onRecordSaved: () => this.model.load(),
         };
     }
 
