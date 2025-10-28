@@ -12,6 +12,8 @@ import { registry } from "@web/core/registry";
 import { Deferred, KeepLast } from "@web/core/utils/concurrency";
 import { effect } from "@web/core/utils/reactive";
 import { useChildRef, useService } from "@web/core/utils/hooks";
+import { useRecordObserver } from "@web/model/relational_model/utils";
+import { batched } from "@web/core/utils/timing";
 
 export class MassMailingHtmlField extends HtmlField {
     static template = "mass_mailing.HtmlField";
@@ -28,6 +30,15 @@ export class MassMailingHtmlField extends HtmlField {
     };
 
     setup() {
+        // Keep track of the next Record before the `useRecordObserver` callback
+        // in super can be executed, in order to deduct the activeTheme from
+        // the next record just before the Component is patched.
+        let nextRecord = this.props.record;
+        useRecordObserver((record) => {
+            if (record !== nextRecord) {
+                nextRecord = record;
+            }
+        });
         super.setup();
         this.themeService = useService("mass_mailing.themes");
         this.ui = useService("ui");
@@ -68,9 +79,9 @@ export class MassMailingHtmlField extends HtmlField {
             }
         });
 
-        let currentKey;
+        let currentKey = this.state.key;
         effect(
-            (state) => {
+            batched((state) => {
                 if (status(this) === "destroyed") {
                     return;
                 }
@@ -79,16 +90,16 @@ export class MassMailingHtmlField extends HtmlField {
                     // - await the new iframe
                     this.resetIframe();
                     // - ensure that the activeTheme is up to date.
-                    this.updateActiveTheme();
+                    this.updateActiveTheme(nextRecord);
                     currentKey = state.key;
                 }
-            },
+            }),
             [this.state]
         );
 
         // Evaluate if the themeSelector should be displayed
         effect(
-            (state) => {
+            batched((state) => {
                 if (status(this) === "destroyed") {
                     return;
                 }
@@ -105,7 +116,7 @@ export class MassMailingHtmlField extends HtmlField {
                     // Never show the CodeView with the ThemeSelector.
                     state.showCodeView = false;
                 }
-            },
+            }),
             [this.state]
         );
 
@@ -134,9 +145,9 @@ export class MassMailingHtmlField extends HtmlField {
         this.iframeLoaded.resolve(iframeLoaded);
     }
 
-    updateActiveTheme() {
+    updateActiveTheme(record = this.props.record) {
         const getThemeName = () => {
-            const value = this.value;
+            const value = record.data[this.props.name];
             if (!value) {
                 return;
             }
