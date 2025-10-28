@@ -5,18 +5,20 @@ import { CarouselItemHeaderMiddleButtons } from "./carousel_item_header_buttons"
 import { renderToElement } from "@web/core/utils/render";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { withSequence } from "@html_editor/utils/resource";
-import { between } from "@html_builder/utils/option_sequence";
+import { between, after } from "@html_builder/utils/option_sequence";
 import { WEBSITE_BACKGROUND_OPTIONS, BOX_BORDER_SHADOW } from "@website/builder/option_sequence";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 
 export const CAROUSEL_CARDS_SEQUENCE = between(WEBSITE_BACKGROUND_OPTIONS, BOX_BORDER_SHADOW);
 
 const carouselWrapperSelector =
-    ".s_carousel_wrapper, .s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper";
+    ".s_carousel_wrapper, .s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper, .s_carousel_multiple_wrapper";
 const carouselControlsSelector =
     ".carousel-control-prev, .carousel-control-next, .carousel-indicators";
 
-const carouselItemOptionSelector = ".s_carousel .carousel-item, .s_quotes_carousel .carousel-item, .s_carousel_intro .carousel-item, .s_carousel_cards .carousel-item";
+const carouselClassicItemOptionSelector = ".s_carousel .carousel-item, .s_quotes_carousel .carousel-item, .s_carousel_intro .carousel-item, .s_carousel_cards .carousel-item";
+const carouselMultipleItemOptionSelector = ".s_carousel_multiple .carousel-item";
+const carouselItemOptionSelector = carouselClassicItemOptionSelector + ", " + carouselMultipleItemOptionSelector;
 
 export class CarouselOptionPlugin extends Plugin {
     static id = "carouselOption";
@@ -29,7 +31,7 @@ export class CarouselOptionPlugin extends Plugin {
                 template: "website.CarouselOption",
                 selector: "section",
                 exclude:
-                    ".s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper:has(>.s_quotes_carousel_compact)",
+                    ".s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper:has(>.s_quotes_carousel_compact), .s_carousel_multiple_wrapper",
                 applyTo: ":scope > .carousel",
             },
             {
@@ -42,22 +44,44 @@ export class CarouselOptionPlugin extends Plugin {
                 selector: "section",
                 applyTo: ".s_carousel_cards",
             }),
+            withSequence(after(WEBSITE_BACKGROUND_OPTIONS), {
+                template: "website.CarouselMultipleOption",
+                selector: "section",
+                applyTo: ".s_carousel_multiple",
+            }),
         ],
-        builder_header_middle_buttons: {
-            Component: CarouselItemHeaderMiddleButtons,
-            selector: carouselItemOptionSelector,
-            props: {
-                addSlide: (editingElement) => this.addSlide(editingElement),
-                removeSlide: async (editingElement) => {
-                    // Check if the slide is still in the DOM
-                    // TODO: find a more general way to handle target element already removed by an option
-                    if (editingElement.parentElement) {
-                        await this.removeSlide(editingElement.closest(".carousel"));
-                    }
+        builder_header_middle_buttons: [
+            {
+                Component: CarouselItemHeaderMiddleButtons,
+                selector: carouselClassicItemOptionSelector,
+                props: {
+                    addSlide: (editingElement) => this.addSlide(editingElement),
+                    removeSlide: async (editingElement) => {
+                        // Check if the slide is still in the DOM
+                        // TODO: find a more general way to handle target element already removed by an option
+                        if (editingElement.parentElement) {
+                            await this.removeSlide(editingElement.closest(".carousel"));
+                        }
+                    },
+                    applyAction: this.dependencies.builderActions.applyAction,
                 },
-                applyAction: this.dependencies.builderActions.applyAction,
             },
-        },
+            {
+                Component: CarouselItemHeaderMiddleButtons,
+                selector: carouselMultipleItemOptionSelector,
+                props: {
+                    addSlide: (editingElement) => this.addSlide(editingElement),
+                    removeSlide: async (editingElement) => {
+                        // Check if the slide is still in the DOM
+                        // TODO: find a more general way to handle target element already removed by an option
+                        if (editingElement.parentElement) {
+                            await this.removeSlide(editingElement);
+                        }
+                    },
+                    applyAction: this.dependencies.builderActions.applyAction,
+                },
+            },
+        ],
         container_title: {
             selector: carouselItemOptionSelector,
             getTitleExtraInfo: (editingElement) => this.getTitleExtraInfo(editingElement),
@@ -67,6 +91,7 @@ export class CarouselOptionPlugin extends Plugin {
             SlideCarouselAction,
             ToggleControllersAction,
             ToggleCardImgAction,
+            ChangeSlidesToDisplayAction,
         },
         on_cloned_handlers: this.onCloned.bind(this),
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
@@ -107,57 +132,97 @@ export class CarouselOptionPlugin extends Plugin {
     /**
      * Adds a slide.
      *
-     * @param {HTMLElement} editingElement the carousel element.
+     * @param {HTMLElement} editingElement the current carousel-item element.
      */
     async addSlide(editingElement) {
-        // Clone the active item and remove the "active" class.
-        const activeItemEl = editingElement.querySelector(".carousel-item.active");
+        const carouselEl = editingElement.closest(".carousel");
+        const carouselId = carouselEl.getAttribute("id");
+        const isMultipleCarousel = carouselEl.classList.contains("s_carousel_multiple");
+        const itemEls = [...carouselEl.querySelectorAll(".carousel-item")];
+        const editingEl = isMultipleCarousel ? editingElement : editingElement.closest(".carousel");
+        const newLength = itemEls.length + 1;
+        const displayedSlides = Number(getComputedStyle(carouselEl).getPropertyValue("--o-carousel-multiple-items"));
+        const minimumSlideToDisplay = isMultipleCarousel ? displayedSlides : 1;
+
+        // Clone the active or current item and remove the "active" class.
+        const activeItemEl = isMultipleCarousel ? editingElement : editingEl.querySelector(".carousel-item.active");
         const newItemEl = await this.dependencies.clone.cloneElement(activeItemEl, {
             activateClone: false,
         });
         newItemEl.classList.remove("active");
 
-        // Show the controllers (now that there is always more than one item).
-        const controlEls = editingElement.querySelectorAll(carouselControlsSelector);
-        controlEls.forEach((controlEl) => {
-            controlEl.classList.remove("d-none");
-        });
+        if (newLength > minimumSlideToDisplay) {
+            // Show the controllers (now that there is enough slides).
+            const controlEls = carouselEl.querySelectorAll(carouselControlsSelector);
+            controlEls.forEach((controlEl) => {
+                controlEl.classList.remove("d-none");
+            });
+        }
 
         // Add the new indicator.
-        const indicatorsEl = editingElement.querySelector(".carousel-indicators");
+        const indicatorsEl = carouselEl.querySelector(".carousel-indicators");
         const newIndicatorEl = this.document.createElement("button");
-        newIndicatorEl.setAttribute("data-bs-target", "#" + editingElement.id);
+        newIndicatorEl.setAttribute("type", "button");
+        newIndicatorEl.setAttribute("data-bs-target", "#" + carouselId);
         newIndicatorEl.setAttribute("aria-label", _t("Carousel indicator"));
         indicatorsEl.appendChild(newIndicatorEl);
 
-        // Slide to the new item.
-        await this.slide(editingElement, "next");
+        // Slide to the next item.
+        if (isMultipleCarousel) {
+            await this.slide(carouselEl, "next", newItemEl);
+        } else {
+            await this.slide(carouselEl, "next");
+        }
     }
 
     /**
      * Removes the current slide.
      *
-     * @param {HTMLElement} editingElement the carousel element.
+     * @param {HTMLElement} editingElement the current carousel-item element.
      */
     async removeSlide(editingElement) {
-        const itemEls = [...editingElement.querySelectorAll(".carousel-item")];
+        const carouselEl = editingElement.closest(".carousel");
+        const isMultipleCarousel = carouselEl.classList.contains("s_carousel_multiple");
+        const itemEls = [...carouselEl.querySelectorAll(".carousel-item")];
+        const editingEl = isMultipleCarousel ? editingElement : editingElement.closest(".carousel");
         const newLength = itemEls.length - 1;
+        const displayedSlides = getComputedStyle(carouselEl).getPropertyValue("--o-carousel-multiple-items");
+        const minimumSlideToDisplay = isMultipleCarousel ? displayedSlides : 1;
+
         if (newLength > 0) {
-            const activeItemEl = editingElement.querySelector(".carousel-item.active");
-            const activeIndicatorEl = editingElement.querySelector(
-                ".carousel-indicators > .active"
-            );
-            // Slide to the previous item.
-            await this.slide(editingElement, "prev");
+            const activeItemEl = isMultipleCarousel ? editingEl : editingEl.querySelector(".carousel-item.active");
+            const activeItemIndex = Array.from(carouselEl.querySelectorAll(".carousel-item")).indexOf(editingEl);
+            const activeIndicatorEl = isMultipleCarousel ?
+                carouselEl.querySelectorAll(".carousel-indicators button")[activeItemIndex] :
+                editingEl.querySelector(".carousel-indicators > .active");
+
+            if (isMultipleCarousel) {
+                const newSelectedItemEl = activeItemEl.previousElementSibling || activeItemEl.nextElementSibling;
+                const newSelectedIndicatorEl =  activeIndicatorEl.previousElementSibling || activeIndicatorEl.nextElementSibling;
+                const hasActiveClassItemIndex = itemEls.findIndex(item => item.classList.contains("active"));
+                const countAfter = itemEls.length - hasActiveClassItemIndex - 1;
+                if (activeItemEl.classList.contains("active")) {
+                    newSelectedItemEl.classList.add("active");
+                    newSelectedIndicatorEl.classList.add("active");
+                }
+                if (countAfter < displayedSlides && newLength >= displayedSlides) {
+                    await this.slide(carouselEl, "prev", newSelectedItemEl);
+                } else {
+                    await this.dependencies["builderOptions"].setNextTarget(newSelectedItemEl);
+                }
+            } else {
+                // Slide to the previous item.
+                await this.slide(carouselEl, "prev");
+            }
 
             // Remove the carousel item and the indicator.
-            activeItemEl.remove();
-            activeIndicatorEl.remove();
+                activeItemEl.remove();
+                activeIndicatorEl.remove();
 
             // Hide the controllers if there is only one slide left.
-            const controlEls = editingElement.querySelectorAll(carouselControlsSelector);
+            const controlEls = carouselEl.querySelectorAll(carouselControlsSelector);
             controlEls.forEach((controlEl) =>
-                controlEl.classList.toggle("d-none", newLength === 1)
+                controlEl.classList.toggle("d-none", newLength <= minimumSlideToDisplay)
             );
         }
     }
@@ -180,20 +245,30 @@ export class CarouselOptionPlugin extends Plugin {
      *     - "next": the next slide;
      *     - number: a slide number.
      * @param {Element} editingElement the carousel element.
+     * @param {Element} nextTargetElement the next targeted carousel element (optional).
      * @returns {Promise}
      */
-    slide(editingElement, direction) {
+    slide(editingElement, direction, nextTargetElement) {
+        const isMultipleCarousel = editingElement.classList.contains("s_carousel_multiple");
         editingElement.addEventListener("slide.bs.carousel", () => {
             this.slideTimestamp = window.performance.now();
         });
 
         return new Promise((resolve) => {
+            const carouselInnerEl = editingElement.querySelector(".carousel-inner");
+            const slidesElts = editingElement.querySelectorAll(".carousel-item");
+            const slideActive = editingElement.querySelector(".carousel-item.active");
+            const displayedSlides = Number(getComputedStyle(editingElement).getPropertyValue("--o-carousel-multiple-items"));
+            const currentIndex = slideActive ? Array.from(slidesElts).indexOf(slideActive) : -1;
+            let newIndex;
             editingElement.addEventListener("slid.bs.carousel", () => {
                 // slid.bs.carousel is most of the time fired too soon by bootstrap
                 // since it emulates the transitionEnd with a setTimeout. We wait
                 // here an extra 20% of the time before retargeting edition, which
                 // should be enough...
                 const slideDuration = window.performance.now() - this.slideTimestamp;
+                // We need more extra time for s_carousel_multiple
+                const slideDurationMultiplicator = isMultipleCarousel ? 1.5 : 0.2;
                 setTimeout(() => {
                     // Setting the active indicator manually, as Bootstrap could
                     // not do it because the `data-bs-slide-to` attribute is not
@@ -209,10 +284,11 @@ export class CarouselOptionPlugin extends Plugin {
                     activeIndicatorEl.setAttribute("aria-current", "true");
 
                     // Activate the active item.
-                    this.dependencies["builderOptions"].setNextTarget(activeItemEl);
+                    nextTargetElement = nextTargetElement || activeItemEl;
+                    this.dependencies["builderOptions"].setNextTarget(nextTargetElement);
 
                     resolve();
-                }, 0.2 * slideDuration);
+                }, slideDurationMultiplicator * slideDuration);
             }, { once: true });
 
             const carouselInstance = window.Carousel.getOrCreateInstance(editingElement, {
@@ -221,9 +297,30 @@ export class CarouselOptionPlugin extends Plugin {
                 keyboard: false,
             });
             if (typeof direction === "number") {
+                newIndex = isMultipleCarousel ? direction : undefined;
                 carouselInstance.to(direction);
             } else {
-                carouselInstance[direction]();
+                if (isMultipleCarousel) {
+                    if (direction === "prev") {
+                        if(currentIndex <= 0) {
+                            newIndex = slidesElts.length - displayedSlides;
+                        } else {
+                            newIndex = currentIndex -1;
+                        }
+                    } else if (direction === "next") {
+                        if(currentIndex >= slidesElts.length - displayedSlides) {
+                            newIndex = 0;
+                        } else {
+                            newIndex = currentIndex +1;
+                        }
+                    }
+                    carouselInstance.to(newIndex);
+                } else {
+                    carouselInstance[direction]();
+                }
+            }
+            if (isMultipleCarousel) {
+                carouselInnerEl.style.transform = "translateX(calc(((100% - (var(--o-carousel-multiple-items-gap) * (var(--o-carousel-multiple-items) - 1))) / var(--o-carousel-multiple-items) + var(--o-carousel-multiple-items-gap)) * "+ newIndex +" * -1)";
             }
         });
     }
@@ -284,20 +381,28 @@ export class CarouselOptionPlugin extends Plugin {
      * @param {Array<HTMLElement>} itemEls the reordered items
      * @param {String} optionName
      */
-    reorderCarouselItems(activeItemEl, itemEls, optionName) {
+    async reorderCarouselItems(activeItemEl, itemEls, optionName) {
         if (optionName === "Carousel") {
             const carouselEl = activeItemEl.closest(".carousel");
+            const isMultipleCarousel = carouselEl.classList.contains("s_carousel_multiple");
 
             // Replace the content with the new slides.
             const carouselInnerEl = carouselEl.querySelector(".carousel-inner");
             const newCarouselInnerEl = document.createElement("div");
-            newCarouselInnerEl.classList.add("carousel-inner");
-            newCarouselInnerEl.append(...itemEls);
-            carouselInnerEl.replaceWith(newCarouselInnerEl);
+            if (isMultipleCarousel) {
+                // We need to keep the current ".carousel-inner" element to avoid glitch with
+                // the translateX transform.
+                carouselInnerEl.querySelectorAll(".carousel-item").forEach(item => item.remove());
+                carouselInnerEl.append(...itemEls);
+            } else {
+                carouselInnerEl.replaceWith(newCarouselInnerEl);
+                newCarouselInnerEl.append(...itemEls);
+                newCarouselInnerEl.classList.add("carousel-inner");
 
-            // Update the indicators.
-            const newPosition = itemEls.indexOf(activeItemEl);
-            updateCarouselIndicators(carouselEl, newPosition);
+                // Update the indicators.
+                const newPosition = itemEls.indexOf(activeItemEl);
+                updateCarouselIndicators(carouselEl, newPosition);
+            }
 
             // Activate the active slide.
             this.dependencies["builderOptions"].setNextTarget(activeItemEl);
@@ -373,6 +478,21 @@ export class ToggleCardImgAction extends BuilderAction {
         const carouselEl = editingElement.closest(".carousel");
         const cardImgEl = carouselEl.querySelector(".o_card_img_wrapper");
         return !!cardImgEl;
+    }
+}
+
+export class ChangeSlidesToDisplayAction extends BuilderAction {
+    static id="changeSlidesToDisplay";
+    apply({ editingElement, value}) {
+        const carouselInstance = window.Carousel.getOrCreateInstance(editingElement, {
+            ride: false,
+            pause: true,
+            keyboard: false,
+        });
+        // Restart the slider when we change the number of displayed slides.
+        // TODO: force to restart only when we hover others values than the active one.
+        carouselInstance.to(0);
+        updateCarouselIndicators(editingElement, 0)
     }
 }
 
