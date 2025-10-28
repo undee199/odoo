@@ -383,6 +383,7 @@ class StockMove(models.Model):
             if move.product_id.cost_method != 'standard':
                 unit_cost = abs(move._get_price_unit())  # May be negative (i.e. decrease an out move).
             svl_vals = move.product_id._prepare_in_svl_vals(forced_quantity or valued_quantity, unit_cost)
+            svl_vals = move._update_subcontracted_dropshipped_vals(svl_vals)
             svl_vals.update(move._prepare_common_svl_vals())
             if forced_quantity:
                 svl_vals['description'] = 'Correction of %s (modification of past move)' % (move.picking_id.name or move.name)
@@ -640,3 +641,6 @@ class StockMove(models.Model):
     def _get_layer_candidates(self):
         self.ensure_one()
         return self.stock_valuation_layer_ids
+
+    def _update_subcontracted_dropshipped_vals(self, svl_vals):
+        return svl_vals
