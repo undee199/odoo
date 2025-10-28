@@ -39,6 +39,9 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
             run: "clear",
         },
         {
+            trigger: ".o_searchview_input:placeholder-shown",
+        },
+        {
             trigger: ".o-mail-SubChannelList-thread:contains(Sub Channel 99)",
             async run() {
                 await contains(".o-mail-SubChannelList-thread", { count: 31 });
