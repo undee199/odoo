@@ -421,7 +421,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         # categories
 
         Category = request.env['product.public.category']
-        categs_domain = Domain('parent_id', '=', False) & website_domain
+        categs_domain = Domain('parent_id', '=', False) & Domain('not_in_shop', '=', False) & website_domain
         if not self.env.user._is_internal():
             categs_domain &= Domain('has_published_products', '=', True)
         if search:

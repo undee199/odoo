@@ -856,6 +856,12 @@ class ProductTemplate(models.Model):
         attribute_value_dict = options.get('attribute_value_dict')
         if category:
             domains.append([('public_categ_ids', 'child_of', self.env['ir.http']._unslug(category)[1])])
+        else:
+            domains.append([
+                '|',
+                ('public_categ_ids', '=', False),
+                ('public_categ_ids.not_in_shop', '=', False),
+            ])
         if tags:
             if isinstance(tags, str):
                 tags = tags.split(',')
