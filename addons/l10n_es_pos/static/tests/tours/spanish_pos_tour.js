@@ -30,13 +30,11 @@ registry.category("web_tour.tours").add("spanish_pos_tour", {
             Dialog.confirm(),
 
             PaymentScreen.clickInvoiceButton(),
+            PaymentScreen.isInvoiceOptionSelected(),
             PaymentScreen.clickValidate(),
             // verify that the pos requires the selection of a partner
             Dialog.confirm(),
             PartnerList.clickPartner(""),
-
-            PaymentScreen.isInvoiceOptionSelected(),
-            PaymentScreen.clickValidate(),
             {
                 content:
                     "verify that the simplified invoice number does not appear on the receipt, because this order is invoiced, so it does not have a simplified invoice number",
