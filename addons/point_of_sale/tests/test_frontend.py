@@ -3135,6 +3135,12 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.pos_user.write({'lang': 'fr_BE'})
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_add_money_button_with_different_decimal_separator', login="pos_user")
 
+    def test_pos_snooze(self):
+        """Test that the available switch is on for available products
+        and off for snoozed products. """
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('test_pos_snooze')
+
 
 # This class just runs the same tests as above but with mobile emulation
 class MobileTestUi(TestUi):

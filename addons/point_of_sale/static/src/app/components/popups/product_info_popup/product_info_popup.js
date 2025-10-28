@@ -1,6 +1,11 @@
 import { Dialog } from "@web/core/dialog/dialog";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { Component } from "@odoo/owl";
+import { useService } from "@web/core/utils/hooks";
+import { Component, onMounted, onWillUnmount, xml, useState } from "@odoo/owl";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { _t } from "@web/core/l10n/translation";
+
+const { DateTime } = luxon;
 
 export class ProductInfoPopup extends Component {
     static template = "point_of_sale.ProductInfoPopup";
@@ -9,6 +14,32 @@ export class ProductInfoPopup extends Component {
 
     setup() {
         this.pos = usePos();
+        this.dialog = useService("dialog");
+        this.state = useState({ countdown: "", activeSnooze: undefined });
+
+        this.backendDateFormat = "yyyy-MM-dd HH:mm:ss";
+        this.countdownInterval = null;
+        const snoozes = this.pos.config.pos_snooze_ids || [];
+        this.state.activeSnooze = snoozes.find(
+            (snooze) =>
+                snooze.product_template_id?.id == this.props.productTemplate?.id &&
+                snooze.start_time <= DateTime.now().toUTC() &&
+                (snooze.end_time ? snooze.end_time >= DateTime.now().toUTC() : true) &&
+                snooze.pos_config_id?.id == this.pos.config.id
+        );
+
+        onMounted(() => {
+            if (this.state.activeSnooze) {
+                this.updateCountdown();
+                this.countdownInterval = setInterval(() => {
+                    this.updateCountdown();
+                }, 1000);
+            }
+        });
+
+        onWillUnmount(() => {
+            clearInterval(this.countdownInterval);
+        });
     }
     searchProduct(productName) {
         this.pos.setSelectedCategory(0);
@@ -32,5 +63,110 @@ export class ProductInfoPopup extends Component {
         this.pos.data.write("product.template", [this.props.productTemplate.id], {
             is_favorite: !this.props.productTemplate.is_favorite,
         });
+    }
+    updateCountdown() {
+        const now = DateTime.now().toUTC();
+        if (!this.state.activeSnooze.end_time) {
+            this.state.countdown = "next session";
+            return;
+        }
+        const diff = this.state.activeSnooze.end_time.diff(now, ["hours", "minutes", "seconds"]);
+        if (diff.as("seconds") <= 0) {
+            this.state.countdown = "";
+            this.state.activeSnooze = undefined;
+            clearInterval(this.countdownInterval);
+            return;
+        }
+
+        this.state.countdown = diff.toFormat("hh:mm:ss") + " left";
+    }
+    async snooze(hours) {
+        const start_time = DateTime.now().toUTC();
+        const end_time = hours
+            ? start_time.plus({ hours: hours }).toFormat(this.backendDateFormat)
+            : null;
+        const snooze = {
+            start_time: start_time.toFormat(this.backendDateFormat),
+            end_time: end_time,
+            pos_config_id: this.pos.config.id,
+            product_template_id: this.props.productTemplate.id,
+        };
+        const id = (await this.pos.data.create("pos.snooze", [snooze]))[0].id;
+        this.state.activeSnooze = await this.pos.models["pos.snooze"].get(id);
+        this.updateCountdown();
+        this.countdownInterval = setInterval(() => {
+            this.updateCountdown();
+        }, 1000);
+    }
+    openSnoozeDialog() {
+        if (this.state.activeSnooze) {
+            this.dialog.add(ConfirmationDialog, {
+                title: _t("Stop Snooze"),
+                body: _t(
+                    "Do you want to stop the snooze early and make the propduct available again immediately?"
+                ),
+                confirmLabel: _t("Yes"),
+                confirm: () => {
+                    this.pos.data.write("pos.snooze", [this.state.activeSnooze.id], {
+                        end_time: DateTime.now().toUTC().toFormat(this.backendDateFormat),
+                    });
+                    this.state.activeSnooze = undefined;
+                    this.state.countdown = "";
+
+                    clearInterval(this.countdownInterval);
+                },
+                cancelLabel: _t("Cancel"),
+                cancel: () => {},
+            });
+            return;
+        }
+        this.dialog.add(SnoozeDialog, {
+            name: this.props.productTemplate.display_name,
+            onSave: async (hours) => {
+                await this.snooze(hours);
+            },
+        });
+    }
+}
+
+class SnoozeDialog extends Component {
+    static components = { Dialog };
+    static props = ["close", "name", "onSave"];
+    static template = xml`
+        <Dialog size="'md'">
+            <t t-set-slot="header">
+                <h3>
+                    Make
+                    <t t-esc="this.props.name" />
+                    unavailable for:
+                </h3>
+            </t>
+            <div class="btn-group btn-group-lg d-flex gap-2 lh-lg" role="group">
+                <input type="radio" class="btn-check" name="btnradio" id="1hour" t-on-click="() => this.select(1)" checked="true"/>
+                <label class="btn btn-outline-primary" for="1hour">1 Hour</label>
+                <input type="radio" class="btn-check" name="btnradio" id="2hour" t-on-click="() => this.select(2)"/>
+                <label class="btn btn-outline-primary" for="2hour">2 Hour</label>
+                <input type="radio" class="btn-check" name="btnradio" id="4hour" t-on-click="() => this.select(4)"/>
+                <label class="btn btn-outline-primary" for="4hour">4 Hour</label>
+                <input type="radio" class="btn-check" name="btnradio" id="session" t-on-click="() => this.select(0)"/>
+                <label class="btn btn-outline-primary" for="session">Session</label>
+            </div>
+            <t t-set-slot="footer">
+                <div class="d-flex flex-row gap-2 w-100">
+                    <button class="btn btn-primary btn-lg lh-lg w-50" t-on-click="save">Apply</button>
+                    <button class="btn btn-secondary btn-lg lh-lg w-50" t-on-click="props.close">Discard</button>
+                </div>
+            </t>
+        </Dialog>
+    `;
+    setup() {
+        this.state = useState({ hours: 1 });
+    }
+    select(hours) {
+        this.state.hours = hours;
+    }
+    save() {
+        this.props.onSave(this.state.hours);
+        this.props.close();
     }
 }
