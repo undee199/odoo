@@ -184,7 +184,7 @@ class TestTrackData(TestEventOnlineCommon):
             'Track customer should take over existing contact phone value')
 
     def test_prepare_calendar_values(self):
-        today = fields.Datetime.today()
+        today = fields.Datetime.from_string("2025-01-10 10:00:00")
         self.event_0.write({
             'date_begin': today + timedelta(days=1),
             'date_end': today + timedelta(days=15),
@@ -219,13 +219,12 @@ class TestTrackData(TestEventOnlineCommon):
 
             all_timeslot = track_data['time_slots']
             local_tz = pytz.timezone(self.event_0.date_tz or 'UTC')
-            start_datetime = fields.Datetime.from_string(track_start_day).replace(tzinfo=pytz.utc).astimezone(local_tz)
-            end_datetime = fields.Datetime.from_string(track_end_day).replace(tzinfo=pytz.utc).astimezone(local_tz)
-
+            expected_start_datetime = local_tz.localize(datetime(2025, 1, 11, 11, 0, 0))
+            expected_end_datetime = local_tz.localize(datetime(2025, 1, 14, 9, 0, 0))
             # compare tracks start datetime
-            self.assertEqual(next(iter(all_timeslot[track_start_day.date()].keys())), start_datetime, 'Track start datetime')
+            self.assertEqual(next(iter(all_timeslot[track_start_day.date()].keys())), expected_start_datetime, 'Track start datetime')
             # compare tracks end datetime
-            self.assertEqual(list(all_timeslot[track_end_day.date()].keys())[-1], end_datetime, 'Track end datetime')
+            self.assertEqual(list(all_timeslot[track_end_day.date()].keys())[-1], expected_end_datetime, 'Track end datetime')
 
 class TestTrackSuggestions(TestEventOnlineCommon):
 
