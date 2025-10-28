@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="website.age_confirmation.yes_or_no">
+        <div class="o_not_editable d-flex justify-content-center gap-2">
+            <a class="btn btn-primary o_translate_inline flex-fill">Yes</a>
+            <a class="btn btn-secondary o_translate_inline flex-fill">No</a>
+        </div>
+    </t>
+
+    <t t-name="website.age_confirmation.birth_year">
+        <div class="o_not_editable d-flex justify-content-center gap-2">
+            <a class="btn btn-primary o_translate_inline flex-fill">Birth Year</a>
+        </div>
+    </t>
+
+    <t t-name="website.age_confirmation.birth_date">
+        <div class="o_not_editable d-flex justify-content-center gap-2">
+            <a class="btn btn-primary o_translate_inline flex-fill">Birth Date</a>
+        </div>
+    </t>
+</templates>

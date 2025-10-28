@@ -3,9 +3,11 @@ import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { withSequence } from "@html_editor/utils/resource";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { renderToElement } from "@web/core/utils/render";
 
 export const POPUP = SNIPPET_SPECIFIC;
 export const COOKIES_BAR = SNIPPET_SPECIFIC_END;
+export const AGE_VERIFICATION = SNIPPET_SPECIFIC_END;
 
 class PopupOptionPlugin extends Plugin {
     static id = "PopupOption";
@@ -16,12 +18,17 @@ class PopupOptionPlugin extends Plugin {
             withSequence(POPUP, {
                 template: "website.PopupOption",
                 selector: ".s_popup",
-                exclude: "#website_cookies_bar",
+                exclude: "#website_cookies_bar, .o_age_verification_popup",
                 applyTo: ".modal",
             }),
             withSequence(COOKIES_BAR, {
                 template: "website.PopupCookiesOption",
                 selector: ".s_popup#website_cookies_bar",
+                applyTo: ".modal",
+            }),
+            withSequence(AGE_VERIFICATION, {
+                template: "website.ageVerificationOption",
+                selector: ".s_popup.o_age_verification_popup",
                 applyTo: ".modal",
             }),
         ],
@@ -38,6 +45,7 @@ class PopupOptionPlugin extends Plugin {
             SetBackdropAction,
             CopyAnchorAction,
             SetPopupDelayAction,
+            SetAgeConfirmationTemplateAction,
         },
         on_cloned_handlers: this.onCloned.bind(this),
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
@@ -130,6 +138,18 @@ export class SetPopupDelayAction extends BuilderAction {
     }
     getValue({ editingElement }) {
         return editingElement.dataset.showAfter / 1000;
+    }
+}
+export class SetAgeConfirmationTemplateAction extends BuilderAction {
+    static id = "setAgeConfirmationTemplate";
+    apply({ editingElement, value }) {
+        const confirmationEl = editingElement.querySelector("#ageConfirmationPlace");
+        const renderedTemplate = renderToElement(`website.age_confirmation.${value}`);
+        confirmationEl.replaceChildren(renderedTemplate);
+        editingElement.dataset.ageConfirmation = value;
+    }
+    isApplied({ editingElement, value }) {
+        return editingElement.dataset.ageConfirmation === value;
     }
 }
 
