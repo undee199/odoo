@@ -3462,6 +3462,7 @@ class MailThread(models.AbstractModel):
 
                 if new_email and recipients_ids_chunk:
                     notif_create_values += [{
+                        'mail_email_address': new_email.email_to,
                         'mail_mail_id': new_email.id,
                         'res_partner_id': recipient_id,
                         **base_notification_values,
