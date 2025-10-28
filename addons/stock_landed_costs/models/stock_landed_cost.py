@@ -119,7 +119,116 @@ class StockLandedCost(models.Model):
                 'move_type': 'entry',
             }
             for line in cost.valuation_adjustment_lines.filtered(lambda line: line.move_id):
+<<<<<<< 1f5e36c17fb1d20640580c9dc7db67faed7c945a
+||||||| 001abdc154e41e87598faf7040e4beace6aa28d0
+                remaining_qty = sum(line.move_id._get_stock_valuation_layer_ids().mapped('remaining_qty'))
+                linked_layer = line.move_id._get_stock_valuation_layer_ids()
+
+                # Prorate the value at what's still in stock
+                move_qty = line.move_id.product_uom._compute_quantity(line.move_id.quantity, line.move_id.product_id.uom_id)
+                cost_to_add = (remaining_qty / move_qty) * line.additional_landed_cost
+=======
+                line_svls = line.move_id._get_stock_valuation_layer_ids()
+                remaining_qty = sum(line_svls.mapped('remaining_qty'))
+                linked_layer = line.move_id._get_stock_valuation_layer_ids()
+
+                # Prorate the value at what's still in stock
+                move_qty = line.move_id.product_uom._compute_quantity(line.move_id.quantity, line.move_id.product_id.uom_id)
+                cost_to_add = (remaining_qty / move_qty) * line.additional_landed_cost
+>>>>>>> 3d9bab5460e956eb0ae006fc7ad83325266d3ece
                 product = line.move_id.product_id
+<<<<<<< 1f5e36c17fb1d20640580c9dc7db67faed7c945a
+||||||| 001abdc154e41e87598faf7040e4beace6aa28d0
+                if not cost.company_id.currency_id.is_zero(cost_to_add):
+                    vals_list = []
+                    if line.move_id.product_id.lot_valuated:
+                        for lot_id, sml in line.move_id.move_line_ids.grouped('lot_id').items():
+                            if not lot_id.quantity_svl:
+                                continue
+                            lot_layer = linked_layer.filtered(lambda l: l.lot_id == lot_id)[:1]
+                            value = cost_to_add * lot_id.quantity_svl / remaining_qty
+                            if product.cost_method in ['average', 'fifo']:
+                                cost_to_add_bylot[product][lot_id] += value
+                            vals_list.append({
+                                'value': value,
+                                'unit_cost': 0,
+                                'quantity': 0,
+                                'remaining_qty': 0,
+                                'stock_valuation_layer_id': lot_layer.id,
+                                'description': cost.name,
+                                'stock_move_id': line.move_id.id,
+                                'product_id': line.move_id.product_id.id,
+                                'stock_landed_cost_id': cost.id,
+                                'company_id': cost.company_id.id,
+                                'lot_id': lot_id.id,
+                            })
+                            lot_layer.remaining_value += value
+                    else:
+                        vals_list.append({
+                            'value': cost_to_add,
+                            'unit_cost': 0,
+                            'quantity': 0,
+                            'remaining_qty': 0,
+                            'stock_valuation_layer_id': linked_layer[:1].id,
+                            'description': cost.name,
+                            'stock_move_id': line.move_id.id,
+                            'product_id': line.move_id.product_id.id,
+                            'stock_landed_cost_id': cost.id,
+                            'company_id': cost.company_id.id,
+                        })
+                        linked_layer[:1].remaining_value += cost_to_add
+                    valuation_layer = self.env['stock.valuation.layer'].create(vals_list)
+                    valuation_layer_ids += valuation_layer.ids
+                # Update the AVCO/FIFO
+                if product.cost_method in ['average', 'fifo']:
+                    cost_to_add_byproduct[product] += cost_to_add
+=======
+                if not cost.company_id.currency_id.is_zero(cost_to_add):
+                    vals_list = []
+                    if line.move_id.product_id.lot_valuated:
+                        for lot_id, sml in line.move_id.move_line_ids.grouped('lot_id').items():
+                            lot_remaining_qty = sum(line_svls.filtered(lambda l: l.lot_id == lot_id).mapped('remaining_qty'))
+                            if float_is_zero(lot_remaining_qty, precision_rounding=lot_id.product_id.uom_id.rounding):
+                                continue
+
+                            lot_layer = linked_layer.filtered(lambda l: l.lot_id == lot_id)[:1]
+                            value = cost_to_add * lot_remaining_qty / remaining_qty
+                            if product.cost_method in ['average', 'fifo']:
+                                cost_to_add_bylot[product][lot_id] += value
+                            vals_list.append({
+                                'value': value,
+                                'unit_cost': 0,
+                                'quantity': 0,
+                                'remaining_qty': 0,
+                                'stock_valuation_layer_id': lot_layer.id,
+                                'description': cost.name,
+                                'stock_move_id': line.move_id.id,
+                                'product_id': line.move_id.product_id.id,
+                                'stock_landed_cost_id': cost.id,
+                                'company_id': cost.company_id.id,
+                                'lot_id': lot_id.id,
+                            })
+                            lot_layer.remaining_value += value
+                    else:
+                        vals_list.append({
+                            'value': cost_to_add,
+                            'unit_cost': 0,
+                            'quantity': 0,
+                            'remaining_qty': 0,
+                            'stock_valuation_layer_id': linked_layer[:1].id,
+                            'description': cost.name,
+                            'stock_move_id': line.move_id.id,
+                            'product_id': line.move_id.product_id.id,
+                            'stock_landed_cost_id': cost.id,
+                            'company_id': cost.company_id.id,
+                        })
+                        linked_layer[:1].remaining_value += cost_to_add
+                    valuation_layer = self.env['stock.valuation.layer'].create(vals_list)
+                    valuation_layer_ids += valuation_layer.ids
+                # Update the AVCO/FIFO
+                if product.cost_method in ['average', 'fifo']:
+                    cost_to_add_byproduct[product] += cost_to_add
+>>>>>>> 3d9bab5460e956eb0ae006fc7ad83325266d3ece
                 # Products with manual inventory valuation are ignored because they do not need to create journal entries.
                 if product.valuation != "real_time":
                     continue
