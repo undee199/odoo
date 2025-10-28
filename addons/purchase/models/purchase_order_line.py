@@ -74,7 +74,7 @@ class PurchaseOrderLine(models.Model):
         digits='Product Unit'
     )
 
-    amount_to_invoice_at_date = fields.Monetary(string='Amount', compute='_compute_amount_to_invoice_at_date')
+    amount_to_invoice_at_date = fields.Float(string='Amount', compute='_compute_amount_to_invoice_at_date')
 
     partner_id = fields.Many2one('res.partner', related='order_id.partner_id', string='Partner', readonly=True, store=True, index='btree_not_null')
     currency_id = fields.Many2one(related='order_id.currency_id', string='Currency')
