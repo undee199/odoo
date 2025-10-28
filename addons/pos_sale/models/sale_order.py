@@ -141,7 +141,9 @@ class SaleOrderLine(models.Model):
                 lambda order_line: order_line.order_id.state not in ['cancel', 'draft']
             )
             if all(picking.state == 'done' for picking in pos_lines.order_id.picking_ids):
-                delivered_qties[sale_line] += sum((self._convert_qty(sale_line, pos_line.qty, 'p2s') for pos_line in pos_lines), 0)
+                pos_qty = sum((self._convert_qty(sale_line, pos_line.qty, 'p2s') for pos_line in pos_lines), 0)
+                if pos_qty != 0:
+                    delivered_qties[sale_line] += pos_qty
         return delivered_qties
 
     @api.depends('pos_order_line_ids.qty')
