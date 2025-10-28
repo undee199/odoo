@@ -374,7 +374,10 @@ class ResUsers(models.Model):
             [("user_id", "=", self.env.uid)],
             order='id desc', limit=search_limit,
         )
+        user_activities = self._divide_activities_in_groups(activities=activities)
+        return list(user_activities.values())
 
+    def _divide_activities_in_groups(self, activities):
         user_company_ids = self.env.user.company_ids.ids
         is_all_user_companies_allowed = set(user_company_ids) == set(self.env.context.get('allowed_company_ids') or [])
 
@@ -451,4 +454,5 @@ class ResUsers(models.Model):
             }
             if model_name == 'mail.activity':
                 user_activities[model_name]['activity_ids'] = activities.ids
-        return list(user_activities.values())
+
+        return user_activities
