@@ -31,6 +31,10 @@ select > option {
     --btn-bg: #F4F4F4;
     --btn-border-color: #F4F4F4;
     --btn-color: #{$o-gray-900};
+    --btn-disabled-bg: var(--btn-bg);
+    --btn-disabled-border-color: #{$o-gray-300};
+    --btn-disabled-color: var(--btn-color);
+    --btn-disabled-opacity: .4;
 }
 
 .bg-secondary {
