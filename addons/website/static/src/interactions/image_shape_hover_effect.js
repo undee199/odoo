@@ -25,7 +25,12 @@ export class ImageShapeHoverEffect extends Interaction {
     }
 
     destroy() {
-        this.el.src = this.originalImgSrc;
+        // The originalImgSrc might not yet be updated by this.sourceObserver if the
+        // interaction stops in the same tick as the mutation happens. Therefore,
+        // only restore the src if it still matches the last hovering src.
+        if (this.el.src === this.hoveringImgSrc) {
+            this.el.src = this.originalImgSrc;
+        }
         this.disconnectSourceObserver();
     }
     connectSourceObserver() {
@@ -124,7 +129,7 @@ export class ImageShapeHoverEffect extends Interaction {
                 return;
             }
             this.adjustImageSourceFrom(preloadedImg);
-            this.lastImgSrc = preloadedImg.getAttribute("src");
+            this.hoveringImgSrc = preloadedImg.getAttribute("src");
             this.el.onload = () => {
                 resolve();
             };
