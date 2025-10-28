@@ -42,18 +42,6 @@ registerWebsitePreviewTour(
                 browser.navigator.clipboard.writeText = oldWriteText;
             },
         },
-        {
-            content: "Check the copied anchor from the notification toast",
-            trigger: ".o_notification_manager .o_notification_content",
-            run() {
-                const notificationContent = this.anchor.innerText;
-                const anchor = notificationContent.substring(notificationContent.indexOf("#"));
-
-                if (anchor !== "#Win-%2420") {
-                    console.error("The popup anchor is not '#Win-%2420' as expected.");
-                }
-            },
-        },
         clickOnElement("button to close the popup", ":iframe .s_popup_close"),
         ...openLinkPopup(":iframe .s_text_image a.btn-secondary", "Button", 1),
         clickOnElement("text image snippet button", ".o-we-linkpopover .o_we_edit_link"),

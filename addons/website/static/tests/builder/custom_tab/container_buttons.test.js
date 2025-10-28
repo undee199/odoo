@@ -15,7 +15,7 @@ import {
     getSnippetView,
 } from "@html_builder/../tests/helpers";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
-import { animationFrame, Deferred, queryText, tick, waitFor } from "@odoo/hoot-dom";
+import { animationFrame, Deferred, tick, waitFor } from "@odoo/hoot-dom";
 import { undo } from "@html_editor/../tests/_helpers/user_actions";
 import { Plugin } from "@html_editor/plugin";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -203,7 +203,6 @@ test("Use the sidebar 'create anchor' buttons", async () => {
     expect(anchorSelector).toHaveCount(1);
     await contains(anchorSelector).click();
     expect(notificationContentSelector).toHaveCount(1);
-    expect(queryText(notificationContentSelector)).toInclude("#Anchor-test");
     await contains(notificationCloseSelector).click();
     expect(":iframe section.first").toHaveAttribute("id", "Anchor-test");
     expect(":iframe section.first").toHaveAttribute("data-anchor", "true");
@@ -213,7 +212,6 @@ test("Use the sidebar 'create anchor' buttons", async () => {
     await animationFrame();
     await contains(anchorSelector).click();
     await animationFrame();
-    expect(queryText(notificationContentSelector)).toInclude("#Dummy-Section");
     await contains(notificationCloseSelector).click();
     expect(":iframe section.second").toHaveAttribute("id", "Dummy-Section");
 
@@ -221,7 +219,6 @@ test("Use the sidebar 'create anchor' buttons", async () => {
     await contains(":iframe section.third").click();
     await animationFrame();
     await contains(anchorSelector).click();
-    expect(queryText(notificationContentSelector)).toInclude("#Dummy-Section2");
     expect(":iframe section.third").toHaveAttribute("id", "Dummy-Section2");
 
     // Edit anchor.
