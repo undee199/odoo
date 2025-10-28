@@ -627,14 +627,23 @@ export class Rtc extends Record {
         this.store.fullscreenChannel = null;
         this.state.hasPendingRequest = true;
         await this.rpcLeaveCall(channel);
-        this.endCall(channel);
+        this.endCall({ channel });
         this.state.hasPendingRequest = false;
     }
 
     /**
      * @param {import("models").Thread} [channel]
+     * @param {boolean} [isEndedByServer]
      */
-    endCall(channel = this.state.channel) {
+    endCall({ channel = this.state.channel, isEndedByServer = false } = {}) {
+        if (isEndedByServer) {
+            this.notification.add(_t("Disconnected from the RTC call by the server"), {
+                type: "warning",
+            });
+            this.log(this.localSession, "self session deleted by the server, ending call", {
+                important: true,
+            });
+        }
         this._endHost();
         if (channel.self_member_id) {
             channel.self_member_id.rtc_inviting_session_id = undefined;
@@ -2133,10 +2142,7 @@ export class Rtc extends Record {
         const session = this.store["discuss.channel.rtc.session"].get(id);
         if (session) {
             if (this.localSession && session.eq(this.localSession)) {
-                this.log(this.localSession, "self session deleted, ending call", {
-                    important: true,
-                });
-                this.endCall();
+                this.endCall({ isEndedByServer: true });
             }
             this.disconnect(session);
             session.delete();
@@ -2388,10 +2394,7 @@ export const rtcService = {
         );
         services["bus_service"].subscribe("discuss.channel.rtc.session/ended", ({ sessionId }) => {
             if (rtc.localSession?.id === sessionId) {
-                rtc.endCall();
-                services.notification.add(_t("Disconnected from the RTC call by the server"), {
-                    type: "warning",
-                });
+                rtc.endCall({ isEndedByServer: true });
             }
         });
         services["bus_service"].subscribe("res.users.settings.volumes", (payload) => {
