@@ -727,3 +727,6 @@ class TestUi(HttpCaseWithWebsiteUser):
 
     def test_hiding_sidebar_header(self):
         self.start_tour("/", "hide_sidebar_header", login="admin")
+
+    def test_website_link_popover_preview(self):
+        self.start_tour(self.env['website'].get_client_action_url('/'), 'website_link_popover_preview', login='admin')
