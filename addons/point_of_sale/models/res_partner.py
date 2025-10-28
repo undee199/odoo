@@ -116,3 +116,13 @@ class ResPartner(models.Model):
             **super().open_commercial_entity(),
             **({'target': 'new'} if self.env.context.get('target') == 'new' else {}),
         }
+
+    def action_open_partner_view(self):
+        return {
+            'name': _('Edit Partner') if self else _('Create Partner'),
+            'target': 'new',
+            'view_mode': 'form',
+            'type': 'ir.actions.act_window',
+            'res_model': 'res.partner',
+            'views': [(self.env.ref('point_of_sale.view_partner_form_inherit_pos').id, 'form')],
+        }

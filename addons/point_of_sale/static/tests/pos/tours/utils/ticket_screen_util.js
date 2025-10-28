@@ -160,6 +160,34 @@ export function nthRowContains(n, string, viewMode) {
         },
     ];
 }
+export function checkOrderDetailsDialog(orderRef, totalPayment, payments) {
+    return [
+        {
+            trigger: ".modal .modal-content",
+        },
+        {
+            trigger: `.modal-content .order-details p:contains("Order Reference"):contains(${orderRef})`,
+        },
+        {
+            trigger: `.modal-content .payment-header h5:contains(${totalPayment})`,
+        },
+        {
+            content: "Check payments with proper amount",
+            trigger: ".modal-content .paymentlines",
+            run: function ({ anchor: orderPaymentsElement }) {
+                for (const payment of orderPaymentsElement.children) {
+                    const pm = payment.textContent.split(":")[0].trim();
+                    const amountPaid = payment.textContent.split(":")[1].trim().replace(/\s/g, " ");
+                    if (payments[pm] !== amountPaid) {
+                        throw Error(
+                            `The order should have ${payments[pm]} payment shown using ${pm}`
+                        );
+                    }
+                }
+            },
+        },
+    ];
+}
 export function nthRowIsHighlighted(n) {
     return [
         {

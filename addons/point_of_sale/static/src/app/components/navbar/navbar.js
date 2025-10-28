@@ -104,6 +104,17 @@ export class Navbar extends Component {
         this.pos.navigateToOrderScreen(order);
     }
 
+    onTicketButtonClick() {
+        if (this.pos.router.state.current == "PaymentScreen" && this.pos.getOrder()?.finalized) {
+            return this.pos.navigate("TicketScreen", {
+                stateOverride: {
+                    filter: "SYNCED",
+                    destinationOrder: this.pos.getOrder(),
+                },
+            });
+        }
+        return this.pos.navigate("TicketScreen");
+    }
     noOpenDialogs() {
         return document.querySelectorAll(".modal-dialog, .debug-widget").length === 0;
     }

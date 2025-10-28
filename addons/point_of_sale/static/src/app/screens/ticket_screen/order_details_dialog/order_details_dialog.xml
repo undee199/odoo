@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="point_of_sale.OrderDetailsDialog">
+        <Dialog title="title" size="'md'">
+            <!-- Order Info -->
+            <div class="border rounded bg-light pb-3">
+                <div class="d-flex bg-secondary p-3 mb-3 align-items-center">
+                    <i class="fa fa-bookmark me-2 fs-4"/>
+                    <h5 class="mb-0 fw-semibold text-dark">
+                        Order Info
+                        <small class="text-muted ms-2">
+                            <t t-out="props.order.create_date?.toFormat('MMM dd, h:mm a')"/>
+                        </small>
+                    </h5>
+                </div>
+                <div class="order-details mx-3">
+                    <p class="mb-1"><strong>Session: </strong><t t-out="props.order.session_id.name"/></p>
+                    <p class="mb-1"><strong>Order Reference: </strong><t t-out="props.order.pos_reference"/></p>
+                    <p t-if="props.order.user_id" class="mb-1">
+                        <strong>Served by:</strong> <t t-out="props.order.user_id.name"/>
+                    </p>
+                    <p t-if="props.order.partner_id" class="mb-0">
+                        <strong>Customer:</strong> <t t-out="props.order.partner_id.name"/>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="border rounded bg-light pb-3 mt-3">
+                <div class="d-flex justify-content-between align-items-center bg-secondary p-3 mb-3">
+                    <div class="payment-header d-flex align-items-center">
+                        <i class="fa fa-credit-card me-2 fs-4"/>
+                        <h5 class="mb-0 fw-semibold text-dark">
+                            Payment Info
+                            <small class="text-muted ms-2"><b><t t-out="env.utils.formatCurrency(props.order.amount_total)"/></b></small>
+                        </h5>
+                    </div>
+                    <button
+                        t-if="!props.order.nb_print and props.order.state != 'done'"
+                        t-on-click="props.editPayment"
+                        class="btn btn-sm btn-success fw-semibold px-3">
+                        Edit Payment
+                    </button>
+                </div>
+                <p class="mb-1 mx-3">
+                    <strong>Payment Date: </strong><t t-out="props.order.payment_ids[0].payment_date?.toFormat('MMM dd, h:mm a')"/>
+                    <ul class="paymentlines list-unstyled mb-0">
+                        <t t-foreach="props.order.payment_ids" t-as="payment" t-key="payment.id">
+                            <li class="mb-1">
+                                <span class="fw-semibold"><t t-out="payment.payment_method_id.name"/></span>: <t t-out="env.utils.formatCurrency(payment.amount)"/>
+                            </li>
+                        </t>
+                    </ul>
+                </p>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="props.close">
+                    Discard
+                </button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
