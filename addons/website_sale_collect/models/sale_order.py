@@ -127,7 +127,7 @@ class SaleOrder(models.Model):
         return {'default_pickup_locations': default_pickup_locations}
 
     def _is_in_stock(self, wh_id):
-        """ Check whether all storable products of the cart are in stock in the given warehouse.
+        """Check whether all storable products of the cart are in stock in the given warehouse.
 
         :param int wh_id: The warehouse in which to check the stock, as a `stock.warehouse` id.
         :return: Whether all storable products are in stock.
@@ -151,9 +151,9 @@ class SaleOrder(models.Model):
                 continue
             free_qty = product.with_context(warehouse_id=wh_id).free_qty
             for ol in ols:
-                free_qty_in_uom = max(
-                    int(product.uom_id._compute_quantity(free_qty, ol.product_uom_id)), 0
-                )  # Round down as only integer quantities can be sold.
+                free_qty_in_uom = max(product.uom_id._compute_quantity(
+                    free_qty, ol.product_uom_id, rounding_method="DOWN"
+                ), 0)
                 if ol.product_uom_qty > free_qty_in_uom:
                     insufficient_stock_data[ol] = free_qty_in_uom
                     ol.shop_warning = self.env._(
