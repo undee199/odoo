@@ -5,7 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { parseInteger  } from "@web/views/fields/parsers";
 import { getId } from "@web/model/relational_model/utils";
-import { Component, useRef, onMounted, onWillStart } from "@odoo/owl";
+import { Component, useRef, onMounted, onWillStart, useState } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { user } from "@web/core/user";
 
@@ -33,18 +33,37 @@ export class GenerateDialog extends Component {
         this.keepLines = useRef('keepLines');
         this.lots = useRef('lots');
         this.orm = useService("orm");
+        this.state = useState({
+            showGenerateButton: false,
+            cachedSerialNumber: null
+        });
         onWillStart(async () => {
             this.displayUOM = await user.hasGroup("uom.group_uom");
         });
-        onMounted(() => {
+        onMounted(async () => {
             if (this.props.mode === 'generate') {
                 this.nextSerialCount.el.value = this.props.move.data.product_uom_qty || 2;
                 if (this.props.move.data.has_tracking === 'lot') {
                     this.totalReceived.el.value = this.props.move.data.quantity;
                 }
+                // Automatically generate first serial number
+                await this._onGenerateCustomSerial();
             }
         });
     }
+
+    setCachedSerialNumber(){
+        this.nextSerial.el.value = this.state.cachedSerialNumber
+        this.state.showGenerateButton = false
+    }
+
+    onSerialInputChange(ev) {
+        const value = ev.target.value.trim();
+        if(!value || value.trim() === ''){
+            this.state.showGenerateButton = true
+        }
+    }
+
     async _onGenerateCustomSerial() {
         const product = (await this.orm.searchRead("product.product", [["id", "=", this.props.move.data.product_id.id]], ["lot_sequence_id"]))[0];
         this.sequence = product.lot_sequence_id;
@@ -52,6 +71,8 @@ export class GenerateDialog extends Component {
             this.sequence = (await this.orm.searchRead("ir.sequence", [["id", "=", this.sequence[0]]], ["number_next_actual"]))[0];
             this.nextCustomSerialNumber = await this.orm.call("ir.sequence", "next_by_id", [this.sequence.id]);
             this.nextSerial.el.value = this.nextCustomSerialNumber;
+            this.state.cachedSerialNumber = this.nextCustomSerialNumber
+            this.state.showGenerateButton = false;
         }
     }
     async _onGenerate() {
