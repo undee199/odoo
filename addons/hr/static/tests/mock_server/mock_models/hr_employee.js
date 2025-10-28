@@ -15,6 +15,13 @@ export class HrEmployee extends models.ServerModel {
         return [
             "company_id",
             mailDataHelpers.Store.one("department_id", ["name"]),
+            "hr_icon_display",
+            "name",
+            "show_hr_icon_display",
+            mailDataHelpers.Store.one(
+                "user_id",
+                mailDataHelpers.Store.one("partner_id", "im_status")
+            ),
             "work_email",
             mailDataHelpers.Store.one("work_location_id", ["location_type", "name"]),
             "work_phone",

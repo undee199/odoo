@@ -214,6 +214,3 @@ class HrEmployeePublic(models.Model):
             JOIN hr_version v
               ON v.id = e.current_version_id
         )""" % (self._table, self._get_fields()))
-
-    def get_avatar_card_data(self, fields):
-        return self.read(fields)

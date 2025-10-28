@@ -1,0 +1,7 @@
+from odoo.addons.mail.controllers.webclient import WebclientController
+
+
+class HrWebclientController(WebclientController):
+    @classmethod
+    def _get_supported_avatar_card_models(self):
+        return [*super()._get_supported_avatar_card_models(), "resource.resource"]

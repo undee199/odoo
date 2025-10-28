@@ -7,6 +7,7 @@ from pytz import timezone
 
 from odoo import api, fields, models
 from odoo.tools.intervals import Intervals
+from odoo.addons.mail.tools.discuss import Store
 
 
 class ResourceResource(models.Model):
@@ -127,3 +128,10 @@ class ResourceResource(models.Model):
                     calendars_within_period_per_resource[resource_id][calendar_id] = intervals & resource_default_work_intervals[resource_id]
 
         return calendars_within_period_per_resource
+
+    def _get_store_avatar_card_fields(self, target):
+        return [
+            *super()._get_store_avatar_card_fields(target),
+            "department_id",
+            Store.One("employee_id", self.employee_id._get_store_avatar_card_fields(target)),
+        ]
