@@ -1797,8 +1797,6 @@ We can redirect you to the public employee list."""
             '|', ('contract_date_end', '>=', date_from), ('contract_date_end', '=', False),
         ])
 
-    def get_avatar_card_data(self, fields):
-        return self.read(fields)
     # ---------------------------------------------------------
     # Messaging
     # ---------------------------------------------------------
@@ -1826,6 +1824,10 @@ We can redirect you to the public employee list."""
         employee_fields = [
             "company_id",
             Store.One("department_id", ["name"]),
+            "hr_icon_display",
+            "name",
+            "show_hr_icon_display",
+            Store.One("user_id", Store.One("partner_id", "im_status")),
             "work_email",
             Store.One("work_location_id", ["location_type", "name"]),
             "work_phone",

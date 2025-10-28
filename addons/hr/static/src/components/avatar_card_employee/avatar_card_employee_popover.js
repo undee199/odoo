@@ -3,15 +3,25 @@ import { AvatarCardResourcePopover } from "@resource_mail/components/avatar_card
 export class AvatarCardEmployeePopover extends AvatarCardResourcePopover {
     static defaultProps = {
         ...AvatarCardResourcePopover.defaultProps,
-        recordModel: "hr.employee",
+        model: "hr.employee",
     };
-    async onWillStart() {
-        await super.onWillStart();
-        this.record.employee_id = [this.props.id];
+
+    get employeeId() {
+        if (this.props.model === "hr.employee") {
+            return this.store["hr.employee"].get(this.props.id);
+        }
+        return undefined;
     }
 
-    get fieldNames() {
-        const excludedFields = ["employee_id", "resource_type"];
-        return super.fieldNames.filter((field) => !excludedFields.includes(field));
+    get user() {
+        return this.employeeId?.user_id;
+    }
+
+    get partner() {
+        return this.employeeId?.user_id?.partner_id;
+    }
+
+    get name() {
+        return this.employeeId?.name;
     }
 }

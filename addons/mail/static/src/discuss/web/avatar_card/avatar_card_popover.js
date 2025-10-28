@@ -22,11 +22,15 @@ export class AvatarCardPopover extends Component {
     setup() {
         this.actionService = useService("action");
         this.store = useService("mail.store");
-        this.openChat = useOpenChat(this.props.model);
+        this.openChat = useOpenChat(this.openChatModel);
         this.store.fetchStoreData("avatar_card", {
             id: this.props.id,
             model: this.props.model,
         });
+    }
+
+    get openChatModel() {
+        return this.props.model;
     }
 
     get user() {
