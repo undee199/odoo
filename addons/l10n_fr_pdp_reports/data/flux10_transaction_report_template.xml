@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="flux10_transaction_report">
+        <t t-set="document" t-value="report.get('document') or {}"/>
+        <t t-set="period" t-value="report.get('period') or {}"/>
+        <t t-set="invoices" t-value="report.get('invoices') or []"/>
+        <t t-set="invoice_payments" t-value="report.get('invoice_payments') or []"/>
+        <t t-set="transaction_summaries" t-value="report.get('transaction_summaries') or []"/>
+        <t t-set="transaction_payments" t-value="report.get('transaction_payments') or []"/>
+        <Report xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <ReportDocument>
+                <Id t-out="document.get('id') or ''"/>
+                <Name t-out="document.get('name') or ''"/>
+                <IssueDateTime>
+                    <DateTimeString t-out="document.get('issue_datetime') or ''"/>
+                </IssueDateTime>
+                <TypeCode t-out="document.get('type_code') or ''"/>
+                <Sender>
+                    <t t-set="sender" t-value="document.get('sender') or {}"/>
+                    <Id t-if="sender.get('id')" t-att-schemeId="sender.get('scheme_id')" t-out="sender.get('id')"/>
+                    <Name t-if="sender.get('name')" t-out="sender.get('name')"/>
+                    <RoleCode t-if="sender.get('role_code')" t-out="sender.get('role_code')"/>
+                    <URIUniversalCommunication t-if="sender.get('email')">
+                        <URIID t-out="sender.get('email')"/>
+                    </URIUniversalCommunication>
+                </Sender>
+                <Issuer>
+                    <t t-set="issuer" t-value="document.get('issuer') or {}"/>
+                    <Id t-if="issuer.get('id')" t-att-schemeId="issuer.get('scheme_id')" t-out="issuer.get('id')"/>
+                    <Name t-if="issuer.get('name')" t-out="issuer.get('name')"/>
+                    <RoleCode t-if="issuer.get('role_code')" t-out="issuer.get('role_code')"/>
+                    <URIUniversalCommunication t-if="issuer.get('email')">
+                        <URIID t-out="issuer.get('email')"/>
+                    </URIUniversalCommunication>
+                </Issuer>
+            </ReportDocument>
+            <TransactionsReport>
+                <ReportPeriod>
+                    <StartDate t-out="period.get('start_date') or ''"/>
+                    <EndDate t-out="period.get('end_date') or ''"/>
+                </ReportPeriod>
+                <t t-foreach="invoices" t-as="invoice">
+                    <Invoice>
+                        <ID t-out="invoice.get('id') or ''"/>
+                        <IssueDate t-out="invoice.get('issue_date') or ''"/>
+                        <TypeCode t-out="invoice.get('type_code') or ''"/>
+                        <CurrencyCode t-if="invoice.get('currency')" t-out="invoice.get('currency')"/>
+                        <DueDate t-if="invoice.get('due_date')" t-out="invoice.get('due_date')"/>
+                        <TaxDueDateTypeCode t-if="invoice.get('tax_due_date_type_code')" t-out="invoice.get('tax_due_date_type_code')"/>
+                        <IncludedNote t-foreach="invoice.get('notes') or []" t-as="note">
+                            <Subject t-out="note.get('subject') or ''"/>
+                            <Content t-out="note.get('content') or ''"/>
+                        </IncludedNote>
+                        <Seller>
+                            <t t-set="seller" t-value="invoice.get('seller') or {}"/>
+                            <CompanyId t-if="seller.get('company_id')" t-att-schemeId="seller.get('company_scheme')" t-out="seller.get('company_id')"/>
+                            <TaxRegistrationId t-if="seller.get('vat')" qualifyingId="VAT" t-out="seller.get('vat')"/>
+                            <PostalAddress t-if="seller.get('country')">
+                                <CountryId t-out="seller.get('country')"/>
+                            </PostalAddress>
+                        </Seller>
+                        <Buyer>
+                            <t t-set="buyer" t-value="invoice.get('buyer') or {}"/>
+                            <CompanyId t-if="buyer.get('company_id')" t-att-schemeId="buyer.get('company_scheme')" t-out="buyer.get('company_id')"/>
+                            <TaxRegistrationId t-if="buyer.get('vat')" qualifyingId="VAT" t-out="buyer.get('vat')"/>
+                            <PostalAddress t-if="buyer.get('country')">
+                                <CountryId t-out="buyer.get('country')"/>
+                            </PostalAddress>
+                        </Buyer>
+                        <Delivery t-if="invoice.get('delivery')">
+                            <t t-set="delivery" t-value="invoice.get('delivery') or {}"/>
+                            <Date t-out="delivery.get('date') or ''"/>
+                            <Location>
+                                <LineOne t-if="delivery.get('line1')" t-out="delivery.get('line1')"/>
+                                <LineTwo t-if="delivery.get('line2')" t-out="delivery.get('line2')"/>
+                                <LineThree t-if="delivery.get('line3')" t-out="delivery.get('line3')"/>
+                                <CityName t-out="delivery.get('city') or ''"/>
+                                <PostalZone t-out="delivery.get('postal_zone') or ''"/>
+                                <CountryId t-out="delivery.get('country') or ''"/>
+                            </Location>
+                        </Delivery>
+                        <MonetaryTotal>
+                            <TaxExclusiveAmount t-out="flow._format_amount((invoice.get('monetary_total') or {}).get('tax_exclusive_amount', 0.0))"/>
+                            <TaxAmount t-out="flow._format_amount((invoice.get('monetary_total') or {}).get('tax_amount', 0.0))"/>
+                        </MonetaryTotal>
+                        <TaxSubTotal t-foreach="invoice.get('tax_subtotals') or []" t-as="tax_vals">
+                            <TaxableAmount t-out="flow._format_amount(tax_vals.get('taxable_amount', 0.0))"/>
+                            <TaxAmount t-out="flow._format_amount(tax_vals.get('tax_amount', 0.0))"/>
+                            <TaxCategory>
+                                <Code t-out="tax_vals.get('tax_category_code')"/>
+                                <Percent t-out="tax_vals.get('tax_percent')"/>
+                                <TaxExemptionReason t-if="tax_vals.get('tax_reason')" t-out="tax_vals.get('tax_reason')"/>
+                            </TaxCategory>
+                        </TaxSubTotal>
+                        <AllowanceCharge t-foreach="invoice.get('allowance_charges') or []" t-as="allowance" t-att-ChargeIndicator="'true' if allowance.get('is_charge') else 'false'">
+                            <Amount t-out="flow._format_amount(allowance.get('amount', 0.0))"/>
+                            <TaxCategoryCode t-out="allowance.get('tax_category_code') or ''"/>
+                            <TaxPercent t-out="allowance.get('tax_percent') or 0.0"/>
+                        </AllowanceCharge>
+                        <Line t-foreach="invoice.get('lines') or []" t-as="line_vals">
+                            <Note>
+                                <Code>PRD</Code>
+                                <Comment t-out="line_vals.get('description')"/>
+                            </Note>
+                            <BilledQuantity t-att-UnitCode="line_vals.get('unit_code')"
+                                           t-out="line_vals.get('quantity')"/>
+                            <Price>
+                                <PriceAmount t-out="flow._format_amount(line_vals.get('price_unit', 0.0))"/>
+                            </Price>
+                            <LineExtensionAmount t-out="flow._format_amount(line_vals.get('line_extension', 0.0))"/>
+                        </Line>
+                    </Invoice>
+                </t>
+                <t t-foreach="invoice_payments" t-as="payment">
+                    <InvoicePayment>
+                        <ID t-out="payment.get('id')"/>
+                        <InvoiceId t-out="payment.get('invoice_id')"/>
+                        <PaymentDate t-out="payment.get('date')"/>
+                        <PaymentMethod t-if="payment.get('payment_method')" t-out="payment.get('payment_method')"/>
+                        <Amount t-att-CurrencyCode="payment.get('currency')"
+                                t-out="flow._format_amount(payment.get('amount', 0.0))"/>
+                    </InvoicePayment>
+                </t>
+                <t t-foreach="transaction_summaries" t-as="summary">
+                    <Transactions>
+                        <Date t-out="summary.get('date')"/>
+                        <TransactionsCurrency t-out="summary.get('currency')"/>
+                        <TaxDueDateTypeCode t-if="summary.get('tax_due_date_type_code')"
+                                            t-out="summary.get('tax_due_date_type_code')"/>
+                        <CategoryCode t-out="summary.get('category_code')"/>
+                        <TaxExclusiveAmount t-out="flow._format_amount(summary.get('tax_exclusive_amount', 0.0))"/>
+                        <TaxTotal t-out="flow._format_amount(summary.get('tax_total', 0.0))"/>
+                        <TransactionsCount t-out="summary.get('transactions_count')"/>
+                        <TaxSubTotal t-foreach="summary.get('vat_breakdown') or []" t-as="vat_vals">
+                            <TaxPercent t-out="vat_vals.get('vat_rate')"/>
+                            <TaxableAmount t-out="flow._format_amount(vat_vals.get('amount_untaxed', 0.0))"/>
+                            <TaxTotal t-out="flow._format_amount(vat_vals.get('amount_tax', 0.0))"/>
+                        </TaxSubTotal>
+                    </Transactions>
+                </t>
+                <t t-foreach="transaction_payments" t-as="payment">
+                    <TransactionPayment>
+                        <Date t-out="payment.get('date')"/>
+                        <TransactionsCurrency t-out="payment.get('currency')"/>
+                        <Amount t-out="flow._format_amount(payment.get('amount', 0.0))"/>
+                    </TransactionPayment>
+                </t>
+            </TransactionsReport>
+        </Report>
+    </template>
+</odoo>
