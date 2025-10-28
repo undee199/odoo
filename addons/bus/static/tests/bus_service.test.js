@@ -208,16 +208,41 @@ test("websocket disconnects when user logs out", async () => {
         ["BUS:CONNECT", () => expect.step("BUS:CONNECT")],
         ["BUS:DISCONNECT", () => expect.step("BUS:DISCONNECT")]
     );
-    patchWithCleanup(session, { user_id: null });
+    patchWithCleanup(session, { user_id: null, db: "openerp" });
     patchWithCleanup(user, { userId: 1 });
     const firstTabEnv = await makeMockEnv();
+<<<<<<< a5ee92e7d93b54d91875ae95ca21d00f2f160afe
     startBusService(firstTabEnv);
     await expect.waitForSteps(["BUS:CONNECT"]);
     patchWithCleanup(user, { userId: null });
+||||||| a884794ebfc8145c61bb34908093f00246f224ff
+    startBusService(firstTabEnv);
+    await waitForSteps(["BUS:CONNECT"]);
+    patchWithCleanup(user, { userId: null });
+=======
+    await startBusService(firstTabEnv);
+    await waitForSteps(["BUS:CONNECT"]);
+    // second tab connects to the worker, omitting the DB name. Consider same DB.
+    patchWithCleanup(session, { db: undefined });
+>>>>>>> cc0d05a67a2ef2c1ab8c576322fd7423e2e9558a
     restoreRegistry(registry);
     const env2 = await makeMockEnv(null, { makeNew: true });
+<<<<<<< a5ee92e7d93b54d91875ae95ca21d00f2f160afe
     startBusService(env2);
     await expect.waitForSteps(["BUS:DISCONNECT"]);
+||||||| a884794ebfc8145c61bb34908093f00246f224ff
+    startBusService(env2);
+    await waitForSteps(["BUS:DISCONNECT"]);
+=======
+    await startBusService(env2);
+    await waitForSteps([]);
+    // third tab connects to the worker after disconnection: userId is now false.
+    patchWithCleanup(user, { userId: false });
+    restoreRegistry(registry);
+    const env3 = await makeMockEnv(null, { makeNew: true });
+    await startBusService(env3);
+    await waitForSteps(["BUS:DISCONNECT", "BUS:CONNECT"]);
+>>>>>>> cc0d05a67a2ef2c1ab8c576322fd7423e2e9558a
 });
 
 test("websocket reconnects upon user log in", async () => {
