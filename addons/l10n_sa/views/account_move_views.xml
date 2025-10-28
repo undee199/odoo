@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.l10n_sa</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <field name="invoice_date" position="attributes">
+                <attribute name="invisible" add="country_code == 'SA' and move_type in ('out_invoice', 'out_refund', 'out_receipt')" separator=" or " />
+            </field>
+            <label for="invoice_date" position="after">
+                <div class="d-flex" invisible="country_code != 'SA' or move_type not in ('out_invoice', 'out_refund', 'out_receipt')" name="issue_time">
+                    <field name="invoice_date" readonly="state != 'draft'"/>
+                    <span class="o_form_label mx-3 oe_edit_only" invisible="not invoice_date"> at </span>
+                    <field name="l10n_sa_confirmation_datetime"
+                        required="country_code == 'SA'"
+                        readonly="state != 'draft'"
+                        widget="time_field"
+                        invisible="not invoice_date"
+                        options="{'date_field': 'invoice_date'}"
+                        placeholder="Invoice Time" />
+                </div>
+            </label>
+            <xpath expr="//page[@id='other_tab']//field[@name='delivery_date']" position="after">
+                <field name="l10n_sa_confirmation_datetime" string="ZATCA Issue Date" readonly="1" groups="base.group_no_one" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
