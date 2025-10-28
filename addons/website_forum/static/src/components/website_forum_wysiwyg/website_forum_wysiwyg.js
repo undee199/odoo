@@ -35,6 +35,14 @@ export class WebsiteForumWysiwyg extends Wysiwyg {
         this.submitButton = form.querySelector("button[type=submit]");
         useExternalListener(this.submitButton, "click", this.onSubmitButtonClick.bind(this));
         this.readyToSubmit = false;
+
+        // On post reply, the discard button simply hides the editable.
+        // Clear the selection to close any overlay dependent on an uncollapsed
+        // selection (like the toolbar).
+        const discardButton = form.querySelector(".o_wforum_discard_btn");
+        discardButton?.addEventListener("click", () => {
+            this.editor.shared.selection.setCursorStart(this.editor.editable);
+        });
     }
 
     /** @override */
