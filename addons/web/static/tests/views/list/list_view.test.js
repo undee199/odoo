@@ -7870,6 +7870,27 @@ test(`groupby node with edit button`, async () => {
     expect.verifySteps(["doAction"]);
 });
 
+test(`edit button does not trigger fold group`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <field name="foo"/>
+                <groupby name="currency_id">
+                    <button name="edit" type="edit" icon="fa-edit" title="Edit"/>
+                </groupby>
+            </list>
+        `,
+        groupBy: ['currency_id']
+    });
+    expect(`.o_group_open`).toHaveCount(0);
+    await contains(`.o_group_header:eq(0)`).click();
+    expect(`.o_group_open`).toHaveCount(1);
+    await contains(`.o_group_header .o_group_buttons button:eq(0)`).click();
+    expect(`.o_group_open`).toHaveCount(1);
+});
+
 test(`groupby node with subfields, and onchange`, async () => {
     Foo._onChanges = {
         foo() {},

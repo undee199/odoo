@@ -571,8 +571,9 @@ export class ListRenderer extends Component {
         }
     }
 
-    editGroupRecord(group) {
+    editGroupRecord(ev, group) {
         const { resId, resModel } = group.record;
+        ev.stopPropagation();
         this.env.services.action.doAction({
             context: {
                 create: false,
