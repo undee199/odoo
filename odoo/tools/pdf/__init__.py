@@ -219,6 +219,9 @@ def rotate_pdf(pdf):
 
 def to_pdf_stream(attachment) -> io.BytesIO:
     """Get the byte stream of the attachment as a PDF."""
+    if not attachment.raw:
+        _logger.warning("%s has no raw data.", attachment)
+        return
     stream = io.BytesIO(attachment.raw)
     if attachment.mimetype == 'application/pdf':
         return stream
