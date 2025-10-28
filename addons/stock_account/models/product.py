@@ -456,8 +456,8 @@ class ProductCategory(models.Model):
             ('real_time', 'Perpetual (at invoicing)'),
         ],
         company_dependent=True, copy=True, tracking=True,
-        help="""Manual: The accounting entries to value the inventory are not posted automatically.
-        Automated: An accounting entry is automatically created to value the inventory when a product enters or leaves the company.
+        help="""Periodic: The accounting entries are suggested manually in the inventory valuation report.
+        Perpetual: An accounting entry is automatically created to value the inventory when a product is billed or invoiced.
         """)
     property_cost_method = fields.Selection(
         string="Costing Method",
