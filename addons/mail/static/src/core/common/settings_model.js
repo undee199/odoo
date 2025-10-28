@@ -5,8 +5,6 @@ import { fields, Record } from "./record";
 import { debounce } from "@web/core/utils/timing";
 import { rpc } from "@web/core/network/rpc";
 
-const MESSAGE_SOUND = "mail.user_setting.message_sound";
-
 export class Settings extends Record {
     id;
 
@@ -32,16 +30,8 @@ export class Settings extends Record {
             return this.channel_notifications === false ? "mentions" : this.channel_notifications;
         },
     });
-    messageSound = fields.Attr(true, {
-        localStorageKey: MESSAGE_SOUND,
-        localStorageGet: (ls) => ls.get() !== "false",
-        localStorageSet: (val, ls) => (val ? ls.remove() : ls.set("false")),
-    });
-    useCallAutoFocus = fields.Attr(true, {
-        localStorageKey: "mail_user_setting_disable_call_auto_focus",
-        localStorageGet: (ls) => !ls.get(),
-        localStorageSet: (val, ls) => (val ? ls.remove() : ls.set("true")),
-    });
+    messageSound = fields.Attr(true, { localStorage: true });
+    useCallAutoFocus = fields.Attr(true, { localStorage: true });
 
     // Voice settings
     // DeviceId of the audio input selected by the user
@@ -62,11 +52,7 @@ export class Settings extends Record {
     backgroundBlurAmount = 10;
     edgeBlurAmount = 10;
     showOnlyVideo = false;
-    useBlur = fields.Attr(false, {
-        localStorageKey: "mail_user_setting_use_blur",
-        localStorageGet: (ls) => ls.get() === "true",
-        localStorageSet: (val, ls) => (val ? ls.set("true") : ls.remove()),
-    });
+    useBlur = fields.Attr(false, { localStorage: true });
     blurPerformanceWarning = fields.Attr(false, {
         compute() {
             const rtc = this.store.rtc;

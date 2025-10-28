@@ -64,6 +64,8 @@ export class RecordInternal {
     fieldsSortProxy2 = new Map();
     /** @type {Map<string, this>} */
     fieldsComputeProxy2 = new Map();
+    /** @type {Map<string, any>} */
+    fieldsDefault = new Map();
     uses = new RecordUses();
     updatingAttrs = new Map();
     proxyUsed = new Map();
@@ -108,17 +110,16 @@ export class RecordInternal {
                 ? record[fieldName].default
                 : record[fieldName];
         }
+        this.fieldsDefault.set(fieldName, record[fieldName]);
         // register local storage fields
         for (const lsFieldName of Model._.fieldsLocalStorage) {
             const { localStorageKeyToRecordFields } = record.store._;
-            const localStorageKey =
-                Model._.fieldsLocalStorageKey.get(lsFieldName) ??
-                makeRecordFieldLocalId(record.localId, lsFieldName);
+            const localStorageKey = makeRecordFieldLocalId(record.localId, lsFieldName);
             if (!localStorageKeyToRecordFields.has(localStorageKey)) {
                 localStorageKeyToRecordFields.set(localStorageKey, new Map());
             }
             localStorageKeyToRecordFields.get(localStorageKey).set(record, lsFieldName);
-            record._.fieldsLocalStorage.set(lsFieldName, new LocalStorageEntry(localStorageKey));
+            this.fieldsLocalStorage.set(lsFieldName, new LocalStorageEntry(localStorageKey));
         }
         if (Model._.fieldsCompute.get(fieldName)) {
             if (!Model._.fieldsEager.get(fieldName)) {

@@ -773,7 +773,7 @@ export function setDiscussSidebarCategoryFoldState(categoryId, val) {
     const localId = DiscussAppCategory.localId(categoryId);
     const recordFieldLocalId = makeRecordFieldLocalId(localId, "is_open");
     if (val) {
-        localStorage.setItem(recordFieldLocalId, val);
+        localStorage.setItem(recordFieldLocalId, JSON.stringify({ value: !val }));
     } else {
         localStorage.removeItem(recordFieldLocalId);
     }
@@ -782,7 +782,8 @@ export function setDiscussSidebarCategoryFoldState(categoryId, val) {
 export function isDiscussSidebarCategoryFolded(categoryId) {
     const localId = DiscussAppCategory.localId(categoryId);
     const recordFieldLocalId = makeRecordFieldLocalId(localId, "is_open");
-    return localStorage.getItem(recordFieldLocalId) === "false";
+    const lsValue = localStorage.getItem(recordFieldLocalId);
+    return lsValue ? !JSON.parse(lsValue).value : false;
 }
 
 export function assertChatHub({ opened = [], folded = [] }) {

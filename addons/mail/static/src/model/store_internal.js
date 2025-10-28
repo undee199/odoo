@@ -46,13 +46,14 @@ export class StoreInternal extends RecordInternal {
 
     onStorage(ev) {
         const entryMap = this.localStorageKeyToRecordFields.get(ev.key);
-        if (entryMap) {
-            for (const [record, fieldName] of entryMap.entries()) {
-                const newVal = record.Model._.fieldsLocalStorageGet
-                    .get(fieldName)
-                    .call(record._proxy, { get: () => ev.newValue });
-                record._proxy[fieldName] = newVal;
-            }
+        if (!entryMap) {
+            return;
+        }
+        for (const [record, fieldName] of entryMap.entries()) {
+            record._proxy[fieldName] =
+                ev.newValue === null
+                    ? record._.fieldsDefault.get(fieldName)
+                    : JSON.parse(ev.newValue).value;
         }
     }
 

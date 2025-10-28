@@ -32,12 +32,6 @@ export class ModelInternal {
     fieldsType = new Map();
     /** @type {Set<string>} */
     fieldsLocalStorage = new Set();
-    /** @type {Map<string, string>} */
-    fieldsLocalStorageKey = new Map();
-    /** @type {Map<string, (ls: Object) => any>} */
-    fieldsLocalStorageGet = new Map();
-    /** @type {Map<string, (val: any, ls: Object) => void>} */
-    fieldsLocalStorageSet = new Map();
     /**
      * Set of field names on the current model that are _inherits fields.
      *
@@ -68,27 +62,31 @@ export class ModelInternal {
         if (data[MANY_SYM]) {
             this.fieldsMany.set(fieldName, true);
         }
-        if (data.localStorageGet) {
+        if (data.localStorage) {
             this.fieldsLocalStorage.add(fieldName);
-            if (data.localStorageKey) {
-                this.fieldsLocalStorageKey.set(fieldName, data.localStorageKey);
-            }
-            this.fieldsLocalStorageGet.set(fieldName, data.localStorageGet);
-            this.fieldsLocalStorageSet.set(fieldName, data.localStorageSet);
             this.fieldsCompute.set(
                 fieldName,
                 /** @this {import("./record").Record}*/
                 function () {
                     const ls = toRaw(this)._raw._.fieldsLocalStorage.get(fieldName);
-                    return data.localStorageGet(ls);
+                    const val = ls.get();
+                    if (!val) {
+                        return this[fieldName];
+                    }
+                    return JSON.parse(val).value;
                 }
             );
             this.fieldsOnUpdate.set(
                 fieldName,
                 /** @this {import("./record").Record}*/
-                function (val) {
-                    const ls = toRaw(this)._raw._.fieldsLocalStorage.get(fieldName);
-                    data.localStorageSet(val, ls);
+                function (value) {
+                    const recordInternal = toRaw(this)._raw._;
+                    const ls = recordInternal.fieldsLocalStorage.get(fieldName);
+                    if (value === recordInternal.fieldsDefault.get(fieldName)) {
+                        ls.remove();
+                    } else {
+                        ls.set(JSON.stringify({ value }));
+                    }
                 }
             );
         }

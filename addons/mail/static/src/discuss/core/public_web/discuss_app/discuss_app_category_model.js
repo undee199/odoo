@@ -42,10 +42,7 @@ export class DiscussAppCategory extends Record {
     /** @type {number} */
     sequence;
 
-    is_open = fields.Attr(true, {
-        localStorageGet: (ls) => !ls.get(),
-        localStorageSet: (val, ls) => (val ? ls.remove() : ls.set("false")),
-    });
+    is_open = fields.Attr(true, { localStorage: true });
 
     threads = fields.Many("mail.thread", {
         sort(t1, t2) {
