@@ -74,9 +74,9 @@ class TestL10nEsEdiVerifactuPosOrder(TestL10nEsEdiVerifactuPosCommon):
                 return vals
 
             prepare_invoice_vals_patch = mock.patch(prepare_invoice_vals_function_path, _patched_prepare_invoice_vals)
-
         with name_patch, prepare_invoice_vals_patch:
             results = self.env['pos.order'].sync_from_ui([order_data])
+
         return self.env['pos.order'].browse(results['pos.order'][0]['id'])
 
     def test_record_identifier(self):
@@ -121,14 +121,13 @@ class TestL10nEsEdiVerifactuPosOrder(TestL10nEsEdiVerifactuPosCommon):
 
     def test_order_not_invoiced(self):
         with self.with_pos_session():
-            with self._mock_zeep_registration_operation('l10n_es_edi_verifactu/tests/responses/batch_single_accepted_registration.json'):
+            with self._mock_zeep_registration_operation('l10n_es_edi_verifactu/tests/responses/batch_single_accepted_registration.json',
+                                                        name="PoS Shop Test 1"):
                 order = self._create_order({
                     'pos_order_lines_ui_args': [
                         (self.product, 1.0),
                     ],
                     'payments': [(self.bank_pm1, 121.0)],
-                    # Adjust the fields relevant for the record identifier to match the ones in the response
-                    'name': 'INV/2019/00026',
                     'date_order': '2024-12-30 00:00:00',
                 })
             with self._mock_zeep_registration_operation_certificate_issue():
@@ -145,7 +144,7 @@ class TestL10nEsEdiVerifactuPosOrder(TestL10nEsEdiVerifactuPosCommon):
 
         self.assertRecordValues(order, [{
             'l10n_es_edi_verifactu_state': 'accepted',
-            'l10n_es_edi_verifactu_qr_code': '/report/barcode/?barcode_type=QR&value=https%3A%2F%2Fprewww2.aeat.es%2Fwlpl%2FTIKE-CONT%2FValidarQR%3Fnif%3DA39200019%26numserie%3DINV%252F2019%252F00026%26fecha%3D30-12-2024%26importe%3D121.00&barLevel=M&width=180&height=180',
+            'l10n_es_edi_verifactu_qr_code': '/report/barcode/?barcode_type=QR&value=https%3A%2F%2Fprewww2.aeat.es%2Fwlpl%2FTIKE-CONT%2FValidarQR%3Fnif%3DA39200019%26numserie%3DPoS%2BShop%2BTest%2B1%26fecha%3D30-12-2024%26importe%3D121.00&barLevel=M&width=180&height=180',
         }])
 
         order_document = order.l10n_es_edi_verifactu_document_ids
