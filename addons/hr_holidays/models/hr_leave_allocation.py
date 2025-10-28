@@ -339,7 +339,7 @@ class HolidaysAllocation(models.Model):
                     or allocation.holiday_status_id.company_id.resource_calendar_id.hours_per_day\
                     or HOURS_PER_DAY
                 allocation.number_of_days = allocation.number_of_hours_display / hours_per_day
-            if allocation.accrual_plan_id.time_off_type_id.id not in (False, allocation.holiday_status_id.id):
+            if (allocation.allocation_type == 'regular' and allocation.accrual_plan_id) or allocation.accrual_plan_id.time_off_type_id.id not in (False, allocation.holiday_status_id.id):
                 allocation.accrual_plan_id = False
             if allocation.allocation_type == 'accrual' and not allocation.accrual_plan_id:
                 if allocation.holiday_status_id:
