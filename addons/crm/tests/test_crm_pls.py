@@ -133,8 +133,13 @@ class TestCRMPLS(TransactionCase):
         source_ids = self.env['utm.source'].search([], limit=3).ids
         state_ids = self.env['res.country.state'].search([], limit=3).ids
         country_ids = self.env['res.country'].search([], limit=3).ids
-        stage_ids = self.env['crm.stage'].search([], limit=3).ids
-        won_stage_id = self.env['crm.stage'].search([('is_won', '=', True)], limit=1).id
+        stages = self.env['crm.stage'].search([], limit=3)
+        # Avoid stage_id recomputation
+        stages.team_id = False
+        stage_ids = stages.ids
+        won_stage = self.env['crm.stage'].search([('is_won', '=', True)], limit=1)
+        won_stage.team_id = False
+        won_stage_id = won_stage.id
         team_ids = self.env['crm.team'].create([{'name': 'Team Test 1'}, {'name': 'Team Test 2'}, {'name': 'Team Test 3'}]).ids
         # create bunch of lost and won crm_lead
         leads_to_create = []
