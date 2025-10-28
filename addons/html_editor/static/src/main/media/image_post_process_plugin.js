@@ -261,6 +261,7 @@ export class ImagePostProcessPlugin extends Plugin {
                 delete el.dataset[key];
             }
         }
+        this.dispatchTo("after_image_update_handlers", { mediaEl: el });
     }
 }
 
