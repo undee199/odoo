@@ -21,7 +21,7 @@ registerWebsitePreviewTour('snippet_image_gallery', {
     },
     {
         content: 'Check that the modal has opened properly',
-        trigger: ':iframe .s_gallery_lightbox img',
+        trigger: ':iframe .o_image_lightbox img',
     },
 ]);
 
