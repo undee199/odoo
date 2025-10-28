@@ -151,7 +151,7 @@ registerWebsitePreviewTour('rte_translator', {
 },
 {
     content: "click on Parseltongue version",
-    trigger: ':iframe .js_language_selector a[data-url_code="pa_GB"]',
+    trigger: ':iframe .js_language_selector a[data-url_code="pa-GB"]',
     run: "click",
 }, {
     content: "edit",
@@ -285,7 +285,7 @@ registerWebsitePreviewTour('rte_translator', {
     run: "click",
 }, {
     content: "return in Parseltongue",
-    trigger: ':iframe html[lang="en-US"] .js_language_selector .js_change_lang[data-url_code="pa_GB"]',
+    trigger: ':iframe html[lang="en-US"] .js_language_selector .js_change_lang[data-url_code="pa-GB"]',
     run: "click",
 },
 {
