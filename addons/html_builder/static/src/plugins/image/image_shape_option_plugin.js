@@ -57,6 +57,7 @@ export class ImageShapeOptionPlugin extends Plugin {
         process_image_warmup_handlers: this.processImageWarmup.bind(this),
         process_image_post_handlers: this.processImagePost.bind(this),
         hover_effect_allowed_predicates: (el) => this.canHaveHoverEffect(el),
+        cant_reset_image_dataset_predicates: (el) => !!el.dataset.shape,
     };
     setup() {
         this.shapeSvgTextCache = {};
@@ -405,16 +406,33 @@ export class SetImageShapeAction extends BuilderAction {
     static id = "setImageShape";
     static dependencies = ["imageShapeOption"];
     async load({ editingElement: img, value: shapeId }) {
-        const params = { shape: shapeId };
+        // if there's no shape, reset the shape related values
+        const params = shapeId
+            ? { shape: shapeId }
+            : {
+                  aspectRatio: undefined,
+                  fileName: undefined,
+                  shape: undefined,
+                  shapeAnimationSpeed: undefined,
+                  shapeColors: undefined,
+                  shapeRotate: undefined,
+                  shapeFlip: undefined,
+              };
         // todo nby: re-read the old option method `setImgShape` and be sure all the logic is in there
         return this.dependencies.imageShapeOption.loadShape(img, params);
     }
     apply({ editingElement: img, loadResult: updateImageAttributes }) {
         updateImageAttributes();
+
+        if (!img.dataset.shape) {
+            return;
+        }
+
         const imgFilename = img.dataset.originalSrc.split("/").pop().split(".")[0];
         img.dataset.fileName = `${imgFilename}.svg`;
     }
 }
+
 export class SetImgShapeColorAction extends BuilderAction {
     static id = "setImgShapeColor";
     static dependencies = ["imageShapeOption", "imageToolOption"];

@@ -132,6 +132,7 @@ export class ImageHoverPlugin extends Plugin {
                 }
             }
         },
+        cant_reset_image_dataset_predicates: (el) => !!el.dataset.hoverEffect,
     };
 
     defaultHoverEffectIntensity = 20;
