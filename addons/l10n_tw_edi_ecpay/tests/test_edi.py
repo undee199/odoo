@@ -236,6 +236,44 @@ class L10nTWITestEdi(TestAccountMoveSendCommon, HttpCase):
         with self.assertRaises(UserError):
             send_and_print.action_send_and_print()
 
+    def test_08_invoice_with_downpayment(self):
+        """Ensure downpayment with -ve quantity is normalized for ECPay JSON."""
+
+        invoice = self.basic_invoice.copy()
+        invoice.write({
+            "invoice_line_ids": [(0, 0, {
+                "name": "Downpayment",
+                "price_unit": 10.0,
+                "quantity": -1.0,
+                "tax_ids": self.tax_sale_a,
+            })]
+        })
+        invoice.action_post()
+
+        self.assertListEqual(
+            invoice._l10n_tw_edi_generate_invoice_json()['Items'],
+            [
+                {
+                    'ItemSeq': 1,
+                    'ItemName': 'product_a',
+                    'ItemCount': 1.0,
+                    'ItemWord': 'Units',
+                    'ItemPrice': 1000.0,
+                    'ItemTaxType': '1',
+                    'ItemAmount': 1000.0
+                },
+                {
+                    'ItemSeq': 2,
+                    'ItemName': 'Downpayment',
+                    'ItemCount': 1.0,
+                    'ItemWord': False,
+                    'ItemPrice': -10.0,
+                    'ItemTaxType': '1',
+                    'ItemAmount': -10.0
+                }
+            ],
+        )
+
     # -------------------------------------------------------------------------
     # Patched methods
     # -------------------------------------------------------------------------
