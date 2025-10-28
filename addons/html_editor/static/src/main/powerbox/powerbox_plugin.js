@@ -75,6 +75,7 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
  * @property {Function} run
  * @property {TranslatedString[]} [keywords]
  * @property { (selection: EditorSelection) => boolean } isAvailable
+ * @property {string} shorthand Optional
  */
 
 /**
@@ -159,12 +160,15 @@ export class PowerboxPlugin extends Plugin {
         const categoryDict = Object.fromEntries(
             categories.map((category) => [category.id, category])
         );
+        const shorthands = this.getResource("shorthands");
         return powerboxItems.map((/** @type {PowerboxItem} */ item) => {
             const command = this.dependencies.userCommand.getCommand(item.commandId);
+            const matchedShorthand = shorthands.find(({ commandId }) => commandId === command.id);
             return {
                 ...pick(command, "title", "description", "icon"),
                 ...omit(item, "commandId", "commandParams"),
                 categoryName: categoryDict[item.categoryId].name,
+                ...(matchedShorthand && { shorthand: matchedShorthand.label }),
                 run: (context) => command.run(item.commandParams, context),
                 isAvailable: (selection) =>
                     [command.isAvailable, item.isAvailable]

@@ -240,18 +240,18 @@ export class FontPlugin extends Plugin {
         shorthands: [
             {
                 pattern: /^#$/,
-                commandId: "setTagHeading",
-                commandParams: { level: 1 },
+                commandId: "setTagHeading1",
+                label: "#",
             },
             {
                 pattern: /^##$/,
-                commandId: "setTagHeading",
-                commandParams: { level: 2 },
+                commandId: "setTagHeading2",
+                label: "##",
             },
             {
                 pattern: /^###$/,
-                commandId: "setTagHeading",
-                commandParams: { level: 3 },
+                commandId: "setTagHeading3",
+                label: "###",
             },
             {
                 pattern: /^####$/,
@@ -271,6 +271,7 @@ export class FontPlugin extends Plugin {
             {
                 pattern: /^>$/,
                 commandId: "setTagQuote",
+                label: ">",
             },
         ],
         hints: [
