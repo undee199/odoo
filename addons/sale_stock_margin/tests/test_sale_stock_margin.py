@@ -207,7 +207,7 @@ class TestSaleStockMargin(TestStockValuationBase):
         company_currency = self.env.company.currency_id
         other_currency = self.env.ref('base.EUR') if company_currency == self.env.ref('base.USD') else self.env.ref('base.USD')
 
-        date = fields.Date.today()
+        date = fields.Date.subtract(fields.Date.today(), days=1)
         ResCurrencyRate.create({'currency_id': company_currency.id, 'rate': 1, 'name': date})
         other_currency_rate = ResCurrencyRate.search([('name', '=', date), ('currency_id', '=', other_currency.id)])
         if other_currency_rate:
@@ -245,7 +245,7 @@ class TestSaleStockMargin(TestStockValuationBase):
         main_company_currency = main_company.currency_id
         new_company_currency = self.env.ref('base.EUR') if main_company_currency == self.env.ref('base.USD') else self.env.ref('base.USD')
 
-        date = fields.Date.today()
+        date = fields.Date.subtract(fields.Date.today(), days=1)
         self.env['res.currency.rate'].create([
             {'currency_id': main_company_currency.id, 'rate': 1, 'name': date, 'company_id': False},
             {'currency_id': new_company_currency.id, 'rate': 3, 'name': date, 'company_id': False},
