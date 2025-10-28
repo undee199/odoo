@@ -191,6 +191,10 @@ class ProductTemplate(models.Model):
         included_computed_price = self.taxes_id.with_context(force_price_include=True).compute_all(price, self.currency_id)
         return included_computed_price['total_excluded']
 
+    def _use_perpetual_valuation(self):
+        self.ensure_one()
+        return False
+
 
 class ProductProduct(models.Model):
     _inherit = "product.product"
@@ -324,3 +328,6 @@ class ProductProduct(models.Model):
             if len(name) > 4:
                 sorted_domains.append((20, Domain('name', 'ilike', name)))
         return sorted_domains
+
+    def _use_perpetual_valuation(self):
+        return self.product_tmpl_id._use_perpetual_valuation()
