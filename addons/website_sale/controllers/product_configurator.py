@@ -305,6 +305,7 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
             return (
                 should_show_product
                 and product_template._is_add_to_cart_possible(parent_combination)
+                and (not product_template.website_id or request.website in product_template.website_id)
             )
         return should_show_product
 

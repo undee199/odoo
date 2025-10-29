@@ -189,6 +189,14 @@ class TestWebsiteSaleProductConfigurator(
             )
 
         self.assertTrue(show_configurator)
+        second_website = self.env['website'].create({'name': 'second website'})
+        optional_product.write({'website_id': second_website.id})
+        with (MockRequest(self.env, website=self.website)):
+            show_configurator = self.pc_controller.website_sale_should_show_product_configurator(
+                product_template_id=main_product.id, ptav_ids=[], is_product_configured=False
+            )
+
+        self.assertFalse(show_configurator)
 
     def test_product_configurator_single_variant(self):
         """ Test that the product configurator isn't shown if the product has a single variant. """
