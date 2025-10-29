@@ -43,6 +43,19 @@ export class MessagingMenu extends Component {
         this.markAsRead(thread);
     }
 
+    onClickInboxMsg(isMarkAsRead, msg) {
+        if (!isMarkAsRead) {
+            this.env.services.action.doAction({
+                tag: "mail.action_discuss",
+                type: "ir.actions.client",
+                highlight_message_id: msg.id,
+                context: { active_id: "mail.box_inbox" },
+            });
+            return;
+        }
+        msg.setDone();
+    }
+
     markAsRead(thread) {
         if (thread.needactionMessages.length > 0) {
             thread.markAllMessagesAsRead();
@@ -117,6 +130,14 @@ export class MessagingMenu extends Component {
 
     get threads() {
         return this.store.menuThreads;
+    }
+
+    get visibleStandaloneMessages() {
+        const tab = this.store.discuss.activeTab;
+        if (tab !== "main") {
+            return [];
+        }
+        return this.store.standaloneInboxMessages;
     }
 
     /**
