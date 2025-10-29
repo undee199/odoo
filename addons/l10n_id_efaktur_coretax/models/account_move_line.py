@@ -21,8 +21,10 @@ class AccountMoveLine(models.Model):
         # Separate tax into the regular and luxury component
         ChartTemplate = self.env['account.chart.template'].with_company(self.company_id)
         luxury_tax_group = ChartTemplate.ref('l10n_id_tax_group_luxury_goods', raise_if_not_found=False)
+        stlg_tax_group = ChartTemplate.ref('l10n_id_tax_group_stlg', raise_if_not_found=False)
         luxury_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id == luxury_tax_group)
-        regular_tax = self.tax_ids - luxury_tax
+        stlg_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id == stlg_tax_group)
+        regular_tax = self.tax_ids - luxury_tax - stlg_tax
 
         # "Price" is unit price calculation excluding tax and discount
         # "TotalDiscount" is total of "Price" * quantity * discount
@@ -38,7 +40,7 @@ class AccountMoveLine(models.Model):
             "TotalDiscount": idr.round(self.discount * tax_res['total_excluded'] * self.quantity / 100),
             "TaxBase": idr.round(self.price_subtotal),  # DPP
             "VATRate": 12,
-            "STLGRate": luxury_tax.amount if luxury_tax else 0.0,
+            "STLGRate": stlg_tax.amount if stlg_tax else 0.0,
         }
 
         # Code 04 represents "Using other value as tax base". This code is now the norm
@@ -46,7 +48,7 @@ class AccountMoveLine(models.Model):
         # by ratio of 11/12 and having VATRate of 12 resulting to effectively 11% tax.
         if self.move_id.l10n_id_kode_transaksi == "04":
             line_val['VATRate'] = 12
-            line_val['OtherTaxBase'] = idr.round(self.price_subtotal * 11 / 12)
+            line_val['OtherTaxBase'] = idr.round(self.price_subtotal * 11 / 12) if regular_tax else line_val['TaxBase']
         # For all other code, OtherTaxBase will follow TaxBase and calculation of VAT should follow the amount of tax itself
         else:
             line_val['VATRate'] = regular_tax.amount
