@@ -309,3 +309,33 @@ class TestPricelist(ProductCommon):
         with self.assertRaises(ValidationError):
             # C -> [B -> D -> A -> B -> _, D -> _] (recurs)
             Pricelist.item_ids.create(create_item_vals(pl_b, pl_d))
+
+    def test_pricelist_rule_linked_to_product_variant(self):
+        """Verify that pricelist rules assigned to a variant remain linked after write."""
+        product_test = self.env['product.product'].create({'name': 'Desk'})
+        product_test.pricelist_rule_ids = [
+            Command.create({
+            'applied_on': '0_product_variant',
+            'product_id': product_test.id,
+            'compute_price': 'fixed',
+            'fixed_price': 99.9,
+            'pricelist_id': self.pricelist.id,
+            }),
+            Command.create({
+            'applied_on': '0_product_variant',
+            'product_id': product_test.id,
+            'compute_price': 'fixed',
+            'fixed_price': 89.9,
+            'pricelist_id': self.pricelist.id,
+            }),
+        ]
+        product_test.invalidate_recordset()
+        self.assertEqual(len(product_test.pricelist_rule_ids), 2)
+        first_rule, second_rule = product_test.pricelist_rule_ids
+        product_test.pricelist_rule_ids = [
+            Command.update(first_rule.id, {'fixed_price': 79.9}),
+            Command.unlink(second_rule.id),
+        ]
+        self.assertEqual(len(product_test.pricelist_rule_ids), 1)
+        self.assertEqual(self.pricelist.item_ids.fixed_price, 79.9)
+        self.assertIn(product_test, self.pricelist.item_ids.product_id)
