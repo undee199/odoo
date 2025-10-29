@@ -24,6 +24,7 @@ patch(Composer.prototype, {
                 signature,
                 signatureClass: SIGNATURE_CLASS,
             });
+            signatureEl.setAttribute("data-o-mail-quote", "1");
             fragment.append(signatureEl);
         }
         const container = document.createElement("DIV");
