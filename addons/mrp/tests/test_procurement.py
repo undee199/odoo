@@ -1047,7 +1047,10 @@ class TestProcurement(TestMrpCommon):
             picking.action_confirm()
             if not mo:
                 mo = self.env['mrp.production'].search([('product_id', '=', product_1.id)])
-            self.assertEqual(delta_hours(mo.date_finished - mo.date_start), i * 15)
+            self.assertEqual(
+                delta_hours(mo.date_finished - mo.date_start),
+                i * 15 * 24 / self.workcenter_2.resource_calendar_id.hours_per_day,
+            )
 
         # Check the generated MO
         self.assertEqual(mo.product_qty, 45)

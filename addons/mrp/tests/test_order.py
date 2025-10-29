@@ -5239,6 +5239,25 @@ class TestMrpOrder(TestMrpCommon):
         self.assertEqual(unbuild_order.state, 'done')
         self.assertEqual(unbuild_order.product_qty, 1.23456)
 
+    def test_compute_date_finished_with_workcenter_calendar(self):
+        """Test that workorder durations are properly adjusted for workcenter working hours"""
+        production = self.env['mrp.production'].create({
+            'product_id': self.product_6.id,
+            'bom_id': self.bom_4.id,
+            'product_qty': 1,
+            'date_start': datetime(2024, 1, 1, 8, 0, 0),
+        })
+
+        production.action_confirm()
+
+        for wo in production.workorder_ids:
+            wo.duration_expected = 1440  # 24 hours each
+
+        expected_finished_date = production.date_start + \
+            timedelta(days=len(production.workorder_ids) * 24 / self.workcenter_2.resource_calendar_id.hours_per_day)
+
+        self.assertEqual(production.date_finished, expected_finished_date)
+
     def test_workorders_without_worcenter_planned_slots(self):
         """
         Test that updating a workorder duration does not crash when others are unplanned.
